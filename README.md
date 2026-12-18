@@ -950,6 +950,11 @@ work resumes on 27 November). Suggested order: the two suspected bugs (8.3, 8.8)
 8.2), the options' audit (8.4), the printed-symbol checks the owner's hardware allows (8.5), then the camera (8.9) and
 RFID (8.14, 8.15, 8.13); 8.6, 8.7, 8.12 and 8.16 after them. Each screen change starts with mock-ups.
 
+*Until the owner's tests resume in January 2027* (the owner, 18 December 2026), sessions refine what exists and build
+no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs), 8.1, 8.10, 8.2, 8.4, 8.17, 8.6, 8.7
+(finding the codes of one item; not yet the GS1-128 lines consolidated), 8.9, 8.14, 8.15. New features, after January:
+8.5, 8.11, 8.12, 8.13, 8.16 and 8.7's consolidation. The split was made under the owner's rule and is open to change.
+
 - 8.1 Getting back (S): a button back to the start page, and a pair of back and forward buttons. An installed app (on
   a computer or a phone) has no browser buttons, so a person can be stuck on a page and close the app to get out. The
   studios' places are already in the address after `#` (`#/label`, `#/check?…`), so the buttons are the browser's
@@ -998,8 +1003,9 @@ RFID (8.14, 8.15, 8.13); 8.6, 8.7, 8.12 and 8.16 after them. Each screen change 
   item page does (its address to be taken from the resolver's code). A link out, not a check (ADR 0007).
 - 8.12 Pictures in the history and the report (M; changes ADR 0007, which keeps no pictures): the picture of each code
   checked kept with its reading, and extra pictures of the item added by hand; in the history, the PDF report and the
-  exports. To decide: their size on the device (compressed, a limit, deleted with the reading) and that a picture may
-  show more than the code.
+  exports. The owner's decision (18 December 2026): a setting lets each person keep the pictures on the device or not.
+  Still to decide: their size on the device (compressed, a limit, deleted with the reading) and the setting's default
+  (off, as a picture may show more than the code).
 - 8.13 The RFID Studio by kind of tag (L; an assessment amending ADR 0008): UHF and NFC apart, each with its own
   information and requirements. UHF (Gen2): the banks a person writes — EPC, user memory, and the reserved bank's kill
   and access passwords with locking — and each bank's size from the chip chosen (common chips: 96 or 128 bits of EPC,
@@ -1020,6 +1026,8 @@ RFID (8.14, 8.15, 8.13); 8.6, 8.7, 8.12 and 8.16 after them. Each screen change 
 - 8.16 A GS1 Digital Link URI as non-HRI text (S to M): General Specifications 4.14, rule 3: the URI may be printed
   near its symbol as text that is not human readable interpretation; an option of the label's text (6.11), with its
   size and place.
+- 8.17 The workflows' actions on Node 24 (S): GitHub warns that actions/deploy-pages@v4 and others built for Node 20
+  are now forced onto Node 24; each action moved to its release for Node 24, CI and Pages run once to show it.
 
 ## Licence
 
