@@ -786,12 +786,15 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
       <div className="check-row">
         <button type="button" className="btn primary" onClick={() => join(reading)}>{t("Add this code to the item")}</button>
       </div>
-    ) : (
-      <div className="check-row">
-        <button type="button" className="btn" onClick={addAnother}>{t("Add another code from this item")}</button>
-        <span className="hint">{t("A pack's 2D symbol and its barcode, or a barcode and its RFID or NFC tag, are compared.")}</span>
-      </div>
-    );
+    ) : null;
+  // A code alone: another code of the same item offered right under the verdict, where it is seen (backlog 8.7)
+  const another = !groupLine && (
+    <div className="check-another" role="group" aria-labelledby="check-another-title">
+      <b id="check-another-title">{t("Does this item have another code?")}</b>
+      <span className="hint">{t("Read its barcode, QR code or RFID tag too: their GTINs and serial numbers are compared.")}</span>
+      <button type="button" className="btn primary" onClick={addAnother}>{t("Add another code from this item")}</button>
+    </div>
+  );
 
   const says = result.elements.length > 0 && (
     <section aria-labelledby="check-says">
@@ -863,6 +866,7 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
   const simple = (
     <div className="check-simple">
       {verdictBox}
+      {another}
       {says}
       {cards}
       {unchecked}
@@ -884,7 +888,7 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
           onChange={setView}
         />
         {groupLine}
-        {view === "simple" ? simple : <Expert result={result} reading={reading} environment={environment} />}
+        {view === "simple" ? simple : <>{another}<Expert result={result} reading={reading} environment={environment} /></>}
         <div className="check-row check-report">
           <button type="button" className="btn" onClick={() => savePdf(readingReport(reading, result, environment ?? null, releases), "check-report.pdf")}>
             {t("Report (PDF)")}

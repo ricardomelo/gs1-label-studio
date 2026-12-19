@@ -87,3 +87,22 @@ test("the editor's Identify card links to the Check Studio with its data", async
   await expect(data(page)).toHaveValue("010950600013435210ABC123{GS}17271231");
   await expect(studio(page).locator(".verdict")).toHaveAttribute("data-verdict", "follows");
 });
+
+test("after a code read alone, another code of the item is offered right under the verdict, in both views (backlog 8.7)", async ({ page }) => {
+  await openTyped(page);
+  await data(page).fill("]d201095060001343521727123110ABC123");
+  const result = studio(page).locator(".check-result");
+  const offer = result.getByRole("group", { name: "Does this item have another code?" });
+  // The offer is the verdict's next sibling, so it is seen without scrolling past the findings
+  await expect(result.locator(".verdict + .check-another")).toHaveCount(1);
+  await expect(offer).toContainText("their GTINs and serial numbers are compared");
+  await result.getByRole("radio", { name: "Expert" }).click();
+  await expect(offer).toBeVisible();
+  await result.getByRole("radio", { name: "Simple" }).click();
+  await offer.getByRole("button", { name: "Add another code from this item" }).click();
+  // The code is now the item's first; a typed code's result offers to join the item, not to start one again
+  await expect(studio(page).locator(".check-group")).toBeVisible();
+  await data(page).fill("]C1010950600013435217271231");
+  await expect(result.getByRole("button", { name: "Add this code to the item" })).toBeVisible();
+  await expect(offer).toHaveCount(0);
+});

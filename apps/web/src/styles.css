@@ -751,6 +751,8 @@ a.studio:focus-visible { outline: 2px solid var(--focus, #1a73e8); outline-offse
 .verdict > span:last-child { display: flex; flex-direction: column; gap: 2px; color: var(--ink); }
 .verdict b { font-size: 17px; }
 .verdict { --v: var(--muted); border-color: var(--v); }
+.check-another { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 12px 0; padding: 12px 14px; border: 2px dashed var(--navy); border-radius: 8px; }
+.check-another .hint { margin: 0; }
 .verdict-icon { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 18px; color: var(--card); background: var(--v); }
 .verdict[data-verdict="follows"] { --v: var(--ok); }
 .verdict[data-verdict="remarks"] { --v: #9a6700; }

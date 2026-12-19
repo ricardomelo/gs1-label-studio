@@ -1010,7 +1010,12 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   together (7.1 i: an EAN-13 on the back and the QR code on the front, an EAN-13 and a GS1 DataMatrix, a DataMatrix and
   an RFID tag), with a fault when their GTINs or serial numbers differ, and a picture can hold up to 16 codes. That the
   owner did not find it says it is too hidden: an *Add another code* offered after each reading. Still to do: a
-  GS1 Logistic Label's GS1-128 lines read one after another and consolidated into one set of element strings.
+  GS1 Logistic Label's GS1-128 lines read one after another and consolidated into one set of element strings. —
+  *offer done 19 December 2026: the button sat above the verdict and looked like an option of the view; it is now in a
+  box, Does this item have another code?, right under the verdict (in the Simple and the Expert view), saying what is
+  compared. Mock-ups A (under the verdict) and B (at the end of the result, above Report and Share) as Playwright
+  screenshots in Portuguese; A taken under the owner's rule, seen without scrolling past the findings. The button keeps
+  its name, as in the item's card. The GS1-128 consolidation stays for after January.*
 - 8.8 The reading's source (S; a suspected bug): a code read by the camera on a computer shows *pasted or typed* as its
   source in the Expert view. The source should say camera, picture, tag, scanner or typed text as it came in; find where
   the camera's reading loses it. — *assessed 19 December 2026, not reproduced: on 1.0.0 and develop a camera's reading

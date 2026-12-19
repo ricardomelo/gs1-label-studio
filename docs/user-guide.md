@@ -137,7 +137,8 @@ another studio. The installed app, which has no browser buttons, shows its own b
 ![The expert view of the same result](images/guide/check-expert.png)
 
 10. To check several codes of one item together (a pack's 2D symbol and its EAN-13, a barcode and its RFID or NFC
-    tag), press **Add another code from this item** under the result, then read the next code in any way: a code read
+    tag), press **Add another code from this item** in the box *Does this item have another code?* right under the
+    verdict, then read the next code in any way: a code read
     by the camera, a picture, an NFC tag or a scanner joins by itself; a code typed or pasted joins on **Add this code
     to the item**. A picture or a camera frame with several symbols offers **Check all … as one item**. **The codes of
     this item** lists them, numbered; untick one to leave it out, or **Remove** it, and the group is checked again.

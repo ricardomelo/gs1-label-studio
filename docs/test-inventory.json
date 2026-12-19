@@ -11835,6 +11835,15 @@
       "phone",
       "tablet"
      ]
+    },
+    {
+     "name": "after a code read alone, another code of the item is offered right under the verdict, in both views (backlog 8.7)",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
     }
    ],
    "area": "The editor in the browser (Playwright, desktop, phone and tablet)"
