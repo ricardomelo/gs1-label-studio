@@ -27,6 +27,12 @@ test("step 1's data, encoded, laid out in the tag's memory and written by an RFI
   await show(page, "Tag");
   const words = page.getByRole("list", { name: "The EPC memory bank, word by word" }).getByRole("listitem");
   await expect(words).toHaveCount(8); // CRC, PC and an SGTIN-96's six words
+  // The picture's memory is the scheme's (the owner, 19 December 2026): 96 bits of EPC, the bar filled to its end
+  await expect(page.getByTestId("tag-memory")).toHaveText("96 bits");
+  const bar = async (kind: string) => (await page.locator(`.tag-picture .mem.${kind}`).boundingBox())!;
+  const [frame, epc] = [await bar("frame"), await bar("epc")];
+  expect(Math.abs(epc.x + epc.width - (frame.x + frame.width))).toBeLessThan(2);
+  expect(epc.width / frame.width).toBeCloseTo(96 / 128, 2);
   await expect(words.nth(1)).toContainText("3000");
   const crc = await words.nth(0).locator("code").textContent();
   // the hazardous material bit: the PC's last byte, and the CRC that follows it
@@ -50,6 +56,20 @@ test("step 1's data, encoded, laid out in the tag's memory and written by an RFI
   // from bit 20h: the EPC alone, the printer setting the PC
   await page.getByRole("radio", { name: /From bit 20h/ }).click();
   await expect(page.locator("pre.zpl-rfid")).toHaveText(/\^RFW,H,,,A\^FD30[0-9A-F]{22}\^FS/);
+});
+
+test("the tag's picture takes the memory of the scheme chosen: SGTIN-198's 208 bits", async ({ page }) => {
+  await page.goto("/#/rfid");
+  await page.fill("#paste", "(01)09506000134376(21)AB-12");
+  await page.press("#paste", "Enter");
+  await show(page, "Encoding");
+  await page.selectOption("#rfid-prefix", "7");
+  await show(page, "Tag");
+  await expect(page.getByTestId("tag-memory")).toHaveText("208 bits");
+  const bar = async (kind: string) => (await page.locator(`.tag-picture .mem.${kind}`).boundingBox())!;
+  const [frame, epc, fill] = [await bar("frame"), await bar("epc"), await bar("fill")];
+  expect(epc.width / frame.width).toBeCloseTo(198 / 240, 2);
+  expect(Math.abs(fill.x + fill.width - (frame.x + frame.width))).toBeLessThan(2);
 });
 
 test("the editor's card and the RFID Studio share the scheme chosen", async ({ page }) => {

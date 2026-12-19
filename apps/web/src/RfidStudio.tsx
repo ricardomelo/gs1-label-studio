@@ -44,10 +44,16 @@ export const tagOf = (row: number, epc: Pick<Epc, "result">, choices: EpcChoices
 
 const FIELD_NAMES = (): Record<string, string> => ({ crc: t("StoredCRC"), pc: t("StoredPC"), epc: "EPC" });
 
-/** The tag drawn: an inlay with its antenna and chip, the memory as a bar from bit 00h to 496 bits of EPC. */
+/**
+ * The tag drawn: an inlay with its antenna and chip, the memory as a bar from bit 00h. With an EPC, the bar is the bank
+ * the scheme takes (the owner, 19 December 2026): the StoredCRC, the StoredPC and the EPC's words, SGTIN-96's 128 bits
+ * drawn as long as SGTIN-198's 240, so that the scheme chosen shows in the bar's words; without one, up to 496 bits.
+ */
 function TagPicture({ bank }: { bank: EpcBank | null }) {
-  const total = 32 + EPC_MEMORY_LIMITS.withoutXpc; // CRC, PC and the largest EPC
+  const epcBits = bank ? bank.bits + bank.fill : EPC_MEMORY_LIMITS.withoutXpc;
+  const total = 32 + epcBits; // CRC, PC and the EPC
   const x = (bits: number) => 10 + (bits / total) * 300;
+  const words = Array.from({ length: total / 16 - 1 }, (_, i) => 16 * (i + 1));
   return (
     <svg className="tag-picture" viewBox="0 0 320 150" role="img" aria-label={t("An RFID tag and its EPC memory")}>
       <rect x="10" y="8" width="300" height="72" rx="8" className="inlay" />
@@ -61,10 +67,11 @@ function TagPicture({ bank }: { bank: EpcBank | null }) {
           {bank.fill > 0 && <rect x={x(32 + bank.bits)} y="98" width={x(32 + bank.bits + bank.fill) - x(32 + bank.bits)} height="18" className="mem fill" />}
         </>
       )}
+      {bank && words.map((at) => <line key={at} x1={x(at)} x2={x(at)} y1="98" y2="116" className="word" />)}
       <rect x={x(0)} y="98" width={x(total) - x(0)} height="18" className="mem frame" />
-      <line x1={x(32 + EPC_MEMORY_LIMITS.withXpc)} x2={x(32 + EPC_MEMORY_LIMITS.withXpc)} y1="94" y2="120" className="limit" />
+      {!bank && <line x1={x(32 + EPC_MEMORY_LIMITS.withXpc)} x2={x(32 + EPC_MEMORY_LIMITS.withXpc)} y1="94" y2="120" className="limit" />}
       <text x={x(0)} y="134" className="small">00h</text>
-      <text x={x(total)} y="134" className="small" textAnchor="end">{t("{n} bits", { n: EPC_MEMORY_LIMITS.withoutXpc })}</text>
+      <text x={x(total)} y="134" className="small" textAnchor="end" data-testid="tag-memory">{t("{n} bits", { n: epcBits })}</text>
       {bank && <text x={x(32)} y="92" className="small">{t("{bits} bits, {words} words", { bits: bank.bits, words: bank.words.length - 2 })}</text>}
     </svg>
   );

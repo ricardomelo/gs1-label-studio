@@ -872,8 +872,10 @@ is the editor's: what is typed in one studio is there in the other, and so are t
    in too.
 2. **How is it encoded?** The scheme (Classic, EPC+ or EPC++), the company prefix's length or GS1's table, a DSGTIN's
    date, the filter and +AIDC data, as in the card above.
-3. **The tag's memory**: the tag drawn with its EPC memory as a bar (the dashed line at 464 bits is the most a tag with
-   an XPC_W1 word holds; 496 bits without one), then the EPC bank word by word from bit 00h: the **StoredCRC** (grey;
+3. **The tag's memory**: the tag drawn with its EPC bank as a bar as long as the scheme chosen takes, a tick at each
+   16-bit word: SGTIN-96's six words end at *96 bits*, SGTIN-198's thirteen at *208 bits* (its last ten bits zero);
+   before there is an EPC the bar shows the most a tag holds (the dashed line at 464 bits for a tag with an XPC_W1
+   word, 496 bits without one). Then the EPC bank word by word from bit 00h: the **StoredCRC** (grey;
    the tag computes it itself, shown so that you can compare it with what a reader returns), the **StoredPC** (orange;
    its Length counts the EPC's 16-bit words) and the **EPC** (blue), zero-filled to the word. Under **Control bits in the
    StoredPC**, *Hazardous material* sets the attribute bit x01 (Gen2 version 1 tags) and *User memory holds data* the
