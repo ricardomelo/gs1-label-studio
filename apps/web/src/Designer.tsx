@@ -8,7 +8,7 @@ import { gridLines, rulerTicks } from "./guides.ts";
 import { freeCorner, heldMove, keyMoved, MOVE_KEYS, type MoveKey } from "./place.ts";
 import { handleAt, heldResize, keyResized, resized, RESIZE_KEYS, TEXT_HEIGHTS, type ResizeKey, type SymbolSizing } from "./resize.ts";
 import { keyEnd, placeSaid, sizeSaid } from "./said.ts";
-import { ENVIRONMENT_NAMES } from "./texts.ts";
+import { ENVIRONMENT_NAMES, HRI_CHOICES } from "./texts.ts";
 import { DesignerSymbolOptions } from "./DesignerSymbolOptions.tsx";
 import { SplitButton } from "./SplitButton.tsx";
 
@@ -960,10 +960,20 @@ export function DesignerPanel({ page, selected, elements, columns, environments,
                       ))}
                     </select>
                   </div>
-                  <div className="check">
-                    <label>
-                      <input type="checkbox" checked={element.hri} onChange={(e) => update({ hri: e.target.checked })} /> {t("Human readable text")}
-                    </label>
+                  <div>
+                    {/* The text's three choices as the Barcode Studio has them (backlog 8.4): every line, the key's alone, none */}
+                    <label htmlFor="el-hri">{t("Human readable text")}</label>
+                    <select
+                      id="el-hri"
+                      value={!element.hri ? "none" : element.hriKey ? "key" : "full"}
+                      onChange={(e) => update(e.target.value === "none" ? { hri: false, hriKey: undefined } : { hri: true, hriKey: e.target.value === "key" ? true : undefined })}
+                    >
+                      {Object.entries(HRI_CHOICES).map(([value, text]) => (
+                        <option key={value} value={value}>
+                          {t(text)}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   {element.hri && !LINEAR_TEXT.includes(element.symbology) && hriFields}
                   <DesignerSymbolOptions element={element} labelError={labelError} environment={environment} onChange={update} />

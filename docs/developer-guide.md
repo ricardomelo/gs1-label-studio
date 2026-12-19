@@ -319,7 +319,7 @@ that say what is true; together they are the [inventory of features](test-invent
 | `checkDigit` | the GS1 check digit | 5 |
 | `release` | releases (ADR 0010): versions and their order, the package.json edit, the CHANGELOG cut and a release's notes, the repository's package.json files at one version | 4 |
 | `docs` | the documents in step with the code and the tests | 7 |
-| `designSymbol` | a barcode on a label of one's own with the options of the symbol alone, read back and in ZPL | 7 |
+| `designSymbol` | a barcode on a label of one's own with the options of the symbol alone, read back and in ZPL | 8 |
 | `dots` | the printer's dot grid | 3 |
 | `environments` | the resolver's scanning environments, its 2,970 answers | 4 |
 | `epc` | EPC against the resolver and read back by epc-tds; the GCP length table | 165 |
@@ -390,7 +390,7 @@ that say what is true; together they are the [inventory of features](test-invent
 | `guides` | the grid and rulers of a label of one's own: the grid's and the ticks' steps as the label is drawn, the choice kept (apps/web/test) | 10 |
 | `page-symbols` | step 2 on a label of one's own: the table's standing on each barcode of the page, a recommended pair, the other symbols the table accepts named (apps/web/test) | 6 |
 | `tour` | the tour of the studio: its card beside what it points at and whole within the window, its ring within the window, its stops on a computer and on a phone or a tablet (apps/web/test) | 8 |
-| `editor` | the editor in a browser, desktop, phone and tablet (Playwright) | 119 |
+| `editor` | the editor in a browser, desktop, phone and tablet (Playwright) | 120 |
 | `layouts` | the computer's, the phone's and the tablet's layouts, installing the app, About (Playwright) | 10 |
 | `routes` | the studios' addresses: the start page, each studio, a shared link's query, the editor's anchors (apps/web/test) | 5 |
 | `studios` | the start page and the studios' addresses in a browser: one tap to the editor, the keyboard, back and forward, what was typed kept, the shortcuts (Playwright) | 5 |

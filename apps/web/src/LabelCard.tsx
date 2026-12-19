@@ -895,16 +895,19 @@ export function LabelCard({ studio = "rfid", byDefault, children, generate, prin
                 )}
               </div>
             </OptionGroup>
+            </>)}
+            {/* The label's own options, also on a label of one's own (backlog 8.4): the URI's domain and crop marks; a QR
+                code's capitals there are each barcode's own */}
             <OptionGroup
               title={t("GS1 Digital Link URI")}
-              summary={summary(s.stem, view.isQr ? (s.qrUpperDomain ? t("In capitals") : t("As typed")) : null)}
+              summary={summary(s.stem, view.isQr && !s.designer ? (s.qrUpperDomain ? t("In capitals") : t("As typed")) : null)}
             >
               <div className="grid">
                 <div>
                   <OptionLabel htmlFor="opt-stem" name={t("Domain in the GS1 Digital Link URI")} help="stem" />
                   <input id="opt-stem" className="mono" value={s.stem} onChange={(e) => set("stem", e.target.value)} spellCheck={false} />
                 </div>
-                {view.isQr && (
+                {view.isQr && !s.designer && (
                   <Segmented
                     id="opt-qr-upper"
                     label={t("Scheme and domain")}
@@ -934,6 +937,7 @@ export function LabelCard({ studio = "rfid", byDefault, children, generate, prin
                 />
               </div>
             </OptionGroup>
+            {!s.designer && (<>
             {view.gs1128 && view.gs1128.elements.length > 1 && (
               <div className="gs1128">
                 <div className="gs1128-head">

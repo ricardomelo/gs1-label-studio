@@ -4762,6 +4762,47 @@ test("a barcode on a label of one's own takes the options of the symbol alone", 
   await expect(await option(page, "#el-reduction")).toBeVisible();
 });
 
+// Backlog 8.4 (mock-up A of two): every option the Barcode Studio has for a symbol, on a label of one's own too: the
+// text with the key's line alone, a QR code's version, the URI's scheme and domain in capitals (each the barcode's
+// own), the URI's domain and the crop marks (the label's).
+test("a barcode on a label of one's own takes every option of the symbol alone, and the label its domain and crop marks", async ({ page }) => {
+  await on(page, "data");
+  await page.fill("#paste", "(01)09506000134376(17)271231(10)B42");
+  await page.getByRole("button", { name: "Fill in" }).click();
+  await on(page, "label");
+  await labelKind(page, "designer");
+  await page.locator(".design-list button", { hasText: "QR code" }).press("Enter");
+  await expect(await option(page, "#el-qr-upper")).toHaveValue("as");
+  await page.selectOption("#el-qr-upper", "upper");
+  // The label's domain, also on a label of one's own; its capitals are the barcode's own
+  await expect(await option(page, "#opt-stem")).toHaveValue("https://id.gs1.org");
+  await expect(page.locator("#opt-qr-upper")).toHaveCount(0);
+  await page.fill("#opt-stem", "https://example.com");
+  await expect(await option(page, "#opt-crop")).toBeVisible();
+  const [zpl] = await Promise.all([page.waitForEvent("download"), (await printFile(page, "ZPL (203 dpi)")).click()]);
+  expect(readFileSync((await zpl.path())!, "utf8")).toContain("^FDMA,HTTPS://EXAMPLE.COM/01/09506000134376/10/B42?17=271231^FS");
+  // A version of its own: the symbol at that size, read back
+  await on(page, "label");
+  await (await option(page, "#el-version")).selectOption("9");
+  await expect(page.locator("#el-version")).toHaveValue("9");
+  await page.getByRole("button", { name: "Scan test" }).click();
+  await expect(page.locator(".scan-result")).toHaveText("✓ Read as intended: ]Q1 HTTPS://EXAMPLE.COM/01/09506000134376/10/B42?17=271231", { timeout: 30_000 });
+  // The text: the key's line alone, in the print file too; none; every line again
+  await on(page, "label");
+  await page.selectOption("#el-symbol", "gs1-datamatrix");
+  await expect(page.locator("#el-hri")).toHaveValue("full");
+  await page.selectOption("#el-hri", "key");
+  const [keyed] = await Promise.all([page.waitForEvent("download"), (await printFile(page, "ZPL (203 dpi)")).click()]);
+  const fields = [...readFileSync((await keyed.path())!, "utf8").matchAll(/\^FD([^^]*)\^FS/g)].map((m) => m[1]);
+  expect(fields).toContain("(01)09506000134376");
+  expect(fields).not.toContain("(10)B42");
+  await on(page, "label");
+  await page.selectOption("#el-hri", "none");
+  await expect(page.locator("#el-hri-position")).toHaveCount(0);
+  await page.selectOption("#el-hri", "full");
+  await expect(await option(page, "#el-hri-position")).toBeVisible();
+});
+
 // A linear symbol beside a 2D one on a label of one's own (backlog 6.6; mock-up A of two): in This barcode's options,
 // where the page's environment has an EAN/UPC; its size and bar width reduction then; both read back, and the print
 // file with the printer's own commands for each.

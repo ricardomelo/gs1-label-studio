@@ -1511,5 +1511,6 @@
  "On a label of one's own each barcode has its own symbol: select it on the label and choose its symbol in its properties.": "Su un'etichetta mia ogni codice ha il suo simbolo: selezionalo sull'etichetta e scegli il simbolo nelle sue proprietà.",
  "Forward": "Avanti",
  "Getting around": "Navigazione",
- "RFID / NFC": "RFID / NFC"
+ "RFID / NFC": "RFID / NFC",
+ "version {v}": "versione {v}"
 }

@@ -1796,6 +1796,10 @@
      "status": "passed"
     },
     {
+     "name": "a barcode on a label of one's own with the options of the symbol alone › takes a QR code's version, the URI's domain in capitals and the key's line alone, as the symbol alone does (8.4)",
+     "status": "passed"
+    },
+    {
      "name": "a barcode on a label of one's own with the options of the symbol alone › writes each barcode's level, text place and height and bearer bars in ZPL; a QR code's one mode is refused as alone",
      "status": "passed"
     },
@@ -13028,6 +13032,15 @@
     },
     {
      "name": "a barcode on a label of one's own takes the options of the symbol alone",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "a barcode on a label of one's own takes every option of the symbol alone, and the label its domain and crop marks",
      "status": "listed",
      "projects": [
       "desktop",

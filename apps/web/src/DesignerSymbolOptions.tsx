@@ -8,6 +8,8 @@ import { BEARER_CHOICES, ERROR_NAMES, HRI_HEIGHTS, HRI_POSITION_NAMES, LINEAR_CH
 // loose among the barcode's fields). Each option the barcode's own, as the label's options have it until changed. The
 // linear symbol beside a 2D one in the same group (mock-up A of two, 15 November 2026: B gave it a group of its own, as
 // the symbol alone does): its choice, its size and the bar width reduction its bars then take.
+// Every option the Barcode Studio has for the symbol (backlog 8.4): also the text with the key's line alone, a QR code's
+// version and a GS1 Digital Link URI's scheme and domain in capitals.
 
 /** What a press takes off every bar, as the label's options offer it (prepress). */
 export const REDUCTIONS = [0, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05];
@@ -43,6 +45,8 @@ export function DesignerSymbolOptions({ element, labelError, environment, onChan
     placed ? t(HRI_POSITION_NAMES[position]) : null,
     placed ? t(HRI_HEIGHTS.find(([mm]) => mm === height)?.[1] ?? "2.2 mm (default)") : null,
     qr ? t("error correction {level}", { level: error.toUpperCase() }) : null,
+    qr && element.version ? t("version {v}", { v: element.version }) : null,
+    symbology === "dl-qrcode" && element.upperDomain ? t("In capitals") : null,
     beside ? t(LINEAR_CHOICES[element.linear!]) : null,
     linear && element.reduction ? t("{mm} mm less on every bar", { mm: formatNumber(element.reduction, 3) }) : null,
     itf ? t(BEARER_CHOICES[element.bearer ?? "frame"]) : null,
@@ -86,6 +90,28 @@ export function DesignerSymbolOptions({ element, labelError, environment, onChan
                     {t(ERROR_NAMES[level])}
                   </option>
                 ))}
+              </select>
+            </div>
+          )}
+          {qr && (
+            <div>
+              <label htmlFor="el-version">{t("QR code version")}</label>
+              <select id="el-version" value={element.version ?? ""} onChange={(e) => onChange({ version: e.target.value ? Number(e.target.value) : undefined })}>
+                <option value="">{t("Automatic (smallest that fits)")}</option>
+                {Array.from({ length: 40 }, (_, i) => i + 1).map((v) => (
+                  <option key={v} value={v}>
+                    {t("{v} ({n} × {n} modules)", { v, n: 17 + 4 * v })}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          {symbology === "dl-qrcode" && (
+            <div>
+              <label htmlFor="el-qr-upper">{t("Scheme and domain")}</label>
+              <select id="el-qr-upper" value={element.upperDomain ? "upper" : "as"} onChange={(e) => onChange({ upperDomain: e.target.value === "upper" ? true : undefined })}>
+                <option value="as">{t("As typed (https://id.gs1.org)")}</option>
+                <option value="upper">{t("In capitals (HTTPS://ID.GS1.ORG)")}</option>
               </select>
             </div>
           )}

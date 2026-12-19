@@ -985,7 +985,13 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   gets all the options the Barcode Studio has for that symbol (6.6 brought part of them). The owner feels that options
   were lost when the screens were reworked (6.3, 7.1): the audit lists every option of the editor at a commit before
   6.3 (31 October to 13 November) beside today's, each one found, moved or gone, with the reason; anything lost by
-  mistake comes back.
+  mistake comes back. — *done 19 December 2026: the audit (docs/options-audit.md, at 5d500a5 of 13 November beside today) found
+  nothing lost by mistake: five fields moved (the PNG's resolution and the SVG's text beside their buttons, the EPC's
+  three choices shared with the RFID Studio), the barcode-only choice gone on purpose (8.2). A barcode on a label of one's
+  own gains what it never had: the text with the key's line alone, a QR code's version and the URI's domain in capitals;
+  the label's URI domain and crop marks are shown under the designer (they were hidden). Mock-up A as Playwright screenshots in
+  Portuguese, B described only (the domain and crop marks among the page's measures); A taken under the owner's rule
+  (the barcode's new options in its group, the label's in the groups the Barcode Studio has).*
 - 8.5 Checking printed symbols with the owner's printers and verifier (M): an Epson inkjet printer and a Microscan
   LVS-9580. Not print quality (reflectance, contrast), but structure: a test sheet (PDF at real size, from the studio and
   `gs1ls`) with each symbol at known X-dimensions, and for each the values the verifier should report — X-dimension and

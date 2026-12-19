@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Web, core: a barcode on a label of one's own takes every option of the barcode alone (its text with the key's line
+  alone, a QR code's version, the URI's scheme and domain in capitals), and the label its URI's domain and crop marks;
+  an audit of the editor's options since 13 November found nothing lost (backlog 8.4, docs/options-audit.md).
 - Web: the Label Studio opens on a label of one's own, one's own first among the kinds of label; the Barcode Studio
   offers no kinds of label (backlog 8.2).
 - Web: the Check Studio's way in for tags is named *RFID / NFC*, with an RFID tag's icon, instead of *Tag* (backlog 8.10).

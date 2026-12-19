@@ -559,18 +559,21 @@ label**, then the card *A label of my own*:
    pointer goes through them to the elements. Press it again to hide them; the studio remembers the choice in this
    browser for the next visit. In **Real size** the label has its own rulers instead.
 4. A barcode: its **Symbol**, **Size** (a percentage of the environment's target X-dimension, or of its table's row),
-   **Human readable text** (with it, the label's **Text format**, as in the options of a barcode alone: the same for
+   **Human readable text** (*Full*, every element string; *Identification key only*, the key's line alone, also in the
+   print files; or *None*; with text, the label's **Text format**, as in the options of a barcode alone: the same for
    every barcode of the label), and the **Element strings it carries** (a GS1 Digital Link URI carries them all).
    Under them, **This barcode's options** (folded on a phone, a line saying what is set) gives it the options of the
    symbol alone, its own whatever the other barcodes have: **Text position** and **Text height** (not for an EAN/UPC,
    whose digits stay where the standard puts them; not split for ITF-14), a QR code's **Error correction** (the label's
-   until changed) and **Encoding mode**, a linear symbol's **Bar width reduction** (prepress: the files, not the print
+   until changed), **QR code version** (*Automatic*, the smallest that fits, or 1 to 40), **Encoding mode** and
+   **Scheme and domain** (*In capitals* makes the QR code smaller; a phone opens the address all the same), a linear symbol's **Bar width reduction** (prepress: the files, not the print
    files, as for the symbol alone) and ITF-14's **Bearer bars**. A QR code or Data Matrix also takes a **Linear barcode
    beside it** where the page's scanning environment has an EAN/UPC (Retail, for example): EAN-13 / UPC-A / EAN-8 as
    the GTIN takes, or UPC-E, then its **Size of the linear barcode** (the 2D symbol's, or its own) and the **Bar width
    reduction** its bars take; the pair moves and turns as one barcode, and **None** takes it off. They are saved with
    the work; a printer language that cannot write one says so, as for the symbol alone (ZPL refuses one mode for a QR
-   code's whole data).
+   code's whole data). Under the designer, the label's own options stay as for a barcode alone: the **Domain in the
+   GS1 Digital Link URI** every QR code of the label carries, and **Crop marks** in the PDF and EPS (*Prepress*).
 5. A text block: its **Text** (a line a line), **Text height** (its capitals'), and **Insert a field from the data**,
    which adds `{10}`, `{17}`… — each replaced by that element string's value, so in bulk every row's label shows its
    own data. A date, such as (17) or (11), is also offered in five formats, each shown with the date it gives:
