@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.8.0 — 2026-12-19
+
 - Web: the Check Studio's result offers *Look it up in Verified by GS1* beside a GTIN or a GLN, with the key already
   in the address, as the resolver's item page does (backlog 8.11).
 - Web: the Check Studio's history can keep the picture each code was read in (the camera's frame or the picture),
