@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Web: on a label of one's own, step 2 says how its table stands on each barcode of the page, whose symbol is
+  changed in the designer, instead of offering a choice the page ignored (backlog 8.3).
+
 ## 1.0.0 — 2026-11-21
 
 - Project set up: pnpm monorepo (`packages/core`, `apps/web`), TypeScript, Vitest, CI and GitHub Pages workflows.

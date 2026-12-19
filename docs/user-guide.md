@@ -437,6 +437,13 @@ question is answered, **Clear the answers** under the questions starts them agai
 **Choose a symbol yourself** offers every symbol with the key's scanning environments instead, starting from the
 guided choice; your answers are kept, and **Back to the guided choice** (or **Change in step 2**) brings them back.
 
+On a label of one's own (a template, or **A label of my own**), each barcode has its own symbol, chosen in the
+designer, so step 2 does not offer a choice there. Under the table, **This label's barcodes** says how the table stands
+on each: *Recommended*, *Allowed*, *GTIN alone* (the rest of the data is left out; a warning when no other barcode of
+the label carries it), *In addition* (only beside a symbol that carries the GTIN), *Not for this data* or *Not in the
+table*, with the recommended symbol named when it is another. **Change its symbol in the designer** selects that
+barcode and brings its **Symbol** field into view. *Table … also accepts* names the other symbols the table allows.
+
 ## 5. Step 3 — the label
 
 ![Step 3: the label in its area and the Export bar; on a computer the options are beside it, on the left](images/guide/label-card.png)

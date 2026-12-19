@@ -127,6 +127,7 @@ import { symbolSizing } from "./resize.ts";
 import { elementName } from "./Designer.tsx";
 import { hriFormatOf } from "./HriFormatFields.tsx";
 import { LabelCard, type FileKind, type LabelSettings, type LabelView } from "./LabelCard.tsx";
+import { pageSymbols } from "./pageSymbols.ts";
 import { chosen, ScanCard, type Choice } from "./ScanCard.tsx";
 import { choicePictures } from "./choicePictures.ts";
 import { aiText, aiTitle, BULK_TEXTS, GUIDE_TEXTS, KEY_TEXTS } from "./texts.ts";
@@ -320,6 +321,9 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
   const guide = walked.leaf && checked.identified ? guidance(walked.leaf, checked.identified) : null;
   const guided = guide !== null && !settings.expert;
   const choice = guided ? chosen(guide, picked) : null;
+  // On a label of one's own each barcode's symbol is chosen in the designer (backlog 8.3): step 2 shows how its table
+  // stands on them instead of a choice the page would not follow.
+  const onOwnPage = settings.designer && settings.page ? settings.page : null;
   const chosenSymbol = choice ? (choice.with ?? choice.symbol) : settings.symbology;
   // A key a GS1 Digital Link URI cannot carry ((03), backlog 1.11) is drawn in GS1 DataMatrix, not a symbol for a URI.
   // A GS1 Logistic Label (backlog 4.1) for an SSCC: GS1-128 at table 5's row, whatever step 2 says.
@@ -729,6 +733,17 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
   useEffect(() => onUpdateReady(() => setUpdate(true)), []);
   const scrolled = useRef<Partial<Record<Pane, number>>>({});
   const goTo = useRef<string | null>(null);
+  /** A barcode of a label of one's own selected from step 2 (backlog 8.3): its symbol's field in the designer, in view. */
+  function selectOnPage(id: string) {
+    setSettings({ ...settings, selected: id });
+    if (tabbed) showPane("label", "el-symbol");
+    requestAnimationFrame(() => {
+      const field = document.getElementById("el-symbol");
+      if (!field) return;
+      field.scrollIntoView({ block: "center" });
+      field.focus({ preventScroll: true });
+    });
+  }
   function showPane(next: Pane, target?: string) {
     if (!tabbed) return;
     scrolled.current[tab] = window.scrollY;
@@ -1351,6 +1366,7 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
             onPick={setPicked}
             expert={settings.expert}
             pictures={pictures}
+            {...(guided && onOwnPage ? { onPage: { symbols: pageSymbols(onOwnPage, guide), select: selectOnPage } } : {})}
             onClear={() => {
               setAnswers({});
               setPicked(null);

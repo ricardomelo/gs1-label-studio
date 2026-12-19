@@ -1,5 +1,5 @@
 {
- "date": "2026-11-21",
+ "date": "2026-12-19",
  "skipped": 0,
  "programs": [
   {
@@ -8711,6 +8711,38 @@
    "area": "The work saved on one's own computer and opened again"
   },
   {
+   "program": "page-symbols",
+   "file": "apps/web/test/page-symbols.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "the table's standing on a label of one's own › the medicine's template: its GS1 DataMatrix is the recommended symbol of table 6",
+     "status": "passed"
+    },
+    {
+     "name": "the table's standing on a label of one's own › each symbol as table 6 stands on it, numbered among the page's barcodes only",
+     "status": "passed"
+    },
+    {
+     "name": "the table's standing on a label of one's own › a symbol the table does not list, and one only in addition to a GTIN's symbol",
+     "status": "passed"
+    },
+    {
+     "name": "the table's standing on a label of one's own › both symbols of a recommended pair are recommended (an EAN-13 with a GS1 Digital Link QR code beside it)",
+     "status": "passed"
+    },
+    {
+     "name": "the table's standing on a label of one's own › the other symbols the table accepts: all the data, the GTIN alone, in addition; never the recommended nor GS1 QR Code",
+     "status": "passed"
+    },
+    {
+     "name": "the table's standing on a label of one's own › never names GS1 QR Code (not offered), a symbol the studio does not draw, nor one in addition that cannot carry the data",
+     "status": "passed"
+    }
+   ],
+   "area": "Where it is scanned: the assistant, the guided choice and the symbol specification tables"
+  },
+  {
    "program": "picture",
    "file": "packages/core/test/picture.test.ts",
    "kind": "unit",
@@ -12920,6 +12952,15 @@
     },
     {
      "name": "a template by segment opens its label of one's own, fills steps 1 and 2 with examples to replace, and asks about data it has no place for",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "on a label of one's own, step 2 says how its table stands on each barcode, whose symbol is changed in the designer",
      "status": "listed",
      "projects": [
       "desktop",

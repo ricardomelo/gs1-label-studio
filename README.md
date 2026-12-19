@@ -968,7 +968,12 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   label (in the Barcode Studio it does). First find whether the label's template ignores step 2's choice (a bug), then
   decide how a label says that other symbols are accepted (GS1-128, GS1 DataBar…) without radio buttons that look like a
   choice: options in an assessment with mock-ups (for instance the accepted symbols as text with a link to change the
-  label's barcode in the designer, where its symbol is chosen).
+  label's barcode in the designer, where its symbol is chosen). — *done 19 December 2026: a bug, found by reading the
+  code and in the browser: a label of one's own draws each barcode with the symbol its page gives it, so step 2's choice
+  changed nothing. Mock-ups A and B as Playwright screenshots in Portuguese; A taken under the owner's rule (B kept the
+  radio buttons to change the selected barcode's symbol, ambiguous with several barcodes): on a label of one's own,
+  step 2 shows* This label's barcodes *with the table's standing on each and* Change its symbol in the designer*, and
+  names the other symbols the table accepts as text; the Barcode Studio's choice is unchanged.*
 - 8.4 Every symbol option on a label of one's own, and an audit of options (M): each barcode on a label of one's own
   gets all the options the Barcode Studio has for that symbol (6.6 brought part of them). The owner feels that options
   were lost when the screens were reworked (6.3, 7.1): the audit lists every option of the editor at a commit before

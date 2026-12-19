@@ -1,6 +1,7 @@
 import {
   QUESTIONS,
   SPEC_SYMBOL_NAMES,
+  SYMBOLOGIES,
   type Guidance,
   type QuestionId,
   type SpecSymbol,
@@ -10,6 +11,7 @@ import {
 } from "@gs1-label-studio/core";
 import { BY_KEY, GUIDE_TEXTS, KEY_TEXTS } from "./texts.ts";
 import { en, formatNumber, t, tm } from "./i18n.ts";
+import { alsoAccepted, type PageSymbol, type Standing } from "./pageSymbols.ts";
 
 // Step 2 of the editor (backlog 1.2, mock-up B approved on 29 October 2026): where the code is scanned, asked as the
 // GS1 General Specifications' decision tree asks it (figure 5-68), then the symbols its table allows for this data,
@@ -141,6 +143,91 @@ interface Props {
   onClear: () => void;
   /** On a phone, a small picture of each choice by its key (choicePictures.ts, backlog 6.3 c). */
   pictures?: Readonly<Record<string, string>>;
+  /**
+   * On a label of one's own (backlog 8.3): its barcodes, each with the table's standing on it, in place of the choice
+   * (each barcode's symbol is chosen in the designer), and how to select one there.
+   */
+  onPage?: { symbols: PageSymbol[]; select: (id: string) => void };
+}
+
+const STANDING_TAGS: Record<Standing, { text: string; className: string }> = {
+  recommended: { text: en("Recommended"), className: "recommended" },
+  allowed: { text: en("Allowed"), className: "allowed" },
+  "gtin-alone": { text: en("GTIN alone"), className: "in-addition" },
+  "in-addition": { text: en("In addition"), className: "in-addition" },
+  "not-for-data": { text: en("Not for this data"), className: "not-allowed" },
+  "not-listed": { text: en("Not in the table"), className: "not-allowed" },
+};
+
+/** What the table says of a barcode of the page, in a line: why it stands as it does, and the recommended one. */
+function standingText(item: PageSymbol, guide: Guidance, table: number, carriedElsewhere: boolean): string {
+  const specs = item.option ? `${item.option.specs.map(specText).join(". ")}.` : "";
+  const recommended = guide.recommended
+    ? guide.recommended.with
+      ? t("{symbol}, with a {beside} beside it", { symbol: NAME(guide.recommended.symbol), beside: NAME(guide.recommended.with) })
+      : NAME(guide.recommended.symbol)
+    : null;
+  const better = recommended ? ` ${t("The recommended one is {symbol}.", { symbol: recommended })}` : "";
+  switch (item.standing) {
+    case "recommended":
+      return `✓ ${t("Table {n} recommends this symbol for this data.", { n: table })} ${specs}`;
+    case "allowed":
+      return `✓ ${t("Table {n} allows this symbol for this data.", { n: table })} ${specs}${better}`;
+    case "gtin-alone":
+      return carriedElsewhere
+        ? `✓ ${t("Table {n} allows this symbol with the GTIN alone; another barcode of this label carries the rest.", { n: table })} ${specs}`
+        : `⚠ ${t("Table {n} allows this symbol, but it carries the GTIN alone: the rest of the data is on no barcode of this label.", { n: table })} ${specs}${better}`;
+    case "in-addition":
+      return `✓ ${t("Table {n} allows this symbol only in addition to one that carries the GTIN.", { n: table })} ${specs}`;
+    case "not-for-data":
+      return `✗ ${t("Not for this data: {reason}.", { reason: tm(item.option?.reason ?? "") })}${better}`;
+    case "not-listed":
+      return `✗ ${t("Table {n} does not list this symbol: scanners where this item is scanned may not read it.", { n: table })}${better}`;
+  }
+}
+
+/** Step 2 on a label of one's own: the page's barcodes as the table stands on them, the other symbols it accepts. */
+function OnPage({ guide, table, onPage }: { guide: Guidance; table: number; onPage: NonNullable<Props["onPage"]> }) {
+  const { symbols, select } = onPage;
+  const carriesAll = symbols.some((s) => s.standing === "allowed" || (s.standing === "recommended" && !guide.recommended?.with));
+  const also = alsoAccepted(guide);
+  const names = (options: { name: string }[]) => options.map((o) => tm(o.name)).join(", ");
+  return (
+    <div className="on-page" role="region" aria-label={t("This label's barcodes")}>
+      <div className="pick-group">{t("This label's barcodes")}</div>
+      {symbols.length === 0 && <p className="hint">{t("This label has no barcode yet: add one with + Barcode in the designer.")}</p>}
+      {symbols.map((item) => {
+        const tag = STANDING_TAGS[item.standing];
+        return (
+          <div key={item.id} className={`pick page-symbol${item.standing === "recommended" ? " selected" : ""}`} data-standing={item.standing}>
+            <span className="name">
+              {t("Barcode {n}", { n: item.n })} · {tm(SYMBOLOGIES[item.symbology].name)}
+              <span className={`tag ${tag.className}`}>{t(tag.text)}</span>
+            </span>
+            <span className="meta">{standingText(item, guide, table, carriesAll)}</span>
+            <span className="meta">
+              <button type="button" className="link" onClick={() => select(item.id)}>
+                {t("Change its symbol in the designer")}
+              </button>
+            </span>
+          </div>
+        );
+      })}
+      {(also.all.length > 0 || also.gtinAlone.length > 0 || also.inAddition.length > 0) && (
+        <>
+          <div className="pick-group">{t("Table {n} also accepts", { n: table })}</div>
+          <p className="hint also-accepted">
+            {[
+              also.all.length ? `${names(also.all)}.` : "",
+              also.gtinAlone.length ? t("With the GTIN alone (the rest of the data is left out): {symbols}.", { symbols: names(also.gtinAlone) }) : "",
+              also.inAddition.length ? t("Only in addition to a symbol that carries the GTIN: {symbols}.", { symbols: names(also.inAddition) }) : "",
+            ].filter(Boolean).join(" ")}
+          </p>
+        </>
+      )}
+      <p className="hint">{t("On a label of one's own each barcode has its own symbol: select it on the label and choose its symbol in its properties.")}</p>
+    </div>
+  );
 }
 
 function YesNo({ question, value, onAnswer }: { question: QuestionId; value?: boolean; onAnswer: Props["onAnswer"] }) {
@@ -156,7 +243,7 @@ function YesNo({ question, value, onAnswer }: { question: QuestionId; value?: bo
   );
 }
 
-export function ScanCard({ identifierKey, walked, guide, dataError, answers, onAnswer, choice, onPick, expert, onExpert, onClear, pictures }: Props) {
+export function ScanCard({ identifierKey, walked, guide, dataError, answers, onAnswer, choice, onPick, expert, onExpert, onClear, pictures, onPage }: Props) {
   const byKey = walked.steps.filter((s) => s.byKey).map((s) => BY_KEY[`${s.question}:${s.answer}`]).filter(Boolean).map((text) => t(text!));
   const asked = walked.steps.filter((s) => !s.byKey).map((s) => s.question as QuestionId);
   const short = KEY_TEXTS[identifierKey]?.short ?? t("key");
@@ -224,7 +311,8 @@ export function ScanCard({ identifierKey, walked, guide, dataError, answers, onA
                   : t(GUIDE_TEXTS.nothing)}
             </p>
           )}
-          {(["recommended", "allowed", "in-addition"] as const).map((group) => {
+          {guide && table && onPage && <OnPage guide={guide} table={table} onPage={onPage} />}
+          {!onPage && (["recommended", "allowed", "in-addition"] as const).map((group) => {
             const list = items.filter((item) => item.group === group);
             if (!list.length) return null;
             return (
@@ -257,7 +345,7 @@ export function ScanCard({ identifierKey, walked, guide, dataError, answers, onA
               </div>
             );
           })}
-          {guide && guide.options.some((o) => o.carries === "no") && (
+          {!onPage && guide && guide.options.some((o) => o.carries === "no") && (
             <p className="hint">
               {t("Not for this data:")}{" "}
               {guide.options

@@ -210,6 +210,11 @@ details.epc summary, details.sign summary, details.printer summary { font-weight
 .tag.recommended { background: #e2f3e8; color: #1b7a3e; }
 .tag.in-addition { background: #e8eef8; color: #002c6c; }
 .tag.coming, .tag.not-offered { background: #f1ece3; color: #7a5a1b; }
+/* Step 2 on a label of one's own (backlog 8.3): each barcode of the page as the table stands on it, not a choice */
+.pick.page-symbol { grid-template-columns: 1fr; cursor: default; }
+.pick.page-symbol .meta { grid-column: 1; }
+.tag.allowed { background: #e2f3e8; color: #1b7a3e; }
+.tag.not-allowed { background: #fbe4e1; color: #a3261a; }
 .chosen { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 10px 0 0; font-size: 13px; background: var(--soft); }
 .chosen b { color: var(--navy); }
 

@@ -4425,6 +4425,54 @@ test("a template by segment opens its label of one's own, fills steps 1 and 2 wi
   await expect(page.getByRole("region", { name: "Set up from a template" })).toContainText("Replace them with yours: (01) GTIN Product, (17) USE BY or EXPIRY, (10) Batch/lot, (21) Serial number.");
 });
 
+test("on a label of one's own, step 2 says how its table stands on each barcode, whose symbol is changed in the designer", async ({ page }) => {
+  // Backlog 8.3 (the owner, 23 November 2026: GS1-128 picked in step 2 changed nothing on the medicine's label; mock-up
+  // A of two): each barcode of the page has its own symbol, so step 2 offers no choice there, it checks the page
+  await on(page, "label");
+  await page.getByRole("radiogroup", { name: "Label", exact: true }).getByRole("radio", { name: "A label", exact: true }).click();
+  await page.getByRole("radiogroup", { name: "Kind of label" }).locator('[data-template="healthcare-pack"]').click();
+  await on(page, "scan");
+  const step2 = page.locator("section:has(#scan-title)");
+  const barcodes = step2.getByRole("region", { name: "This label's barcodes" });
+  await expect(step2.locator("[role=radio]")).toHaveCount(0);
+  await expect(barcodes.locator(".page-symbol")).toHaveCount(1);
+  await expect(barcodes.locator(".page-symbol")).toContainText("Barcode 1 · GS1 DataMatrixRecommended");
+  await expect(barcodes.locator(".page-symbol")).toContainText("✓ Table 6 recommends this symbol for this data.");
+  await expect(barcodes.locator(".also-accepted")).toContainText("GS1-128, GS1 DataBar Expanded, GS1 DataBar Expanded Stacked. With the GTIN alone (the rest of the data is left out): GS1 DataBar Omnidirectional");
+  // Its symbol in the designer, selected and in view
+  await barcodes.getByRole("button", { name: "Change its symbol in the designer" }).click();
+  const symbol = page.locator("#el-symbol");
+  await expect(symbol).toBeVisible();
+  await expect(symbol).toHaveValue("gs1-datamatrix");
+  await expect(symbol).toBeFocused();
+  await symbol.selectOption("ean13");
+  // The designer says so too until its element strings are only the GTIN
+  await expect(page.getByText("EAN-13 carries the GTIN alone.", { exact: false }).filter({ visible: true })).toHaveCount(1);
+  await on(page, "scan");
+  await expect(barcodes.locator(".page-symbol")).toHaveAttribute("data-standing", "gtin-alone");
+  await expect(barcodes.locator(".page-symbol")).toContainText("⚠ Table 6 allows this symbol, but it carries the GTIN alone: the rest of the data is on no barcode of this label.");
+  await expect(barcodes.locator(".page-symbol")).toContainText("The recommended one is GS1 DataMatrix.");
+  // GS1-128 chosen in the designer: step 2 allows it, and the label carries it, read back
+  await barcodes.getByRole("button", { name: "Change its symbol in the designer" }).click();
+  await symbol.selectOption("gs1-128");
+  await expect(page.locator(".caption")).toContainText("GS1-128");
+  // GS1-128 is wider than the template's 60 mm and its texts: a larger page, the barcode below them with its quiet zones
+  await page.locator("#page-width").fill("160");
+  await page.locator("#page-height").fill("45");
+  await page.locator("#el-x").fill("8");
+  await page.locator("#el-y").fill("20");
+  await page.getByRole("button", { name: "Scan test" }).click();
+  await expect(page.locator(".scan-result")).toHaveText("✓ Read as intended: ]C1 (01)09506000134376(17)271231(10)B42(21)1001", { timeout: 30_000 });
+  await on(page, "scan");
+  await expect(barcodes.locator(".page-symbol")).toHaveAttribute("data-standing", "allowed");
+  await expect(barcodes.locator(".page-symbol")).toContainText("Barcode 1 · GS1-128Allowed");
+  // The Barcode Studio's step 2 still offers the choice
+  await page.goto("/#/barcode");
+  await expect(page.locator("section:has(#scan-title) [role=radio]").first()).toBeAttached();
+  await expect(page.locator("section:has(#scan-title) .on-page")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test("the medical device's UDI template shows the UDI's element strings under its pictogram, and + Pictogram places UDI or MD on any label", async ({ page }) => {
   // Backlog 6.5 (the owner, 15 November 2026: let the UDI pictogram be placed): the template's GS1 DataMatrix, its
   // element strings beside it, the UDI pictogram over it and MD; each pictogram one element, chosen, sized and printed
