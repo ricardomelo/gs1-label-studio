@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.1.0 — 2026-12-19
+
 - Web, core: a barcode on a label of one's own takes every option of the barcode alone (its text with the key's line
   alone, a QR code's version, the URI's scheme and domain in capitals), and the label its URI's domain and crop marks;
   an audit of the editor's options since 13 November found nothing lost (backlog 8.4, docs/options-audit.md).
