@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.5.0 — 2026-12-19
+
+- Web, core: the RFID Studio's step 3 shows the EPC in blocks, as the owner's RFID course does: the key's digits
+  coloured (the check digit struck through, as no EPC carries it), a bar of the binary string's blocks as wide as
+  their bits, and a table of each block's bits, value and binary; the core's `Epc.blocks` and `keyParts` (backlog
+  8.15).
+
 ## 1.4.0 — 2026-12-19
 
 - Web: the Check Studio's camera reads each frame at its own resolution and harder, and on Android's Chrome cuts out
