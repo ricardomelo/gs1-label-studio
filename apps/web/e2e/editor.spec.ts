@@ -4058,6 +4058,7 @@ test("a label of one's own: a grid and rulers turned on and off, kept for the ne
   await page.reload();
   await expect(page.locator(".preview .symbol svg")).toBeAttached();
   if (!(await page.locator(".designed").count())) await open();
+  await on(page, "label"); // a phone opens on Data again
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await expect(grid.locator("line.major")).toHaveCount(14);
   await toggle.click();
@@ -4066,6 +4067,7 @@ test("a label of one's own: a grid and rulers turned on and off, kept for the ne
   await page.reload();
   await expect(page.locator(".preview .symbol svg")).toBeAttached();
   if (!(await page.locator(".designed").count())) await open();
+  await on(page, "label");
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await expect(grid).toHaveCount(0);
 });

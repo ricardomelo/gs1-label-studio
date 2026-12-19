@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 // 2026). Each test runs in the project it is about.
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/#/label");
+  await page.goto("/#/barcode");
   await expect(page.locator(".preview .symbol svg")).toBeAttached();
 });
 
@@ -106,7 +106,7 @@ test("a tablet held horizontally: a rail on the left, the destination beside it,
   expect(box.x).toBe(0);
   expect(box.height).toBeCloseTo(page.viewportSize()!.height, 0);
   const label = page.locator(".canvas .preview");
-  for (const [name, shown] of [["Data", "#identify-title"], ["Use", "#scan-title"], ["Label", "#opt-label"], ["Export", "details.printer"], ["More", "details.epc"]] as const) {
+  for (const [name, shown] of [["Data", "#identify-title"], ["Use", "#scan-title"], ["Label", "#opt-size"], ["Export", "details.printer"], ["More", "details.epc"]] as const) {
     await rail.getByRole("button", { name }).click();
     await expect(page.locator(shown)).toBeVisible();
     await expect(label).toBeVisible();

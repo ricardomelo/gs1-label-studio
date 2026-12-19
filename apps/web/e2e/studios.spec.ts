@@ -36,8 +36,8 @@ test("the keyboard reaches each studio, and Enter opens it", async ({ page }) =>
   await expect(barcode).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#\/barcode$/);
-  // The Barcode Studio: the barcode alone
-  await expect(page.locator("#opt-label [role=radio]").first()).toHaveAttribute("aria-checked", "true");
+  // The Barcode Studio: the barcode alone, no kinds of label (backlog 8.2)
+  await expect(page.locator("#opt-label")).toHaveCount(0);
   await expect(page.locator(".segments")).toHaveCount(0);
 });
 
