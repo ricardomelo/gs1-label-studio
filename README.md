@@ -1038,7 +1038,11 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   Playwright screenshots in Portuguese, where Tag was Etiqueta, a label; B taken under the owner's rule, naming both
   kinds of tag the way reads, with an RFID inlay's icon (its antenna's coil around the chip).*
 - 8.11 Verified by GS1 (S): a button that opens Verified by GS1 with the GTIN already in the address, as the resolver's
-  item page does (its address to be taken from the resolver's code). A link out, not a check (ADR 0007).
+  item page does (its address to be taken from the resolver's code). A link out, not a check (ADR 0007). — *done 19
+  December 2026 (mock-up A of two; B, a button beside Report and Share, far from the key): in the Check Studio's
+  *What the code says*, beside a GTIN or a GLN, *Look it up in Verified by GS1* in a new tab, the address from the
+  resolver's template (`https://www.gs1.org/services/verified-by-gs1/results?{key}={value}`); gs1.org refuses
+  automated clients (403), so the link is checked by hand in the test plan.*
 - 8.12 Pictures in the history and the report (M; changes ADR 0007, which keeps no pictures): the picture of each code
   checked kept with its reading, and extra pictures of the item added by hand; in the history, the PDF report and the
   exports. The owner's decision (18 December 2026): a setting lets each person keep the pictures on the device or not.

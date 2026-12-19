@@ -11747,6 +11747,22 @@
    "area": "The interface's languages: English, Brazilian Portuguese, Spanish, French, German, Italian"
   },
   {
+   "program": "verified",
+   "file": "apps/web/test/verified.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "verifiedByGs1 › puts a GTIN or a GLN in the address, as the resolver's template does",
+     "status": "passed"
+    },
+    {
+     "name": "verifiedByGs1 › offers nothing for another AI or an empty value",
+     "status": "passed"
+    }
+   ],
+   "area": "The Check Studio: a code read to be checked"
+  },
+  {
    "program": "wedge",
    "file": "apps/web/test/wedge.test.ts",
    "kind": "unit",
@@ -12207,6 +12223,15 @@
     },
     {
      "name": "after a code read alone, another code of the item is offered right under the verdict, in both views (backlog 8.7)",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "a GTIN or a GLN offers Verified by GS1 with the key in the address; other values do not (8.11)",
      "status": "listed",
      "projects": [
       "desktop",

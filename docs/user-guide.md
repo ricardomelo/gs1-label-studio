@@ -127,7 +127,9 @@ another studio. The installed app, which has no browser buttons, shows its own b
    Changing it checks the same data again. Without it, whether the symbol suits its place is listed as not checked.
 8. **The result** opens in the **Simple** view: the verdict with its icon and word (*Follows the GS1 rules*, *Works,
    with remarks*, *Does not follow the GS1 rules*, *Not a GS1 code*), what the code says (each data title in your
-   language with its value, a date written out), then a card per problem, the worst first, each saying what is wrong,
+   language with its value, a date written out; beside a GTIN or a GLN, **Look it up in Verified by GS1** opens GS1's
+   registry in a new tab with the key already in the address, to see whether and by whom it was assigned — a link
+   out, not part of the verdict), then a card per problem, the worst first, each saying what is wrong,
    where (the code's text with the part highlighted), why it matters and how to fix it, and who does it. When the data
    can be made right, **Make it right** opens the Barcode Studio with it. **What was not checked** ends the list; print
    quality is never graded here, since that needs a barcode verifier.

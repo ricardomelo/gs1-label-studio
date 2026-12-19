@@ -1602,5 +1602,6 @@
  "{n} pictures kept from before.": "{n} fotos guardadas de antes.",
  "Delete the pictures": "Apagar as fotos",
  "The picture it was read in": "A foto em que foi lido",
- "The Check Studio keeps the codes you check (what they carry, the verdict and where they are scanned) on this device only, in the browser's storage, without pictures unless you turn on Keep the pictures; nothing is sent anywhere. History off stops it, and Delete all removes everything, in the Check Studio's History.": "O Estúdio de verificação guarda os códigos que você verifica (o que trazem, o veredito e onde são lidos) só neste aparelho, no armazenamento do navegador, sem fotos, a menos que você ligue Guardar as fotos; nada é enviado. Histórico desligado interrompe isso, e Apagar tudo remove tudo, no Histórico do Estúdio de verificação."
+ "The Check Studio keeps the codes you check (what they carry, the verdict and where they are scanned) on this device only, in the browser's storage, without pictures unless you turn on Keep the pictures; nothing is sent anywhere. History off stops it, and Delete all removes everything, in the Check Studio's History.": "O Estúdio de verificação guarda os códigos que você verifica (o que trazem, o veredito e onde são lidos) só neste aparelho, no armazenamento do navegador, sem fotos, a menos que você ligue Guardar as fotos; nada é enviado. Histórico desligado interrompe isso, e Apagar tudo remove tudo, no Histórico do Estúdio de verificação.",
+ "Look it up in Verified by GS1": "Consultar no Verified by GS1"
 }

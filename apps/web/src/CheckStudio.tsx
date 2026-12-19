@@ -12,6 +12,7 @@ import {
   addEntry, addSession, deleteAll, deleteEntries, entryOf, historyOff, isPersonal, loadHistory, putEntries, sameAsLast, setHistoryOff, type HistoryEntry, type HistorySession,
 } from "./history.ts";
 import { HistoryList, type ExportKind } from "./HistoryList.tsx";
+import { verifiedByGs1 } from "./verified.ts";
 import { deletePictures, keepPictures, savePicture, setKeepPictures, shrink, shrinkFile } from "./pictures.ts";
 import { download } from "./download.ts";
 import { itemReport, itemShareText, readingName, readingReport, readingShareText, sessionReport, sessionShareText } from "./reports.ts";
@@ -831,7 +832,17 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
         {result.elements.map((e) => (
           <div key={`${e.ai}-${e.range[0]}`}>
             <dt>{aiTitle(e.ai, e.title)} <small className="mono">({e.ai})</small></dt>
-            <dd className="mono">{readable(e.ai, e.value, today)}</dd>
+            <dd>
+              <span className="mono">{readable(e.ai, e.value, today)}</span>
+              {verifiedByGs1(e.ai, e.value) && (
+                <>
+                  {" "}
+                  <a className="verified-link" href={verifiedByGs1(e.ai, e.value)!} target="_blank" rel="noopener noreferrer">
+                    {t("Look it up in Verified by GS1")} ↗
+                  </a>
+                </>
+              )}
+            </dd>
           </div>
         ))}
       </dl>

@@ -106,3 +106,18 @@ test("after a code read alone, another code of the item is offered right under t
   await expect(result.getByRole("button", { name: "Add this code to the item" })).toBeVisible();
   await expect(offer).toHaveCount(0);
 });
+
+test("a GTIN or a GLN offers Verified by GS1 with the key in the address; other values do not (8.11)", async ({ page }) => {
+  await openTyped(page);
+  await data(page).fill("]d2010950600013435210ABC123");
+  const says = studio(page).locator(".says");
+  const links = says.getByRole("link", { name: /Look it up in Verified by GS1/ });
+  await expect(links).toHaveCount(1); // the GTIN, not the batch
+  await expect(links).toHaveAttribute("href", "https://www.gs1.org/services/verified-by-gs1/results?gtin=09506000134352");
+  await expect(links).toHaveAttribute("target", "_blank");
+  await data(page).fill("]d24149506000164908");
+  await expect(links).toHaveAttribute("href", "https://www.gs1.org/services/verified-by-gs1/results?gln=9506000164908");
+  await data(page).fill("]d200095060001343528902");
+  await expect(says).toContainText("095060001343528902");
+  await expect(links).toHaveCount(0);
+});
