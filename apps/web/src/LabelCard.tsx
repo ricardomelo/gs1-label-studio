@@ -26,7 +26,7 @@ import {
   symbolFor,
   type SymbologyId,
 } from "@gs1-label-studio/core";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Help } from "./Help.tsx";
 import { HriFormatFields, type HriFormatSettings } from "./HriFormatFields.tsx";
 import { OptionGroup } from "./OptionGroup.tsx";
@@ -154,8 +154,12 @@ export type FileKind = "svg" | "png" | "pdf" | "eps" | "zip";
 const REDUCTIONS = [0, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05];
 
 interface Props {
-  /** A studio entered from the start page: true asks for a label, false for the barcode alone (backlog 7.1 e). */
-  labelRequest?: { label: boolean; at: number } | null;
+  /**
+   * The studio the editor serves (backlog 8.2, mock-up A of two): the Label Studio shows the kinds of label, one's own
+   * first, and never the barcode alone; the Barcode Studio the barcode alone, with no kinds of label; the RFID Studio
+   * offers both, as before.
+   */
+  studio?: "label" | "barcode" | "rfid";
   /**
    * Until step 2 is answered, a line over the label saying the symbol is the default one and leading to step 2 (backlog
    * 6.3 d, mock-up A of two: B covered the label until then).
@@ -246,7 +250,7 @@ function OptionLabel({ htmlFor, name, help }: { htmlFor: string; name: string; h
   );
 }
 
-export function LabelCard({ labelRequest = null, byDefault, children, generate, printer, settings: s, onChange, view, onDownload, onPrinter, share, onOpenWork, onTemplate, templateQuestion, fileError, rows }: Props) {
+export function LabelCard({ studio = "rfid", byDefault, children, generate, printer, settings: s, onChange, view, onDownload, onPrinter, share, onOpenWork, onTemplate, templateQuestion, fileError, rows }: Props) {
   const set = <K extends keyof LabelSettings>(name: K, value: LabelSettings[K]) => onChange({ ...s, [name]: value });
   // The data's element strings, for a barcode on a label of one's own to carry and a text to show (backlog 4.2)
   const aiList = (() => {
@@ -256,14 +260,10 @@ export function LabelCard({ labelRequest = null, byDefault, children, generate, 
       return [];
     }
   })();
-  // A label asked for before its kind is chosen: the cards are shown, the barcode still drawn alone (backlog 6.3 g)
+  // A label asked for before its kind is chosen: the cards are shown, the barcode still drawn alone (backlog 6.3 g); in
+  // the Label Studio always, in the Barcode Studio never (backlog 8.2)
   const [labelAsked, setLabelAsked] = useState(false);
-  // A studio entered from the start page (backlog 7.1 e): the Label Studio shows the kinds of label, the Barcode Studio
-  // the barcode alone
-  useEffect(() => {
-    if (labelRequest) setLabelAsked(labelRequest.label);
-  }, [labelRequest]);
-  const isLabel = labelAsked || s.designer || s.logistic !== "none";
+  const isLabel = studio === "label" || (studio === "rfid" && (labelAsked || s.designer || s.logistic !== "none"));
   type Kind = { id: string; template?: string; name: string; line: string; why: string | null; chosen: boolean; pick: () => void };
   const logistic: Kind = {
     id: "logistic",
@@ -297,9 +297,10 @@ export function LabelCard({ labelRequest = null, byDefault, children, generate, 
   }));
   const SEGMENT_NAMES: Record<TemplateSegment, string> = { retail: t("Retail"), healthcare: t("Healthcare") };
   const segments: { id: string; name: string; kinds: Kind[] }[] = [
+    // One's own first and on top (backlog 8.2): where most people start
+    { id: "own", name: t("Your own"), kinds: own },
     { id: "logistics", name: t("Logistics"), kinds: [logistic] },
     ...TEMPLATE_SEGMENTS.map((segment) => ({ id: segment, name: SEGMENT_NAMES[segment], kinds: templates(segment) })),
-    { id: "own", name: t("Your own"), kinds: own },
   ];
   const [real, setReal] = useState(false);
   // The canvas's zoom (the owner, 30 October 2026): of the fitted label, or of the real size; back to 100 % when the
@@ -547,6 +548,7 @@ export function LabelCard({ labelRequest = null, byDefault, children, generate, 
             {/* The barcode only or a label, then the kinds of label as cards (backlog 6.3 g, the study's mock-up):
                 the label was the first entry of a list that held both, and easily missed. A kind that does not fit
                 the data says why. Grouped by segment (backlog 6.5): logistics, the templates of retail and healthcare, one's own. */}
+            {studio === "rfid" && (
             <Segmented
               id="opt-label"
               label={t("Label")}
@@ -561,6 +563,8 @@ export function LabelCard({ labelRequest = null, byDefault, children, generate, 
                 if (value === "symbol" && (s.designer || s.logistic !== "none")) onChange({ ...s, designer: false, logistic: "none", template: null });
               }}
             />
+            )}
+            {studio === "label" && <h3 className="kinds-title">{t("Kind of label")}</h3>}
             {isLabel && (
               <div className="segments" role="radiogroup" aria-label={t("Kind of label")}>
                 {segments.map((segment) => (

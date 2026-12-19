@@ -10178,6 +10178,10 @@
     {
      "name": "routeHash › writes what parseRoute reads",
      "status": "passed"
+    },
+    {
+     "name": "followRoute › an anchor followed in a studio of the editor stays in it; elsewhere it is the Label Studio's",
+     "status": "passed"
     }
    ],
    "area": "The editor in the browser (Playwright, desktop, phone and tablet)"
@@ -12951,7 +12955,7 @@
      ]
     },
     {
-     "name": "the barcode only or a label, the kinds of label as cards, one that does not fit saying why",
+     "name": "each studio starts where its people start: the Barcode Studio the barcode alone, the Label Studio a label of one's own, the kinds as cards",
      "status": "listed",
      "projects": [
       "desktop",

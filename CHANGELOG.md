@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Web: the Label Studio opens on a label of one's own, one's own first among the kinds of label; the Barcode Studio
+  offers no kinds of label (backlog 8.2).
 - Web: the Check Studio's way in for tags is named *RFID / NFC*, with an RFID tag's icon, instead of *Tag* (backlog 8.10).
 - Web: the installed app has Back, Forward and All studios before the name, as it has no browser buttons (backlog 8.1).
 - Web: on a label of one's own, step 2 says how its table stands on each barcode of the page, whose symbol is

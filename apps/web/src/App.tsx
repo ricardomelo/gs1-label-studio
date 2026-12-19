@@ -124,7 +124,7 @@ import { GeneratePanel, type GenerateChoice } from "./GeneratePanel.tsx";
 import { IdentifyCard } from "./IdentifyCard.tsx";
 import { keep, kept } from "./keep.ts";
 import { symbolSizing } from "./resize.ts";
-import { elementName } from "./Designer.tsx";
+import { elementName, startingPage } from "./Designer.tsx";
 import { hriFormatOf } from "./HriFormatFields.tsx";
 import { LabelCard, type FileKind, type LabelSettings, type LabelView } from "./LabelCard.tsx";
 import { pageSymbols } from "./pageSymbols.ts";
@@ -194,17 +194,29 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
   const route = useRoute();
   const inEditor = route.studio === "label" || route.studio === "barcode" || route.studio === "rfid";
   const rfid = route.studio === "rfid";
-  const [labelRequest, setLabelRequest] = useState<{ label: boolean; at: number } | null>(null);
-  const lastStudio = useRef(route.studio);
+  // Each studio starts where its people start (backlog 8.2, mock-up A of two): the Label Studio on a label, one's own
+  // unless a label is there already; the Barcode Studio on the barcode alone. On entering, opened directly too.
+  // The work a first visit starts with (backlog 4.3 c), taken once the studio has set itself up; see below
+  const startWork = useRef<string | null>(null);
+  const lastStudio = useRef<string | null>(null);
+  const startingRef = useRef<{ symbology: SymbologyId; firstAi: string | undefined }>({ symbology: "dl-qrcode", firstAi: undefined });
   useEffect(() => {
     const from = lastStudio.current;
     lastStudio.current = route.studio;
     if (from === route.studio) return;
-    if (route.studio === "barcode") {
-      setSettings((current) => ({ ...current, designer: false, logistic: "none", template: null }));
-      setLabelRequest({ label: false, at: Date.now() });
-    } else if (route.studio === "label" && from === "start") setLabelRequest({ label: true, at: Date.now() });
-  }, [route.studio]);
+    // The settings as this render has them, the studio's own on entering
+    const next: LabelSettings | null =
+      route.studio === "barcode"
+        ? !settings.designer && settings.logistic === "none" && !settings.template ? null : { ...settings, designer: false, logistic: "none", template: null }
+        : route.studio === "label"
+          ? settings.designer || settings.logistic !== "none" ? null
+          : { ...settings, designer: true, template: null, page: settings.page ?? startingPage(startingRef.current.symbology, startingRef.current.firstAi) }
+          : null;
+    if (!next) return;
+    // On the first load, a first visit's work is the one the studio starts with (lastwork.ts keeps nothing of it)
+    if (from === null) startWork.current = null;
+    setSettings(next);
+  }, [route.studio]); // eslint-disable-line react-hooks/exhaustive-deps
   const [answers, setAnswers] = useState<Answers>({});
   const [picked, setPicked] = useState<Choice | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -347,6 +359,7 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
   const logisticOn = active.key === "00" && settings.logistic !== "none" && !settings.designer;
   const symbology: SymbologyId = logisticOn ? "gs1-128"
     : !isDigitalLinkKey(active.key) && SYMBOLOGIES[chosenSymbol].data === "uri" ? "gs1-datamatrix" : chosenSymbol;
+  startingRef.current = { symbology, firstAi: checked.identified?.elements[0]?.ai ?? active.key };
   // A symbol chosen alone that carries the GTIN alone (an EAN-13 alone, with a batch typed): it draws the GTIN.
   const gtinOnly = Boolean(choice && !choice.with && guide?.options.find((o) => o.symbol === choice.symbol)?.carries === "key");
 
@@ -857,7 +870,6 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
 
   // The work kept in this browser as it changes (backlog 4.3 (c)), a moment after the last change and when the page is
   // left; a first visit's work keeps nothing.
-  const startWork = useRef<string | null>(null);
   startWork.current ??= workKey(currentWork());
   const workNow = offer === null ? workKey(currentWork()) : null;
   useEffect(() => {
@@ -1412,7 +1424,7 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
           </RfidTagCard>
         ) : (
         <LabelCard
-          labelRequest={labelRequest}
+          studio={route.studio === "label" ? "label" : route.studio === "barcode" ? "barcode" : "rfid"}
           settings={effective}
           onChange={(next) => {
             setSettings(next);

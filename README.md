@@ -965,7 +965,11 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
 - 8.2 Each studio starts where its people start (S to M): the Label Studio opens directly on a label of one's own,
   that choice first and on top, and no longer offers "one barcode only"; the Barcode Studio no longer offers to make a
   label (that is the Label Studio's); the RFID Studio starts with a GTIN and a serial number (8.15); the Barcode Studio
-  stays as it is. Mock-ups first.
+  stays as it is. Mock-ups first. — *done 19 December 2026 for the Label and Barcode Studios: mock-ups A and B as
+  Playwright screenshots in Portuguese; A taken under the owner's rule (one's own first, the templates in view under it;
+  B hid them behind a button). The Label Studio opens on a label of one's own, also when its address is opened directly,
+  and keeps the label left there; the Barcode Studio offers no kinds of label; an anchor followed in a studio of the
+  editor stays in it (it went to the Label Studio). The RFID Studio's GTIN and serial number go with 8.15.*
 - 8.3 The symbols recommended in the Label Studio (M; a suspected bug first): with a label for medicines or medical
   devices, step 2 recommends GS1 DataMatrix and lists GS1-128 as accepted; choosing GS1-128 there changes nothing on the
   label (in the Barcode Studio it does). First find whether the label's template ignores step 2's choice (a bug), then

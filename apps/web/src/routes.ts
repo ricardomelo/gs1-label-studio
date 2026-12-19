@@ -38,10 +38,21 @@ export function routeHash(route: Pick<Route, "studio"> & { params?: Record<strin
 }
 
 /** The route of the page's hash, followed as it changes: links, back and forward. */
+/**
+ * The route after the address changed: an anchor followed in a studio of the editor stays in that studio (backlog 8.2:
+ * "Go to step 2" in the Barcode Studio, or About in the RFID Studio, left it for the Label Studio, which now opens on a
+ * label); anywhere else an anchor is the editor's, as parseRoute() says.
+ */
+export function followRoute(previous: Route, hash: string): Route {
+  const next = parseRoute(hash);
+  const stays = previous.studio === "label" || previous.studio === "barcode" || previous.studio === "rfid";
+  return next.anchor !== undefined && stays ? { ...next, studio: previous.studio } : next;
+}
+
 export function useRoute(): Route {
   const [route, setRoute] = useState(() => parseRoute(window.location.hash));
   useEffect(() => {
-    const follow = () => setRoute(parseRoute(window.location.hash));
+    const follow = () => setRoute((previous) => followRoute(previous, window.location.hash));
     window.addEventListener("hashchange", follow);
     return () => window.removeEventListener("hashchange", follow);
   }, []);

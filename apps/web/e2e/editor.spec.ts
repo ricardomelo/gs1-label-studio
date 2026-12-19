@@ -15,7 +15,8 @@ test.beforeEach(async ({ page }) => {
   errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
-  await page.goto("/#/label");
+  // The Barcode Studio: the barcode alone, as these tests start (the Label Studio opens on a label, backlog 8.2)
+  await page.goto("/#/barcode");
   await expect(page.locator(".preview .symbol svg")).toBeAttached(); // behind another destination on a phone
 });
 
@@ -30,10 +31,17 @@ async function on(page: Page, pane: (typeof PANES)[number]) {
   if (await bar.isVisible()) await bar.locator("button").nth(PANES.indexOf(pane)).click();
 }
 
+/** Another studio by its address, as a link to it would: the editor and what was typed stay as they were. */
+async function toStudio(page: Page, studio: "label" | "barcode") {
+  await page.evaluate((to) => (window.location.hash = `#/${to}`), studio);
+  await expect(page).toHaveURL(new RegExp(`#/${studio}$`));
+}
+
 /** A kind of label (backlog 6.3 g): "A label", then its card; a GS1 Logistic Label's size in the list under them. */
 async function labelKind(page: Page, kind: "designer" | "a6" | "a5" | "4x6" | "6x8") {
-  // By position and kind rather than by name: some tests run in another language
-  await page.locator("#opt-label [role=radio]").nth(1).click();
+  // The Label Studio, where the kinds are (backlog 8.2): the editor and what was typed stay as they were. By kind
+  // rather than by name: some tests run in another language
+  await toStudio(page, "label");
   await page.locator(`.kinds [data-kind="${kind === "designer" ? "designer" : "logistic"}"]`).click();
   if (kind !== "designer") await page.selectOption("#opt-logistic", kind);
 }
@@ -4298,20 +4306,27 @@ test("the label's options in groups by what they do, folded with a line of what 
 
 // Backlog 6.3 (g), the study's mock-up: a switch between the barcode only and a label, the kinds of label as cards
 // under it; the GS1 Logistic Label greyed with its reason until the key is an SSCC; a work saved opens a file.
-test("the barcode only or a label, the kinds of label as cards, one that does not fit saying why", async ({ page }, info) => {
+test("each studio starts where its people start: the Barcode Studio the barcode alone, the Label Studio a label of one's own, the kinds as cards", async ({ page }, info) => {
+  // Backlog 8.2 (the owner, 23 November 2026; mock-up A of two): the Barcode Studio offers no label, and the Label
+  // Studio no barcode alone; it opens on a label of one's own, that choice first and on top (6.3 g, 6.5 before it)
   await on(page, "label");
-  const label = page.getByRole("radiogroup", { name: "Label", exact: true });
   const kinds = page.getByRole("radiogroup", { name: "Kind of label" });
   const card = (name: RegExp) => kinds.getByRole("radio", { name });
-  await expect(label.getByRole("radio", { name: "The barcode only" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator("#opt-label")).toHaveCount(0);
   await expect(kinds).toHaveCount(0);
-  // A label: nine cards by segment (backlog 6.5), none chosen yet, the barcode still drawn alone
-  await label.getByRole("radio", { name: "A label", exact: true }).click();
-  await expect(kinds.locator(".segment h4")).toHaveText(["Logistics", "Retail", "Healthcare", "Your own"]);
-  await expect(kinds.getByRole("radio")).toHaveCount(9);
-  await expect(kinds.getByRole("radio", { checked: true })).toHaveCount(0);
-  await expect(page.getByText("Choose a kind of label; until then the barcode is drawn alone.")).toBeVisible();
+  await expect(page.locator(".designer")).toHaveCount(0);
   await expect(page.locator(".caption")).toContainText("QR code version 4");
+  // The Label Studio: a label of one's own at once, its card first; nine cards by segment, one's own on top
+  await toStudio(page, "label");
+  await expect(page.locator("#opt-label")).toHaveCount(0);
+  await expect(kinds.locator(".segment h4")).toHaveText(["Your own", "Logistics", "Retail", "Healthcare"]);
+  await expect(kinds.getByRole("radio")).toHaveCount(9);
+  await expect(kinds.getByRole("radio").first()).toContainText("A label of my own");
+  await expect(card(/^A label of my own/)).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator(".designer")).toBeVisible();
+  await expect(page.locator(".caption")).toContainText("A label of my own");
+  await expect(page.getByText("Choose a kind of label; until then the barcode is drawn alone.")).toHaveCount(0);
+  await page.locator("#page-width").fill("80"); // the label left here, to find again
   // A GTIN: the GS1 Logistic Label says why it cannot be chosen, and a press does nothing
   const logistic = card(/^GS1 Logistic Label/);
   await expect(logistic).toHaveAttribute("aria-disabled", "true");
@@ -4327,34 +4342,34 @@ test("the barcode only or a label, the kinds of label as cards, one that does no
     for (let i = 1; i < boxes.length; i++) under(i - 1, i);
     for (const box of boxes) expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   } else {
-    // Logistics (0); Retail (1, 2, 3) and Healthcare (4, 5, 6), a third card wrapping where the row is too narrow; Your own (7, 8)
-    for (const [a, b] of [[1, 2], [4, 5], [7, 8]] as const) {
+    // Your own (0, 1); Logistics (2); Retail (3, 4, 5) and Healthcare (6, 7, 8), a third card wrapping where the row is too narrow
+    for (const [a, b] of [[0, 1], [3, 4], [6, 7]] as const) {
       expect(Math.abs(boxes[b]!.y - boxes[a]!.y)).toBeLessThan(2);
       expect(boxes[b]!.x).toBeGreaterThan(boxes[a]!.x + boxes[a]!.width - 1);
     }
-    under(0, 1);
-    under(3, 4);
-    under(6, 7);
+    under(1, 2);
+    under(2, 3);
+    under(5, 6);
   }
-  // A label of one's own: chosen, its designer shown
-  await card(/^A label of my own/).click();
-  await expect(card(/^A label of my own/)).toHaveAttribute("aria-checked", "true");
-  await expect(page.locator(".designer")).toBeVisible();
-  await expect(page.getByText("Choose a kind of label; until then the barcode is drawn alone.")).toHaveCount(0);
   // A work saved: the file chooser of Open…
   const [chooser] = await Promise.all([page.waitForEvent("filechooser"), card(/^A work saved/).click()]);
   expect(chooser.isMultiple()).toBe(false);
-  // The barcode only: the cards and the designer gone, the symbol drawn alone again
-  await label.getByRole("radio", { name: "The barcode only" }).click();
+  // Back in the Barcode Studio: the cards and the designer gone, the symbol drawn alone again
+  await toStudio(page, "barcode");
   await expect(kinds).toHaveCount(0);
   await expect(page.locator(".designer")).toHaveCount(0);
   await expect(page.locator(".caption")).toContainText("QR code version 4");
-  // An SSCC: the GS1 Logistic Label can be chosen, A6 at first, its size in the list under the cards
+  // and back in the Label Studio, the label of one's own as it was left
+  await toStudio(page, "label");
+  await expect(card(/^A label of my own/)).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator("#page-width")).toHaveValue("80");
+  await toStudio(page, "barcode");
+  // An SSCC: the GS1 Logistic Label can be chosen in the Label Studio, A6 at first, its size in the list under the cards
   await on(page, "data");
   await page.fill("#paste", "(00)106141411234567897");
   await page.getByRole("button", { name: "Fill in" }).click();
   await on(page, "label");
-  await label.getByRole("radio", { name: "A label", exact: true }).click();
+  await toStudio(page, "label");
   await expect(logistic).not.toHaveAttribute("aria-disabled", "true");
   await expect(logistic).toContainText("A6, A5, 4 × 6 or 6 × 8 in");
   await logistic.click();
@@ -4367,7 +4382,7 @@ test("a template by segment opens its label of one's own, fills steps 1 and 2 wi
   // Backlog 6.5: the templates under A label, by segment. The start's data, (01)(10)(17), fits the medicine's
   // template: its serial number added as an example, nothing asked
   await on(page, "label");
-  await page.getByRole("radiogroup", { name: "Label", exact: true }).getByRole("radio", { name: "A label", exact: true }).click();
+  await toStudio(page, "label");
   const kinds = page.getByRole("radiogroup", { name: "Kind of label" });
   const medicine = kinds.locator('[data-template="healthcare-pack"]');
   await expect(kinds.locator('[data-segment="healthcare"] .kind')).toHaveCount(3);
@@ -4429,7 +4444,7 @@ test("on a label of one's own, step 2 says how its table stands on each barcode,
   // Backlog 8.3 (the owner, 23 November 2026: GS1-128 picked in step 2 changed nothing on the medicine's label; mock-up
   // A of two): each barcode of the page has its own symbol, so step 2 offers no choice there, it checks the page
   await on(page, "label");
-  await page.getByRole("radiogroup", { name: "Label", exact: true }).getByRole("radio", { name: "A label", exact: true }).click();
+  await toStudio(page, "label");
   await page.getByRole("radiogroup", { name: "Kind of label" }).locator('[data-template="healthcare-pack"]').click();
   await on(page, "scan");
   const step2 = page.locator("section:has(#scan-title)");
@@ -4477,7 +4492,7 @@ test("the medical device's UDI template shows the UDI's element strings under it
   // Backlog 6.5 (the owner, 15 November 2026: let the UDI pictogram be placed): the template's GS1 DataMatrix, its
   // element strings beside it, the UDI pictogram over it and MD; each pictogram one element, chosen, sized and printed
   await on(page, "label");
-  await page.getByRole("radiogroup", { name: "Label", exact: true }).getByRole("radio", { name: "A label", exact: true }).click();
+  await toStudio(page, "label");
   const kinds = page.getByRole("radiogroup", { name: "Kind of label" });
   const udi = kinds.locator('[data-template="healthcare-udi"]');
   await expect(udi).toContainText("Medical device with its UDI");
@@ -4520,7 +4535,7 @@ test("+ Pictogram's arrow lists the pictograms by segment: the one chosen is add
   // mock-up A of two): three segments, each pictogram with its letters or drawing; the one chosen is added and is
   // what the button adds next; the properties list them by segment; a drawing prints as an image (^GFA)
   await on(page, "label");
-  await page.getByRole("radiogroup", { name: "Label", exact: true }).getByRole("radio", { name: "A label", exact: true }).click();
+  await toStudio(page, "label");
   await page.locator('[data-template="healthcare-udi"]').click();
   await expect(page.locator(".designer")).toBeVisible();
   const arrow = page.getByRole("button", { name: "Choose a pictogram" });
@@ -4585,7 +4600,7 @@ test("+ Pictogram's arrow lists the pictograms by segment: the one chosen is add
 test("the patient's wristband template sets step 1 to a GSRN with the patient's data, its two GS1 DataMatrix read back", async ({ page }) => {
   // Backlog 6.5: another key than the start's GTIN, so step 1 gives way to the template's example after saying so
   await on(page, "label");
-  await page.getByRole("radiogroup", { name: "Label", exact: true }).getByRole("radio", { name: "A label", exact: true }).click();
+  await toStudio(page, "label");
   const kinds = page.getByRole("radiogroup", { name: "Kind of label" });
   const band = kinds.locator('[data-template="patient-wristband"]');
   await expect(band).toContainText("Patient's wristband");
@@ -4607,7 +4622,7 @@ test("the consumer unit template: an EAN-13 and a QR code with GS1 Digital Link,
   await page.fill("#paste", "(01)09506000134376");
   await page.getByRole("button", { name: "Fill in" }).click();
   await on(page, "label");
-  await page.getByRole("radiogroup", { name: "Label", exact: true }).getByRole("radio", { name: "A label", exact: true }).click();
+  await toStudio(page, "label");
   const unit = page.getByRole("radiogroup", { name: "Kind of label" }).locator('[data-template="retail-digital-link"]');
   await expect(unit).toContainText("Consumer unit with GS1 Digital Link");
   await expect(unit).toContainText("64 × 32 mm");

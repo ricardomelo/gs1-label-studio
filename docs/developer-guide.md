@@ -225,7 +225,7 @@ Each module, in the order of the flow above.
 | `src/App.tsx` | The state of the editor (identification, answers, settings, bulk rows, edits, printer) and the label memo through `labelFor`; downloads; the destination shown on a phone or a tablet, each keeping its scroll, a link to another destination opening it |
 | `src/layout.ts` | The layouts (backlog 1.21): the destinations (`Pane`), the phone's and the tablet's media queries, `useMedia`, `paneOf` |
 | `src/TabBar.tsx` | The destinations' bar: at the bottom on a phone, a rail on a tablet held horizontally, hidden on a computer; a dot where something needs attention |
-| `src/routes.ts` | The studios' addresses (backlog 7.1 e): `parseRoute`, `routeHash`, `useRoute`; `#/` the start page, `#/label` and `#/barcode` the editor, `#/rfid` and `#/check` to come; an anchor without the slash stays in the editor |
+| `src/routes.ts` | The studios' addresses (backlog 7.1 e): `parseRoute`, `routeHash`, `useRoute`, `followRoute`; `#/` the start page, `#/label` (on a label, backlog 8.2) and `#/barcode` (the barcode alone) the editor, `#/rfid` the RFID Studio and `#/check` the Check Studio; an anchor without the slash stays in the studio of the editor it was followed in (the Label Studio's when there is none) |
 | `src/StartPage.tsx` | The start page offering the studios as cards (mock-up A of two), the ones to come named and marked, and a studio's page while it is coming |
 | `src/AppNav.tsx` | Back, Forward and All studios before the name in an installed app only (`isInstalled()`; backlog 8.1): `history.back()` and `history.forward()` over the studios' addresses, disabled where the Navigation API's `canGoBack` and `canGoForward` say so, followed on `currententrychange` and `hashchange` |
 | `src/install.ts`, `src/InstallApp.tsx` | Installing as an app: `beforeinstallprompt` caught as soon as the page loads (main.tsx imports it), `install()`, the state (installed, ready, iOS, the browser's menu); the button under More |
@@ -392,7 +392,7 @@ that say what is true; together they are the [inventory of features](test-invent
 | `tour` | the tour of the studio: its card beside what it points at and whole within the window, its ring within the window, its stops on a computer and on a phone or a tablet (apps/web/test) | 8 |
 | `editor` | the editor in a browser, desktop, phone and tablet (Playwright) | 119 |
 | `layouts` | the computer's, the phone's and the tablet's layouts, installing the app, About (Playwright) | 10 |
-| `routes` | the studios' addresses: the start page, each studio, a shared link's query, the editor's anchors (apps/web/test) | 4 |
+| `routes` | the studios' addresses: the start page, each studio, a shared link's query, the editor's anchors (apps/web/test) | 5 |
 | `studios` | the start page and the studios' addresses in a browser: one tap to the editor, the keyboard, back and forward, what was typed kept, the shortcuts (Playwright) | 5 |
 | `check-result` | the Check Studio's result in a browser: the worked example's verdict, cards and expert panels, the place re-running the checks, Make it right, Portuguese, the Identify card's link (Playwright) | 5 |
 | `check-camera` | the Check Studio's camera and pictures in a browser: the camera first on a touch screen, a code read and the camera stopped, hidden and shown, left; torch and zoom; refused and missing; a picture of three symbols outlined and numbered; no barcode and fault A9; pasted and dropped (Playwright, a canvas stream as the camera) | 9 |

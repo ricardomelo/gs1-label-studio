@@ -793,7 +793,7 @@
  "Skip the tour": "Rundgang überspringen",
  "Take the tour": "Rundgang starten",
  "The assistant asks in plain words what you want to identify and what for, then fills the three steps and says the rules for the artwork.": "Der Assistent fragt in einfachen Worten, was Sie identifizieren wollen und wofür, füllt dann die drei Schritte aus und nennt die Regeln für die Druckvorlage.",
- "The barcode only or a label: the GS1 Logistic Label for an SSCC, or one of your own. Then the symbol, its size and its text in framed groups, each with a ? that says what it does.": "Nur der Barcode oder ein Etikett: das GS1-Transportetikett für eine SSCC oder ein eigenes. Dann das Symbol, seine Größe und sein Text in umrahmten Gruppen, jede mit einem ?, das sagt, was sie tut.",
+ "The kinds of label in the Label Studio: one of your own, a template, or the GS1 Logistic Label for an SSCC; the Barcode Studio draws the barcode alone. Then the symbol, its size and its text in framed groups, each with a ? that says what it does.": "Die Etikettenarten im Label Studio: ein eigenes Etikett, eine Vorlage oder das GS1-Logistiketikett für eine SSCC; das Barcode Studio zeichnet nur den Barcode. Dann das Symbol, seine Größe und sein Text in umrahmten Gruppen, jede mit einem ?, das sagt, was sie tut.",
  "The label's options": "Die Optionen des Etiketts",
  "The label, redrawn as you type, and its options in framed groups, each with a ? that says what it does. Real size and Scan test are here too.": "Das Etikett, beim Tippen neu gezeichnet, und seine Optionen in umrahmten Gruppen, jede mit einem ?, das sagt, was sie tut. Originalgröße und Lesetest sind auch hier.",
  "The tour, whenever you want": "Der Rundgang, wann immer Sie wollen",

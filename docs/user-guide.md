@@ -478,8 +478,9 @@ choose; **Automatic** goes back.
 
 ### Templates by segment
 
-In **Label**, **A label** shows the kinds of label grouped by segment: *Logistics* (the GS1 Logistic Label, section 9),
-*Retail*, *Healthcare* and *Your own* (a label of one's own, below, and a work saved, section 8).
+The Label Studio opens on a label of one's own; its options show the kinds of label grouped by segment, *Your own*
+first (a label of one's own, below, and a work saved, section 8), then *Logistics* (the GS1 Logistic Label, section 9),
+*Retail* and *Healthcare*. The Barcode Studio draws the barcode alone and offers no kinds of label.
 
 ![The kinds of label by segment, the medicine's template chosen: a GS1 DataMatrix with the GTIN, expiry date, lot and serial number written beside it](images/guide/templates.png)
 
@@ -680,7 +681,7 @@ screen on a phone; Escape, the **?** again or a press elsewhere closes it.
 | Bar width reduction | In the same group, for every linear symbol: 0.010 to 0.050 mm taken off every bar, half on each side, each value with its share of the X (*0.020 mm less on every bar (6 % of X 0.330 mm)*); the symbol's size and the 2D symbol do not change, the spaces widen. The **?** beside its name says what it is for: a press spreads the ink, so take off what the printer asks for, and none for a label, laser or inkjet printer |
 | Crop marks | Two buttons: None, or In the PDF and EPS, marks at the label's corners in the PDF and EPS, on a page 10 mm larger on every side, for a label cut from a larger sheet (the [printing guide](printing-guide.md#2-artwork-and-prepress-svg-pdf-eps)) |
 | Domain in the GS1 Digital Link URI | `https://id.gs1.org` by default; your resolver's domain |
-| Label | At the top of the options, two buttons: **The barcode only**, or **A label**, which shows the kinds of label as cards: *GS1 Logistic Label* (section 9; greyed, saying it needs an SSCC, until the key is one), *A label of my own* (section 5) and *A work saved*, which opens a work file as **Open…** does (section 8). Until a card is chosen the barcode is drawn alone |
+| Kind of label | In the Label Studio, at the top of the options, the kinds of label as cards: *A label of my own* (section 5, chosen on entering) and *A work saved*, which opens a work file as **Open…** does (section 8), then *GS1 Logistic Label* (section 9; greyed, saying it needs an SSCC, until the key is one) and the templates of retail and healthcare. The Barcode Studio has none: it draws the barcode alone. The RFID Studio keeps two buttons, **The barcode only** or **A label** |
 
 The hint under the options says the table and its section, and how many dots a module takes at the printer's resolution
 (section 10).
@@ -750,7 +751,7 @@ correctly is refused with the reason, never printed wrong (section 17). How to u
 
 ## 9. The GS1 Logistic Label
 
-For an SSCC, **Label** → **A label** offers the card *GS1 Logistic Label* (General Specifications 6.6); **Label size**
+For an SSCC, the Label Studio offers the card *GS1 Logistic Label* (General Specifications 6.6); **Label size**
 under the cards gives A6 (105 × 148 mm, at first), 4 × 6 in, A5 (148 × 210 mm) or 6 × 8 in. **From** and **To** take who sends and who receives it. **2D symbol beside the data** adds
 a QR code or a Data Matrix with the GS1 Digital Link URI, or a GS1 DataMatrix with the element string, to the right of
 the middle block (6.6.4.1.1). **Data titles also in** adds Portuguese, Spanish, French, German or Italian to the English data titles (6.6.4.2:

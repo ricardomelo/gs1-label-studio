@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseRoute, routeHash, STUDIOS } from "../src/routes.ts";
+import { followRoute, parseRoute, routeHash, STUDIOS } from "../src/routes.ts";
 
 // The studios' addresses (backlog 7.1 e): hash routes, an anchor of the editor kept in the editor.
 
@@ -27,5 +27,18 @@ describe("routeHash", () => {
     const shared = routeHash({ studio: "label", params: { w: "a b/c" } });
     expect(shared).toBe("#/label?w=a+b%2Fc");
     expect(parseRoute(shared)).toEqual({ studio: "label", params: { w: "a b/c" } });
+  });
+});
+
+describe("followRoute", () => {
+  it("an anchor followed in a studio of the editor stays in it; elsewhere it is the Label Studio's", () => {
+    // Backlog 8.2: "Go to step 2" in the Barcode Studio left it for the Label Studio, which opens on a label
+    for (const studio of ["label", "barcode", "rfid"] as const)
+      expect(followRoute({ studio, params: {} }, "#scan-title")).toEqual({ studio, params: {}, anchor: "scan-title" });
+    expect(followRoute({ studio: "check", params: {} }, "#about-title")).toEqual({ studio: "label", params: {}, anchor: "about-title" });
+    expect(followRoute({ studio: "start", params: {} }, "#about-title")).toEqual({ studio: "label", params: {}, anchor: "about-title" });
+    // A studio's address always moves, whatever came before
+    expect(followRoute({ studio: "barcode", params: {} }, "#/label")).toEqual({ studio: "label", params: {} });
+    expect(followRoute({ studio: "rfid", params: {}, anchor: "x" }, "#/")).toEqual({ studio: "start", params: {} });
   });
 });

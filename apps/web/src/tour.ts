@@ -41,7 +41,7 @@ export const COMPUTER_TOUR: readonly TourStop[] = [
   {
     target: "options",
     title: en("The label's options"),
-    text: en("The barcode only or a label: the GS1 Logistic Label for an SSCC, or one of your own. Then the symbol, its size and its text in framed groups, each with a ? that says what it does."),
+    text: en("The kinds of label in the Label Studio: one of your own, a template, or the GS1 Logistic Label for an SSCC; the Barcode Studio draws the barcode alone. Then the symbol, its size and its text in framed groups, each with a ? that says what it does."),
   },
   {
     target: "export",

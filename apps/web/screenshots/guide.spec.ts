@@ -19,8 +19,8 @@ async function shot(target: Locator | Page, name: string) {
 
 /** A kind of label (backlog 6.3 g): "A label", then its card; a GS1 Logistic Label's size in the list under them. */
 async function labelKind(page: Page, kind: "designer" | "a6" | "a5" | "4x6" | "6x8") {
-  // By position and kind rather than by name: some tests run in another language
-  await page.locator("#opt-label [role=radio]").nth(1).click();
+  // In the Label Studio, where the kinds are (backlog 8.2); by kind rather than by name: some run in another language
+  await page.evaluate(() => (window.location.hash = "#/label"));
   await page.locator(`.kinds [data-kind="${kind === "designer" ? "designer" : "logistic"}"]`).click();
   if (kind !== "designer") await page.selectOption("#opt-logistic", kind);
 }
@@ -31,7 +31,8 @@ async function paste(page: Page, data: string) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/#/label");
+  // The Barcode Studio: the symbol alone, as most pictures show it (the Label Studio opens on a label, backlog 8.2)
+  await page.goto("/#/barcode");
   await expect(page.locator(".preview .symbol svg")).toBeAttached(); // behind another destination on a phone
 });
 
@@ -275,7 +276,7 @@ test("step 3: a label of one's own", async ({ page }) => {
 });
 
 test("step 3: a template by segment", async ({ page }) => {
-  await page.locator("#opt-label [role=radio]").nth(1).click();
+  await page.evaluate(() => (window.location.hash = "#/label"));
   await page.locator('[data-template="healthcare-pack"]').click();
   await page.locator(".segments").evaluate((el) => el.scrollIntoView({ block: "start" }));
   await expect(page.locator('[data-kind="logistic"]')).toBeInViewport();
