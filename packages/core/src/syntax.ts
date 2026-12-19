@@ -270,3 +270,8 @@ export function encodedCount(symbology: SymbologyId, input: ParsedInput, data: s
   const marks = (input.dataStr.match(/\^/g) ?? []).length;
   return { characters: input.dataStr.length, fnc1: Math.min(marks, 1), separators: Math.max(marks - 1, 0) };
 }
+
+/** A URI with its scheme and domain in capitals, which a QR code's alphanumeric mode can encode (backlog 1.14). */
+export function upperCaseDomain(uri: string): string {
+  return uri.replace(/^([a-z][a-z0-9+.-]*:\/\/[^/?#]*)/i, (stem) => stem.toUpperCase());
+}

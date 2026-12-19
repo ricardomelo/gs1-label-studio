@@ -12,7 +12,7 @@ import { PICTOGRAMS, pictogramContours, type Contour, type PictogramName } from 
 import { expectedReads } from "./scan.ts";
 import { specificationFor, type SpecSymbol } from "./specifications.ts";
 import { SYMBOLOGIES, type SymbologyId } from "./symbologies.ts";
-import { dataFor, InputError } from "./syntax.ts";
+import { dataFor, InputError, upperCaseDomain } from "./syntax.ts";
 
 // A label of one's own (backlog 4.2, mock-up A of two, 3 November 2026): a page in millimetres with barcodes and text
 // blocks placed on it, lines and boxes, and images. Each barcode is laid out as the editor lays out a symbol alone — its quiet zones and text, at the
@@ -32,10 +32,14 @@ export interface DesignSymbol {
   /** Its human readable text below it. */
   hri: boolean;
   /**
-   * The options of the symbol alone (backlog 6.6), each as the label's options have it when not given: the text's place
-   * and height (1.16), a QR code's or Data Matrix's error correction level and a QR code's encoding mode (1.14), the bar
-   * width reduction of a linear symbol (prepress), and ITF-14's bearer bars.
+   * The options of the symbol alone (backlog 6.6, 8.4), each as the label's options have it when not given: the text's
+   * place and height (1.16) and only the identification key's line in it, a QR code's error correction level, version
+   * (automatic when not given) and encoding mode (1.14), a GS1 Digital Link URI's scheme and domain in capitals (1.14),
+   * the bar width reduction of a linear symbol (prepress), and ITF-14's bearer bars.
    */
+  hriKey?: boolean;
+  version?: number;
+  upperDomain?: boolean;
   hriPosition?: HriPosition;
   hriHeightMm?: number;
   error?: ErrorLevel;
@@ -235,8 +239,8 @@ export interface DesignedLabel {
    * and picture, turned already; each pictogram's drawing as its contours (a printer language draws it as an image).
    */
   printer: {
-    /** Its box's top left corner as turned, and its own layout, upright. */
-    symbols: { id: string; xMm: number; yMm: number; rotation: Rotation; data: string; options: LabelOptions; layout: Layout }[];
+    /** Its box's top left corner as turned, and its own layout, upright; its text the key's line alone (backlog 8.4). */
+    symbols: { id: string; xMm: number; yMm: number; rotation: Rotation; data: string; options: LabelOptions; layout: Layout; hriKey?: true }[];
     /** Each line's capitals: their box's top left corner as turned, and their own width and height, upright. */
     texts: { text: string; xMm: number; yMm: number; heightMm: number; widthMm: number; rotation: Rotation }[];
     boxes: { id: string; xMm: number; yMm: number; widthMm: number; heightMm: number; thicknessMm: number }[];
@@ -344,7 +348,8 @@ function linearBeside(choice: "auto" | "upce", carried: Identified, environment:
 function symbolOptions(element: DesignSymbol, identified: Identified, options: DesignOptions): LabelOptions {
   const { symbology } = element;
   const carried = SYMBOLOGIES[symbology].data === "uri" ? identified : chosen(identified, element.ais);
-  const data = dataFor(symbology, carried);
+  const encoded = dataFor(symbology, carried);
+  const data = element.upperDomain && symbology === "dl-qrcode" ? upperCaseDomain(encoded) : encoded;
   const table = options.table ?? ENVIRONMENTS[options.environment]?.table;
   const bars = BARS.includes(symbology);
   const spec = bars && table !== undefined ? specificationFor(table, symbology as SpecSymbol) : undefined;
@@ -352,10 +357,13 @@ function symbolOptions(element: DesignSymbol, identified: Identified, options: D
   const linear = element.linear && SYMBOLOGIES[symbology].kind === "matrix" ? linearBeside(element.linear, carried, options.environment) : null;
   // Beside an EAN/UPC, the 2D symbol's text goes below or above it, as for the symbol alone
   const hriPosition = linear && (element.hriPosition === "left" || element.hriPosition === "right") ? "below" : element.hriPosition;
+  const lines = (SYMBOLOGIES[symbology].data === "uri" ? inUriOrder(carried.elements) : carried.elements).map((e) => `(${e.ai})${e.value}`);
+  const qr = symbology === "dl-qrcode" || symbology === "gs1-qrcode";
   return {
     symbology, data, showHri: element.hri,
-    hriLines: (SYMBOLOGIES[symbology].data === "uri" ? inUriOrder(carried.elements) : carried.elements).map((e) => `(${e.ai})${e.value}`),
-    size: element.size, environment: options.environment, error: element.error ?? options.error ?? "m", version: null,
+    hriLines: element.hriKey ? lines.slice(0, 1) : lines,
+    size: element.size, environment: options.environment, error: element.error ?? options.error ?? "m",
+    version: qr && element.version ? element.version : null,
     ...(hriPosition && hriPosition !== "below" ? { hriPosition } : {}),
     ...(element.hriHeightMm ? { hriHeightMm: element.hriHeightMm } : {}),
     ...(element.qrMode && symbology === "dl-qrcode" ? { qrMode: element.qrMode } : {}),
@@ -393,7 +401,7 @@ function besideParts(element: DesignSymbol, o: LabelOptions, drawn: Layout, font
     const [ox, oy] = turnedRect(box(layout.rects), layout.width, layout.height, rotation);
     const xMm = element.xMm + px * pair.xMm - ox * layout.xMm;
     const yMm = element.yMm + py * pair.xMm - oy * layout.xMm;
-    return { id: element.id, xMm, yMm, rotation, data: options.data, options, layout };
+    return { id: element.id, xMm, yMm, rotation, data: options.data, options, layout, ...(element.hriKey ? { hriKey: true as const } : {}) };
   };
   return [part(twoD, pair.rects.slice(0, pair.symbolRects)), part(linear, pair.rects.slice(pair.symbolRects))];
 }
@@ -433,7 +441,7 @@ export function designLabel(page: DesignPage, identified: Identified, font: HriF
       const { layout, options: o } = symbols.find((s) => s.element === element)!;
       const rotation = element.rotation ?? 0;
       if (o.linear) printer.symbols.push(...besideParts(element, o, layout, font));
-      else printer.symbols.push({ id: element.id, xMm: element.xMm, yMm: element.yMm, rotation, data: o.data, options: o, layout });
+      else printer.symbols.push({ id: element.id, xMm: element.xMm, yMm: element.yMm, rotation, data: o.data, options: o, layout, ...(element.hriKey ? { hriKey: true as const } : {}) });
       const scale = layout.xMm / unit;
       const [dx, dy] = [u(element.xMm), u(element.yMm)];
       const [w, h] = [layout.width * scale, layout.height * scale];

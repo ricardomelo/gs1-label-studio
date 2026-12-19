@@ -20,8 +20,9 @@ import {
 import { textFile } from "./files.ts";
 import { hriFont } from "./font.ts";
 
-// A barcode on a label of one's own with the options of the symbol alone (backlog 6.6): the text's place and height,
-// a QR code's error correction level and encoding mode, the bar width reduction and ITF-14's bearer bars, each the
+// A barcode on a label of one's own with the options of the symbol alone (backlog 6.6, 8.4): the text's place and
+// height and the key's line alone, a QR code's error correction level, version and encoding mode, the URI's domain in
+// capitals, the bar width reduction and ITF-14's bearer bars, each the
 // barcode's own; drawn as the symbol alone draws them, read back by ZXing, and written by the printer languages.
 
 const font = hriFont();
@@ -95,6 +96,53 @@ describe("a barcode on a label of one's own with the options of the symbol alone
     expect(dm!.options.barWidthReduction).toBeUndefined();
     expect(dm!.options.qrMode).toBeUndefined();
     expect(dm!.options.bearer).toBeUndefined();
+  });
+
+  it("takes a QR code's version, the URI's domain in capitals and the key's line alone, as the symbol alone does (8.4)", async () => {
+    const designed = labelFor(data, {
+      ...DESIGN,
+      page: page(
+        symbol("qr", { symbology: "dl-qrcode", xMm: 2, yMm: 2, version: 9, upperDomain: true, hriKey: true }),
+        symbol("gs1qr", { symbology: "gs1-qrcode", xMm: 70, yMm: 2, version: 8 }),
+        symbol("bars", { symbology: "gs1-128", xMm: 2, yMm: 70, hriKey: true }),
+        // A version asked of a Data Matrix and capitals of an element string: neither applies
+        symbol("dm", { symbology: "gs1-datamatrix", xMm: 110, yMm: 2, version: 9, upperDomain: true }),
+      ),
+    }, font);
+    const [qr, gs1qr, bars, dm] = designed.designed!.printer.symbols;
+    const alone = labelFor(data, { ...DESIGN, version: 9, qrUpperDomain: true, hri: "key" }, font);
+    expect(qr!.data).toBe(alone.options.data);
+    expect(qr!.data.startsWith("HTTPS://ID.GS1.ORG/01/")).toBe(true);
+    expect(qr!.options.version).toBe(9);
+    expect(qr!.layout.modules).toBe(17 + 4 * 9);
+    expect(qr!.options.hriLines).toEqual(alone.options.hriLines);
+    expect(qr!.options.hriLines).toEqual(["(01)09506000134376"]);
+    expect(gs1qr!.layout.modules).toBe(17 + 4 * 8);
+    expect(bars!.options.hriLines).toEqual(["(01)09506000134376"]);
+    expect(dm!.options.version).toBeNull();
+    expect(dm!.data).toBe(dataFor("gs1-datamatrix", data));
+    // A Data Matrix with the URI keeps it as typed: the capitals are for a QR code's alphanumeric mode
+    const dl = labelFor(data, { ...DESIGN, page: page(symbol("dl", { symbology: "dl-datamatrix", xMm: 2, yMm: 2, upperDomain: true })) }, font);
+    expect(dl.designed!.printer.symbols[0]!.data).toBe(dataFor("dl-datamatrix", data));
+    // A printer writes the key's line alone, and the URI in capitals
+    const printed: LabelDesign = { ...DESIGN, page: page(
+      symbol("qr", { symbology: "dl-qrcode", xMm: 2, yMm: 2, upperDomain: true }),
+      symbol("dm", { symbology: "gs1-datamatrix", xMm: 110, yMm: 2, hriKey: true }),
+    ) };
+    const zpl = textFile(printFileFor("zpl", labelFor(data, printed, font), printed, 203));
+    expect(zpl).toContain(`^FDMA,${alone.options.data}^FS`);
+    expect(zpl).toContain("^FD(01)09506000134376^FS");
+    expect(zpl).not.toContain("(10)B42");
+    // Without them, the smallest version and every line
+    const plain = labelFor(data, { ...DESIGN, page: page(symbol("qr", { symbology: "dl-qrcode", xMm: 2, yMm: 2 })) }, font);
+    expect(plain.designed!.printer.symbols[0]!.layout.modules).toBeLessThan(17 + 4 * 9);
+    expect(plain.designed!.printer.symbols[0]!.options.hriLines).toHaveLength(3);
+    expect(await reads(labelSvg(designed.options, designed.layout, font))).toEqual([
+      "]C1 (01)09506000134376(10)B42(17)271231",
+      `]Q1 ${alone.options.data}`,
+      "]Q3 (01)09506000134376(10)B42(17)271231",
+      "]d2 (01)09506000134376(10)B42(17)271231",
+    ].sort());
   });
 
   it("writes each barcode's level, text place and height and bearer bars in ZPL; a QR code's one mode is refused as alone", () => {

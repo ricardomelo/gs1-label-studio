@@ -29,7 +29,7 @@ import { syntaxEngine, labelFor, labelSvg, labelPdf } from "@gs1-label-studio/co
 | [`argox.ts`](#argoxts) |  | 9 |
 | [`epl.ts`](#eplts) |  | 5 |
 | [`printFile.ts`](#printfilets) |  | 5 |
-| [`syntax.ts`](#syntaxts) | The GS1 Barcode Syntax Engine as the input gate, and the data each symbol carries. | 11 |
+| [`syntax.ts`](#syntaxts) | The GS1 Barcode Syntax Engine as the input gate, and the data each symbol carries. | 12 |
 | [`environments.ts`](#environmentsts) | The resolver's scanning environments: sizes and checks by symbol specification table. | 15 |
 | [`specifications.ts`](#specificationsts) | Every row of the GS1 symbol specification tables 1 to 13 (General Specifications 5.12.3). | 11 |
 | [`guide.ts`](#guidets) | The decision tree of figure 5-68, section 2's carriers and the recommendation. | 16 |
@@ -56,7 +56,7 @@ import { syntaxEngine, labelFor, labelSvg, labelPdf } from "@gs1-label-studio/co
 | [`table.ts`](#tablets) | Rows from CSV, pasted cells and Excel workbooks, read without a library. | 10 |
 | [`bulk.ts`](#bulkts) | Columns mapped to AIs, cells normalised, each row checked. | 13 |
 | [`report.ts`](#reportts) | The validation report: fixes, skips, the report and the corrected rows as CSV. | 10 |
-| [`batch.ts`](#batchts) | Every row's label from one design: files by a name pattern, PDF, sheets, ZPL, a CSV. | 18 |
+| [`batch.ts`](#batchts) | Every row's label from one design: files by a name pattern, PDF, sheets, ZPL, a CSV. | 17 |
 | [`sheets.ts`](#sheetsts) | Laser label sheets: Avery's and custom ones. | 6 |
 | [`sequence.ts`](#sequencets) | Serial numbers and SSCCs made in the studio. | 8 |
 | [`gs1128.ts`](#gs1128ts) | GS1-128 over several symbols: the split and the stack. | 4 |
@@ -332,6 +332,7 @@ The GS1 Barcode Syntax Engine as the input gate, and the data each symbol carrie
 | `InputError` | class | `class InputError extends Error` |  |
 | `syntaxEngine` | function | `function syntaxEngine(): Promise&lt;SyntaxEngine&gt;` | One engine for the page or the process: the WebAssembly module is loaded once. |
 | `SyntaxEngine` | class | `class SyntaxEngine` |  |
+| `upperCaseDomain` | function | `function upperCaseDomain(uri: string): string` | A URI with its scheme and domain in capitals, which a QR code's alphanumeric mode can encode (backlog 1.14). |
 | `zeroSuppress` | function | `function zeroSuppress(gtin12: string): string \| null` | The UPC-E form (eight digits) of a GTIN-12, or null when it has none: number system 0 and one of the four zero-suppression patterns (the inverse of zpl.ts's upcaManufacturerAndProduct()). |
 | `InputKind` | type | `type InputKind = "gtin" \| "element-string" \| "unbracketed" \| "digital-link" \| "scan";` |  |
 | `EngineFault` | interface | `interface EngineFault` | What the engine says of data it refuses: its message, in English, and the data with the offending part between "\|". |
@@ -837,7 +838,6 @@ Every row's label from one design: files by a name pattern, PDF, sheets, ZPL, a 
 | `patternFields` | function | `function patternFields(row: BatchRow, symbology: SymbologyId, columns: readonly string[] = []): { field: string; value: string }[]` | The names a pattern may take, each with what it gives for `row` (before the file system's safe name), for the screen's list: {row}, {symbol}, {key}, each AI of the row's data, then each of the spreadsheet's `columns` (headers) that the pattern reads as a column, once, its case aside; a header read as an AI or named row, symbol or key is left out, as the pattern would read it as that name, and so is an empty one or one holding a brace. |
 | `patternName` | function | `function patternName(pattern: string, row: number, symbology: SymbologyId, identified: Identified, cells?: Readonly&lt;Record&lt;string, string&gt;&gt;): string` | A row's file name, without its extension: the pattern's names replaced, then made safe for a file system. A name that is neither {row}, {symbol}, {key} nor an AI is a column's header: the row's cell under it (`columnCell`, from `cells`). Letters lose their accents. |
 | `patternProblem` | function | `function patternProblem(pattern: string, columns: readonly string[] = []): string \| null` | What is wrong with a name pattern, or null: an unknown name in braces. The spreadsheet's `columns` (its headers) are names it knows, their case and surrounding spaces aside. |
-| `upperCaseDomain` | function | `function upperCaseDomain(uri: string): string` | A URI with its scheme and domain in capitals, which a QR code's alphanumeric mode can encode (backlog 1.14). |
 | `zplOptionsFor` | function | `function zplOptionsFor(drawn: DrawnLabel, design: LabelDesign, dpi: number, dotsPerModule?: number): ZplLabelOptions` | ZPL's placement of the label at `dpi`, with the printer's own commands (ADR 0002): a label just large enough for the symbol, its quiet zones (the table's row's; GS1 DataBar has none, so two modules) and text; ITF-14's bearer bars as the label has them, printed at ratio 3 (135 modules). |
 | `printFileFor` | function | `function printFileFor(language: PrinterLanguage, drawn: DrawnLabel, design: LabelDesign, dpi: number, dotsPerModule?: number, notes?: readonly string[]): Pri…` | The label's print file in the printer's language at `dpi`, a module `dotsPerModule` whole dots (the nearest when not given); with `notes`, the test label (backlog 3.1). The GS1 Logistic Label is written in ZPL, EPL2 and PPLB (backlog 4.1), and in TSPL, DPL and PPLA as a page of their own (`logisticPage`) where their GS1-128 carries it (an SSCC alone), a label of one's own in every language (backlog 4.2), each of its barcodes at its own whole dots a module: text, or bytes when EPL2, PPLB or TSPL sends an image (GW, BITMAP). |
 | `printPageFor` | function | `function printPageFor(designed: DesignedLabel, dpi: number): PrintPage` | A label of one's own in dots at `dpi` (backlog 4.2): each barcode placed and sized as the editor's symbol alone is in a print file (`zplOptionsFor`), at the whole dots a module within its table's row nearest to the layout's (the nearest when no row sizes it), its bars' top left corner where the page's layout puts them; each line of text at its capitals' corner and height; each line and box with its edges at the nearest dots; each image dot for dot, and each pictogram's drawing as an image filled at those dots. A barcode whose bars, or a line, box, image or drawing, would run past the label's edge is refused. |

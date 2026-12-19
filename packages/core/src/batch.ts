@@ -7,7 +7,7 @@ import { labelSvg, layoutLabel, BEARER_FRAME_MM, type Bearer, type ErrorLevel, t
 import { symbolFor } from "./linear.ts";
 import type { SymbolSpecification } from "./specifications.ts";
 import { SYMBOLOGIES, type SymbologyId } from "./symbologies.ts";
-import { dataFor, InputError } from "./syntax.ts";
+import { dataFor, InputError, upperCaseDomain } from "./syntax.ts";
 import { utf8 } from "./deflate.ts";
 import { labelEps } from "./eps.ts";
 import { labelPdf, pdfContent, pdfDocument } from "./pdf.ts";
@@ -174,7 +174,7 @@ export function printPageFor(designed: DesignedLabel, dpi: number): PrintPage {
   const dots = (mm: number) => Math.round((mm / MM_PER_INCH) * dpi);
   const widthDots = dots(designed.layout.width * designed.layout.xMm);
   const heightDots = dots(designed.layout.height * designed.layout.xMm);
-  const symbols = designed.printer.symbols.map(({ xMm, yMm, rotation, data, options, layout }) => {
+  const symbols = designed.printer.symbols.map(({ xMm, yMm, rotation, data, options, layout, hriKey }) => {
     const { symbology, spec } = options;
     const name = SYMBOLOGIES[symbology].name;
     let d = snapToDots(layout.xMm, dpi).dots;
@@ -184,7 +184,7 @@ export function printPageFor(designed: DesignedLabel, dpi: number): PrintPage {
       d = choices.reduce((best, c) => (Math.abs(c.xMm - layout.xMm) < Math.abs(best.xMm - layout.xMm) - 1e-9 ? c : best)).dots;
     }
     const alone: LabelDesign = {
-      symbology, hri: options.showHri ? "full" : "none", version: options.version ?? null, error: options.error ?? "m",
+      symbology, hri: !options.showHri ? "none" : hriKey ? "key" : "full", version: options.version ?? null, error: options.error ?? "m",
       ...(options.environment ? { environment: options.environment } : {}), size: options.size ?? 100, linear: "none", linearSize: null,
       ...(spec ? { spec, table: options.table } : {}), bearer: options.bearer ?? "frame", reduction: 0,
       ...(options.hriFormat ? { hriFormat: options.hriFormat } : {}),
@@ -589,7 +589,3 @@ export async function generateBatch(rows: readonly BatchRow[], request: BatchReq
   return { zip: await zipArchive(files), generated: ready.length, left: drawn.length - ready.length, csv };
 }
 
-/** A URI with its scheme and domain in capitals, which a QR code's alphanumeric mode can encode (backlog 1.14). */
-export function upperCaseDomain(uri: string): string {
-  return uri.replace(/^([a-z][a-z0-9+.-]*:\/\/[^/?#]*)/i, (stem) => stem.toUpperCase());
-}

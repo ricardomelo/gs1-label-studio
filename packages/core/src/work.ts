@@ -135,9 +135,9 @@ function identification(value: unknown): Identification {
 const isSymbology = (value: unknown): value is SymbologyId => isString(value) && Object.hasOwn(SYMBOLOGIES, value);
 
 /**
- * A barcode's options of the symbol alone (backlog 6.6), each read when it is there and one the studio knows: the text's
- * place and height, the error correction level, the QR code's mode, the bar width reduction, ITF-14's bearer bars, and
- * the EAN/UPC beside a 2D symbol and its size.
+ * A barcode's options of the symbol alone (backlog 6.6, 8.4), each read when it is there and one the studio knows: the
+ * text's place and height and the key's line alone, the error correction level, the QR code's version and mode, the
+ * URI's domain in capitals, the bar width reduction, ITF-14's bearer bars, and the EAN/UPC beside a 2D symbol and its size.
  */
 function symbolOptions(value: Record<string, unknown>, at: string): Partial<DesignElement & { kind: "symbol" }> {
   const known = <T>(list: readonly T[], v: unknown): v is T => v === undefined || list.includes(v as T);
@@ -145,8 +145,13 @@ function symbolOptions(value: Record<string, unknown>, at: string): Partial<Desi
     || !known(["frame", "bars"], value.bearer)
     || (value.hriHeightMm !== undefined && !(isNumber(value.hriHeightMm) && value.hriHeightMm >= HRI_MIN_MM && value.hriHeightMm <= HRI_MAX_MM))
     || (value.reduction !== undefined && !(isNumber(value.reduction) && value.reduction >= 0 && value.reduction < 1))
-    || !known(["auto", "upce"], value.linear) || !known(SIZES, value.linearSize)) damaged(at);
+    || !known(["auto", "upce"], value.linear) || !known(SIZES, value.linearSize)
+    || !known([true, false], value.hriKey) || !known([true, false], value.upperDomain)
+    || (value.version !== undefined && !(Number.isInteger(value.version) && (value.version as number) >= 1 && (value.version as number) <= 40))) damaged(at);
   return {
+    ...(value.hriKey ? { hriKey: true } : {}),
+    ...(value.version ? { version: value.version as number } : {}),
+    ...(value.upperDomain ? { upperDomain: true } : {}),
     ...(value.hriPosition ? { hriPosition: value.hriPosition as HriPosition } : {}),
     ...(value.hriHeightMm ? { hriHeightMm: value.hriHeightMm as number } : {}),
     ...(value.error ? { error: value.error as ErrorLevel } : {}),
