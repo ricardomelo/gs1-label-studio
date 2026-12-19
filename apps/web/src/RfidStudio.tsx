@@ -5,6 +5,7 @@ import { EpcControls, EpcFacts, nfcChoices, type EpcChoices, type useEpc } from 
 import { formatNumber, t, tm } from "./i18n.ts";
 import { NfcWriter } from "./NfcWriter.tsx";
 import { EpcBlocks } from "./EpcBlocks.tsx";
+import { ReservedBank } from "./ReservedBank.tsx";
 
 // The RFID Studio (backlog 6.12, ADR 0008, option A of the ideation round): the editor's step 1, then three steps of
 // its own in the places the label's take: 2 the encoding where step 2's question is, 3 the tag's memory where the
@@ -292,6 +293,7 @@ export function RfidTagCard({ epc, choices, onChoices, uri, download, more, chil
             </>
           )}
           <EpcBlocks epc={epc} />
+          <ReservedBank chip={uhfChip(choices.chip)} />
           </>
           )}
           <EpcFacts epc={epc} />

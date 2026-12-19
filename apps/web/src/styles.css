@@ -941,3 +941,13 @@ table.blocks .key { display: none; }
 table.blocks .binary code { font-size: 11px; overflow-wrap: anywhere; word-break: break-all; }
 @media (max-width: 600px) { table.blocks .binary { display: none; } }
 .epc-blocks .small { color: var(--muted); }
+
+/* The reserved bank (backlog 8.13 c): closed until opened, the passwords as a bar and the Lock command's actions. */
+.reserved-bank { margin: 12px 0; max-width: 640px; }
+.reserved-bank summary { font-weight: 600; cursor: pointer; }
+.reserved-bank .block.r-own, .reserved-bank .block.r-gen2 { background: #5d4037; }
+.reserved-bank .block.r-shared { background: repeating-linear-gradient(45deg, #5d4037 0 6px, #8d6e63 6px 12px); }
+.reserved-bank .block.r-none { background: var(--line); color: var(--ink); }
+.reserved-bank .passwords { padding-left: 18px; margin: 6px 0; }
+.reserved-bank table.locks caption { text-align: left; font-weight: 600; margin: 6px 0 2px; }
+.reserved-bank table.locks td:first-child { border-left: 0; }

@@ -909,8 +909,16 @@ and a company prefix of 7 digits, so its EPC shows at once; the Label Studio's e
    key's digits coloured by what the EPC makes of them (a GTIN's indicator digit goes in front of the item reference;
    the check digit, struck through, is not in the EPC), a bar of the binary string's blocks as wide as their bits, and
    a table of each block — header, filter value, partition, company prefix, reference, serial number (an ITIP's piece
-   and total, the zeros that fill a 96-bit SSCC) — with its bits, its value and, on a computer, its binary. Then the
-   EPC's forms (hexadecimal, base 64, URIs, links for NFC).
+   and total, the zeros that fill a 96-bit SSCC) — with its bits, its value and, on a computer, its binary. **The
+   reserved bank: passwords and locking**, closed until opened, draws the reserved bank's two 32-bit passwords: the
+   kill password at 00h and the access password at 20h, both zero until written (a tag whose kill password is zero
+   cannot be killed). With a chip chosen, as its maker's data sheet gives them, named below: an Impinj chip has one
+   password for both (hatched: writing or locking one changes the other), an NXP UCODE 9 or 9xe no access password
+   (grey: it acts as zero, permanently locked), an NXP UCODE 8 or 8m and an Alien Higgs 9 two of their own. A table
+   says what Gen2's Lock command does to a memory bank and to a password: unlocked, permanently unlocked, locked
+   (only after the access password) and permanently locked. Neither passwords nor locks are written here: a wrong one
+   cannot be undone, and no printer here has proven the commands; set them with your encoder's or printer's own
+   software. Then the EPC's forms (hexadecimal, base 64, URIs, links for NFC).
 4. **Writing and reading back**: a browser cannot write or read a UHF tag, so this step gives what an encoder or an RFID
    printer takes:
 

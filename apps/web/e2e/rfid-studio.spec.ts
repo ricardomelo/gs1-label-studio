@@ -105,6 +105,36 @@ test("the tag's chip sizes the picture: its EPC memory left free, its user memor
   await expect(page.getByTestId("chip-user")).toHaveCount(0);
 });
 
+test("the reserved bank drawn by chip, the Lock command's actions explained, nothing written (8.13 c)", async ({ page }) => {
+  await page.goto("/#/rfid");
+  await show(page, "Tag");
+  const bank = page.getByTestId("reserved-bank");
+  await expect(bank.getByRole("table")).toBeHidden(); // closed until opened
+  await bank.getByText("The reserved bank: passwords and locking").click();
+  const kill = bank.getByRole("listitem").filter({ hasText: "Kill password" });
+  const access = bank.getByRole("listitem").filter({ hasText: "Access password" });
+  await expect(kill).toContainText("32 bits at 00h");
+  await expect(access).toContainText("32 bits at 20h");
+  await expect(bank).toContainText("Any Gen2 tag");
+  await expect(bank.getByRole("row")).toHaveCount(5); // the heading and Gen2's four actions
+  await expect(bank.getByRole("row", { name: /Permanently locked 11/ })).toContainText("Never readable or writable again");
+  await expect(bank).toContainText("Not written here");
+  // Impinj: one password, kill and access; NXP UCODE 9: no access password; UCODE 8: two of their own
+  await page.selectOption("#rfid-chip", "impinj-m730");
+  await expect(access).toContainText("The same password as the kill password");
+  await expect(bank.locator("cite")).toContainText("section 5.5.1");
+  await page.selectOption("#rfid-chip", "nxp-ucode-9");
+  await expect(access).toHaveAttribute("data-holds", "none");
+  await expect(access).toContainText("Not on this chip");
+  await expect(kill).toContainText("cannot be killed");
+  await page.selectOption("#rfid-chip", "nxp-ucode-8");
+  await expect(access).toHaveAttribute("data-holds", "own");
+  await expect(access).toContainText("a reader gives it");
+  // an NFC tag has no reserved bank
+  await page.getByRole("radio", { name: "NFC" }).click();
+  await expect(bank).toHaveCount(0);
+});
+
 test("an NFC tag: the NDEF message in the chip's user memory, step 4 writing it, an ICODE SLIX too small for a long URI (8.13 b)", async ({ page }) => {
   await page.goto("/#/rfid");
   await show(page, "Tag");

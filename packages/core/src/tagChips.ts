@@ -20,10 +20,15 @@ export interface UhfChip {
   userBits: number;
   /** The maker's document and where the figures are in it. */
   source: string;
+  /** The reserved bank's access password (backlog 8.13 c): its own 32 bits, one password shared with the kill
+   * password, or none (fixed at zero and locked). */
+  access: "own" | "shared" | "none";
+  /** The maker's document and where it gives the reserved bank. */
+  reservedSource: string;
 }
 
 /** Common UHF chips, by maker (data/uhf_chips.json: their figures and each one's source). */
-export const UHF_CHIPS: readonly UhfChip[] = data.chips;
+export const UHF_CHIPS: readonly UhfChip[] = data.chips as UhfChip[];
 
 /** The chip by its id; undefined for "" (any Gen2 tag) or an id no longer listed. */
 export const uhfChip = (id: string): UhfChip | undefined => UHF_CHIPS.find((chip) => chip.id === id);
@@ -63,6 +68,51 @@ export function chipMisfit(chip: UhfChip, bits: number): string | null {
   const limit = chipEpcLimit(chip);
   return `An EPC of ${bits} bits does not fit the ${name}'s ${limit} bits of EPC memory.`;
 }
+
+/** A password of the reserved bank (bank 00b) as a chip holds it. */
+export interface ReservedPassword {
+  field: "kill" | "access";
+  /** Its first bit: 00h for the kill password, 20h for the access password (Gen2, 6.3.2.1.1.1 and 6.3.2.1.1.2). */
+  start: number;
+  bits: number;
+  /**
+   * own: a password of its own; shared: the chip's one password, the same as the other (Impinj); none: not on the
+   * chip, which acts as though it were zero and permanently locked (NXP UCODE 9); gen2: any Gen2 tag, which holds it if
+   * it implements it.
+   */
+  holds: "own" | "shared" | "none" | "gen2";
+}
+
+/**
+ * The reserved bank as the chip lays it out (backlog 8.13 c, ADR 0008 section 5): the 32-bit kill password at 00h and
+ * the 32-bit access password at 20h, MSB first, both zero until written (Gen2 V3, 6.3.2.1.1). Drawn and explained only:
+ * the studio writes neither, as a wrong password or lock makes a tag unusable (ADR 0008 section 4).
+ */
+export function reservedBank(chip?: UhfChip): ReservedPassword[] {
+  const access = chip?.access ?? "gen2";
+  const kill = access === "shared" ? "shared" : chip ? "own" : "gen2";
+  return [
+    { field: "kill", start: 0x00, bits: 32, holds: kill },
+    { field: "access", start: 0x20, bits: 32, holds: access },
+  ];
+}
+
+/** What locking does (Gen2 V3, table 6-61): the Lock command's two bits for a memory bank or a password. */
+export interface LockAction {
+  /** pwd-write for a bank, pwd-read/write for a password. */
+  lock: 0 | 1;
+  permalock: 0 | 1;
+  /** writable from the open or secured state; forever so; from the secured state only, after the access password; never. */
+  id: "unlocked" | "permanently-unlocked" | "locked" | "permanently-locked";
+}
+
+/** The four actions of the Lock command, in the order of Gen2's table 6-61. */
+export const LOCK_ACTIONS: readonly LockAction[] = [
+  { lock: 0, permalock: 0, id: "unlocked" },
+  { lock: 0, permalock: 1, id: "permanently-unlocked" },
+  { lock: 1, permalock: 0, id: "locked" },
+  { lock: 1, permalock: 1, id: "permanently-locked" },
+];
 
 /** An NFC chip's user memory as its maker's data sheet gives it (backlog 8.13 b). */
 export interface NfcChip {

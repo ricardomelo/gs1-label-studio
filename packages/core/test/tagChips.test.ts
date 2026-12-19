@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chipHolds, chipLayout, chipMisfit, chipName, chipsHolding, EPC_CHOICES, epcOf, epcSchemes, ndefLayout, ndefUriMessage, NFC_CHIPS, nfcChip, nfcMisfit, tagFor, UHF_CHIPS, uhfChip, type Identification } from "../src/index.ts";
+import { chipHolds, LOCK_ACTIONS, reservedBank, chipLayout, chipMisfit, chipName, chipsHolding, EPC_CHOICES, epcOf, epcSchemes, ndefLayout, ndefUriMessage, NFC_CHIPS, nfcChip, nfcMisfit, tagFor, UHF_CHIPS, uhfChip, type Identification } from "../src/index.ts";
 
 // The UHF chips of the RFID Studio's step 3 (backlog 8.13 a): each one's memory as its maker's document gives it, and
 // whether an EPC fits it.
@@ -114,5 +114,38 @@ describe("NFC_CHIPS, ndefLayout and nfcMisfit (8.13 b)", () => {
     // ICODE SLIX: 112 less the CC's 4, 2 of TLV and 1 terminator leave 105
     expect(nfcMisfit(nfc("nxp-icode-slix"), 105)).toBeNull();
     expect(nfcMisfit(nfc("nxp-icode-slix"), 106)).not.toBeNull();
+  });
+});
+
+// The reserved bank (backlog 8.13 c): drawn and explained, never written (ADR 0008 section 4).
+describe("reservedBank and LOCK_ACTIONS", () => {
+  it("gives each chip's access password as its maker's document does", () => {
+    const table = Object.fromEntries(UHF_CHIPS.map((c) => [chipName(c), c.access]));
+    expect(table).toEqual({
+      // Impinj M700 datasheet v6.2 5.5.1, M775 v1.4 5.3.1, M780/M781 v1.3 5.4.1, M700 and M800 Encoding Recommendations v1.0 2.2
+      "Impinj M730": "shared", "Impinj M750": "shared", "Impinj M770": "shared", "Impinj M775": "shared",
+      "Impinj M780": "shared", "Impinj M781": "shared", "Impinj M830": "shared", "Impinj M850": "shared",
+      // NXP SL3S1205_15 tables 8 and 9; SL3S1206 table 6 and SL3S1216 table 5: access password hardwired to 0, locked
+      "NXP UCODE 8": "own", "NXP UCODE 8m": "own", "NXP UCODE 9": "none", "NXP UCODE 9xe": "none",
+      // Alien Higgs 9 memory map: RES-Kill Pwd 00h to 1Fh, RES-Access Pwd 20h to 3Fh
+      "Alien Higgs 9": "own",
+    });
+    for (const c of UHF_CHIPS) expect(c.reservedSource).toMatch(/^(Impinj|NXP|Alien Technology), .*(section|table|map)/);
+  });
+
+  it("lays the kill password at 00h and the access password at 20h, 32 bits each (Gen2 6.3.2.1.1)", () => {
+    expect(reservedBank()).toEqual([
+      { field: "kill", start: 0, bits: 32, holds: "gen2" },
+      { field: "access", start: 32, bits: 32, holds: "gen2" },
+    ]);
+    expect(reservedBank(chip("nxp-ucode-8")).map((p) => p.holds)).toEqual(["own", "own"]);
+    expect(reservedBank(chip("impinj-m730")).map((p) => p.holds)).toEqual(["shared", "shared"]);
+    expect(reservedBank(chip("nxp-ucode-9")).map((p) => p.holds)).toEqual(["own", "none"]);
+  });
+
+  it("gives the Lock command's four actions in the order of Gen2's table 6-61", () => {
+    expect(LOCK_ACTIONS.map((a) => `${a.lock}${a.permalock} ${a.id}`)).toEqual([
+      "00 unlocked", "01 permanently-unlocked", "10 locked", "11 permanently-locked",
+    ]);
   });
 });

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Web, core: the RFID Studio's step 3 draws a UHF tag's reserved bank, the kill and access passwords as each chip's
+  maker gives them (Impinj's one shared password, NXP UCODE 9's kill password alone), and explains what Gen2's Lock
+  command does to a bank and to a password; neither is written, as a wrong one cannot be undone (backlog 8.13 c).
+
 ## 1.6.0 — 2026-12-19
 
 - Web, core: the RFID Studio's step 3 asks the kind of tag. A UHF (RAIN RFID) tag's chip can be chosen among thirteen

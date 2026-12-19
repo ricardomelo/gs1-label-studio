@@ -1,5 +1,5 @@
 {
- "_comment": "Common RAIN RFID (UHF, Gen2) chips and their memory in bits, each from its maker's document named in source (backlog 8.13 a). EPC bits exclude the StoredCRC and StoredPC; epcMaxBits: the EPC grown into user memory.",
+ "_comment": "Common RAIN RFID (UHF, Gen2) chips and their memory in bits, each from its maker's document named in source (backlog 8.13 a). EPC bits exclude the StoredCRC and StoredPC; epcMaxBits: the EPC grown into user memory. access: the reserved bank's access password, own (its own 32 bits), shared (one password for kill and access) or none (fixed at zero and locked); reservedSource: where the reserved bank is given (backlog 8.13 c).",
  "chips": [
   {
    "id": "impinj-m730",
@@ -7,7 +7,9 @@
    "name": "M730",
    "epcBits": 128,
    "userBits": 0,
-   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table"
+   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table",
+   "access": "shared",
+   "reservedSource": "Impinj, M700 Series tag chip datasheet v6.2 (2022), section 5.5.1, and M700 Series and M800 Series Encoding Recommendations v1.0 (2024), section 2.2: one 32-bit password, the access and kill passwords shared and aliased"
   },
   {
    "id": "impinj-m750",
@@ -15,7 +17,9 @@
    "name": "M750",
    "epcBits": 96,
    "userBits": 32,
-   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table"
+   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table",
+   "access": "shared",
+   "reservedSource": "Impinj, M700 Series tag chip datasheet v6.2 (2022), section 5.5.1, and M700 Series and M800 Series Encoding Recommendations v1.0 (2024), section 2.2: one 32-bit password, the access and kill passwords shared and aliased"
   },
   {
    "id": "impinj-m770",
@@ -23,7 +27,9 @@
    "name": "M770",
    "epcBits": 128,
    "userBits": 32,
-   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table"
+   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table",
+   "access": "shared",
+   "reservedSource": "Impinj, M700 Series tag chip datasheet v6.2 (2022), section 5.5.1, and M700 Series and M800 Series Encoding Recommendations v1.0 (2024), section 2.2: one 32-bit password, the access and kill passwords shared and aliased"
   },
   {
    "id": "impinj-m775",
@@ -31,7 +37,9 @@
    "name": "M775",
    "epcBits": 128,
    "userBits": 32,
-   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table"
+   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table",
+   "access": "shared",
+   "reservedSource": "Impinj, M775 tag chip datasheet v1.4 (2024), section 5.3.1: one 32-bit password, the access and kill passwords shared"
   },
   {
    "id": "impinj-m780",
@@ -39,7 +47,9 @@
    "name": "M780",
    "epcBits": 496,
    "userBits": 128,
-   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table"
+   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table",
+   "access": "shared",
+   "reservedSource": "Impinj, M780 / M781 tag chip datasheet v1.3 (2024), section 5.4.1: one 32-bit password, the access and kill passwords shared"
   },
   {
    "id": "impinj-m781",
@@ -47,7 +57,9 @@
    "name": "M781",
    "epcBits": 128,
    "userBits": 512,
-   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table"
+   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table",
+   "access": "shared",
+   "reservedSource": "Impinj, M780 / M781 tag chip datasheet v1.3 (2024), section 5.4.1: one 32-bit password, the access and kill passwords shared"
   },
   {
    "id": "impinj-m830",
@@ -55,7 +67,9 @@
    "name": "M830",
    "epcBits": 128,
    "userBits": 0,
-   "source": "Impinj, M800 Series product brief (Impinj-ProductBrief-M800-Series-SpecTable-120224), specifications table"
+   "source": "Impinj, M800 Series product brief (Impinj-ProductBrief-M800-Series-SpecTable-120224), specifications table",
+   "access": "shared",
+   "reservedSource": "Impinj, M700 Series and M800 Series Encoding Recommendations v1.0 (2024), section 2.2: one 32-bit password, the access and kill passwords shared"
   },
   {
    "id": "impinj-m850",
@@ -63,7 +77,9 @@
    "name": "M850",
    "epcBits": 96,
    "userBits": 32,
-   "source": "Impinj, M800 Series product brief (Impinj-ProductBrief-M800-Series-SpecTable-120224), specifications table"
+   "source": "Impinj, M800 Series product brief (Impinj-ProductBrief-M800-Series-SpecTable-120224), specifications table",
+   "access": "shared",
+   "reservedSource": "Impinj, M700 Series and M800 Series Encoding Recommendations v1.0 (2024), section 2.2: one 32-bit password, the access and kill passwords shared"
   },
   {
    "id": "nxp-ucode-8",
@@ -71,7 +87,9 @@
    "name": "UCODE 8",
    "epcBits": 128,
    "userBits": 0,
-   "source": "NXP, UCODE 8/8m product data sheet SL3S1205_15, Rev. 3.6, 2 December 2021, tables 6 and 7"
+   "source": "NXP, UCODE 8/8m product data sheet SL3S1205_15, Rev. 3.6, 2 December 2021, tables 6 and 7",
+   "access": "own",
+   "reservedSource": "NXP, SL3S1205_15 Rev. 3.6, tables 6 and 8: a 32-bit kill password at 00h and a 32-bit access password at 20h"
   },
   {
    "id": "nxp-ucode-8m",
@@ -79,7 +97,9 @@
    "name": "UCODE 8m",
    "epcBits": 96,
    "userBits": 32,
-   "source": "NXP, UCODE 8/8m product data sheet SL3S1205_15, Rev. 3.6, 2 December 2021, tables 6 and 7"
+   "source": "NXP, UCODE 8/8m product data sheet SL3S1205_15, Rev. 3.6, 2 December 2021, tables 6 and 7",
+   "access": "own",
+   "reservedSource": "NXP, SL3S1205_15 Rev. 3.6, tables 7 and 9: a 32-bit kill password at 00h and a 32-bit access password at 20h"
   },
   {
    "id": "nxp-ucode-9",
@@ -87,7 +107,9 @@
    "name": "UCODE 9",
    "epcBits": 96,
    "userBits": 0,
-   "source": "NXP, UCODE 9 product data sheet SL3S1206, Rev. 3.5, 12 February 2025, table 5"
+   "source": "NXP, UCODE 9 product data sheet SL3S1206, Rev. 3.5, 12 February 2025, table 5",
+   "access": "none",
+   "reservedSource": "NXP, SL3S1206 Rev. 3.5, tables 5 and 6: a 32-bit kill password; the access password hardwired to 0, locked"
   },
   {
    "id": "nxp-ucode-9xe",
@@ -95,7 +117,9 @@
    "name": "UCODE 9xe",
    "epcBits": 128,
    "userBits": 0,
-   "source": "NXP, UCODE 9xe product data sheet SL3S1216, Rev. 3.3, 12 February 2025, table 4"
+   "source": "NXP, UCODE 9xe product data sheet SL3S1216, Rev. 3.3, 12 February 2025, table 4",
+   "access": "none",
+   "reservedSource": "NXP, SL3S1216 Rev. 3.3, tables 4 and 5: a 32-bit kill password; the access password hardwired to 0, locked"
   },
   {
    "id": "alien-higgs-9",
@@ -104,7 +128,9 @@
    "epcBits": 96,
    "epcMaxBits": 496,
    "userBits": 688,
-   "source": "Alien Technology, Higgs 9 data sheet (ALC-390), 21 February 2020, features and memory map"
+   "source": "Alien Technology, Higgs 9 data sheet (ALC-390), 21 February 2020, features and memory map",
+   "access": "own",
+   "reservedSource": "Alien Technology, Higgs 9 data sheet, 21 February 2020, memory map: RES-Kill Pwd 00h to 1Fh, RES-Access Pwd 20h to 3Fh, 32 bits each"
   }
  ]
 }

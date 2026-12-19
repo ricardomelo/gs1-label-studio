@@ -104,4 +104,12 @@ and ICODE SLIX2 Rev. 4.2 (section 2.2). The documents stay outside the repositor
   step 4 leads with writing the NFC tag; the UHF printer and the EPC's forms are UHF's.
 - **c — the reserved bank and locking**: drawn and explained (the kill and access passwords, what locking a bank does),
   but still not written: section 4 holds, a wrong password or lock makes a tag unusable, and there is no printer here
-  to prove ZPL's `^RL` or a password written by `^RF` (ADR 0002). Offered as a native command only once a test does.
+  to prove ZPL's `^RL` or a password written by `^RF` (ADR 0002). Offered as a native command only once a test does. *Done
+  19 December 2026* (mock-up A of two: a section closed until opened, with the passwords as a bar, each chip's source
+  and the Lock command's table; B, the passwords always shown without the table, set aside): the reserved bank from
+  each maker's full data sheet — Impinj's M700 Series datasheet v6.2 (section 5.5.1), M775 v1.4 (5.3.1), M780/M781
+  v1.3 (5.4.1) and the M700 and M800 Encoding Recommendations v1.0 (2.2): one 32-bit password, kill and access shared
+  and aliased; NXP's SL3S1205_15 tables 8 and 9 (two passwords), SL3S1206 table 6 and SL3S1216 table 5 (the access
+  password hardwired to 0, locked); Alien's Higgs 9 memory map (two) — and Gen2 V3 6.3.2.1.1 (kill at 00h, access at
+  20h) and table 6-61 (the Lock command's actions). Impinj's documents came from distributors' copies, as Impinj's
+  support site refuses automated downloads.

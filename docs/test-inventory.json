@@ -11526,6 +11526,18 @@
     {
      "name": "NFC_CHIPS, ndefLayout and nfcMisfit (8.13 b) › measures a GS1 Digital Link URI's message and says when a chip cannot hold it",
      "status": "passed"
+    },
+    {
+     "name": "reservedBank and LOCK_ACTIONS › gives each chip's access password as its maker's document does",
+     "status": "passed"
+    },
+    {
+     "name": "reservedBank and LOCK_ACTIONS › lays the kill password at 00h and the access password at 20h, 32 bits each (Gen2 6.3.2.1.1)",
+     "status": "passed"
+    },
+    {
+     "name": "reservedBank and LOCK_ACTIONS › gives the Lock command's four actions in the order of Gen2's table 6-61",
+     "status": "passed"
     }
    ],
    "area": "RFID, NFC and digital signatures"
@@ -13542,6 +13554,15 @@
     },
     {
      "name": "the tag's chip sizes the picture: its EPC memory left free, its user memory, and an EPC it cannot hold refused (8.13 a)",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "the reserved bank drawn by chip, the Lock command's actions explained, nothing written (8.13 c)",
      "status": "listed",
      "projects": [
       "desktop",

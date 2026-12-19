@@ -378,7 +378,7 @@ export {
 } from "./readings.ts";
 export { REPORT_PAGE, reportPages, reportPdf, textWidth, winAnsiCode, wrapText, type ReportBlock, type ReportDocument } from "./checkReport.ts";
 export { distanceBetween, ESTIMATE_CODES, ESTIMATE_NOTE, estimateRules, measureSymbol, modulesAcross, RULER_MM, scaleFromWidth, type Pixels, type SizeEstimate } from "./estimate.ts";
-export { chipEpcLimit, chipHolds, chipLayout, chipMisfit, chipName, chipsHolding, NFC_CHIPS, nfcChip, nfcMisfit, ndefLayout, UHF_CHIPS, uhfChip, type NdefLayout, type NfcChip, type UhfChip } from "./tagChips.ts";
+export { chipEpcLimit, LOCK_ACTIONS, reservedBank, type LockAction, type ReservedPassword, chipHolds, chipLayout, chipMisfit, chipName, chipsHolding, NFC_CHIPS, nfcChip, nfcMisfit, ndefLayout, UHF_CHIPS, uhfChip, type NdefLayout, type NfcChip, type UhfChip } from "./tagChips.ts";
 export { compareReadBack, crc16, EPC_MEMORY_LIMITS, epcBank, pcWord, readEpcBank, readPc, type BankRead, type BankWord, type EpcBank, type PcFields, type PcRead, type ReadComparison, type ReadDifference } from "./tagMemory.ts";
 export { readZplRfid, zplRfidCommands, zplRfidLabel, zplWithCommands, zplWithRfid, type RfidWrite, type RfidWriteFrom } from "./rfidZpl.ts";
 export { encoderCsv, ENCODER_COLUMNS, zplRfidLabels, type RfidTagRow } from "./rfidBatch.ts";
