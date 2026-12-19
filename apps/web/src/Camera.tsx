@@ -26,8 +26,8 @@ interface Props {
   active: boolean;
   /** Start without a press (the permission was already given). */
   autoStart: boolean;
-  /** The new symbols of one frame. */
-  onRead: (readings: Reading[]) => void;
+  /** The new symbols of one frame, and the frame as decoded (its picture may be kept, 8.12 a): draw it at once. */
+  onRead: (readings: Reading[], frame: HTMLCanvasElement) => void;
   /** The way round a refused or missing camera: the picture button. */
   onPicture: () => void;
 }
@@ -128,7 +128,7 @@ export function Camera({ active, autoStart, onRead, onPicture }: Props) {
           const fresh = readingsOf(symbols, "camera", size).filter((r) => recent.current.isNew(readingKey(r), now));
           if (!done && fresh.length) {
             signalRead();
-            handOn.current(fresh);
+            handOn.current(fresh, canvas);
           }
         } catch {
           // a frame the decoder could not take: the next one may do

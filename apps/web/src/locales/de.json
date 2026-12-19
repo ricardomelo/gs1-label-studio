@@ -1319,7 +1319,6 @@
  "Session: {name}": "Sitzung: {name}",
  "Show more": "Mehr zeigen",
  "Start a session": "Sitzung beginnen",
- "The Check Studio keeps the codes you check (what they carry, the verdict and where they are scanned) on this device only, in the browser's storage, without pictures; nothing is sent anywhere. History off stops it, and Delete all removes everything, in the Check Studio's History.": "Das Prüf-Studio speichert die geprüften Codes (ihren Inhalt, das Urteil und den Ort des Scannens) nur auf diesem Gerät, im Speicher des Browsers, ohne Bilder; nichts wird gesendet. Verlauf aus beendet das, und Alles löschen entfernt alles, im Verlauf des Prüf-Studios.",
  "The codes you check are kept on this device only, without pictures.": "Die geprüften Codes werden nur auf diesem Gerät gespeichert, ohne Bilder.",
  "The readings kept": "Die gespeicherten Lesungen",
  "This browser keeps nothing here (a private window, or storage blocked): the history lasts only for this visit.": "Dieser Browser speichert hier nichts (privates Fenster oder gesperrter Speicher): Der Verlauf gilt nur für diesen Besuch.",
@@ -1596,5 +1595,12 @@
  "EPC, TID or user memory": "EPC, TID oder Benutzerspeicher",
  "A password": "Ein Passwort",
  "Not written here: a wrong password or a permanent lock cannot be undone, and no printer here has proven the commands that write them. Set them with your encoder's or printer's own software, and keep the passwords.": "Hier nicht geschrieben: ein falsches Passwort oder eine dauerhafte Sperre lassen sich nicht rückgängig machen, und kein Drucker hier hat die Befehle bewiesen, die sie schreiben. Setzen Sie sie mit der Software Ihres Encoders oder Druckers und bewahren Sie die Passwörter auf.",
- "The same password as the kill password, in the same memory: writing or locking one changes the other.": "Dasselbe Passwort wie das Kill-Passwort, im selben Speicher: Schreiben oder Sperren des einen ändert das andere."
+ "The same password as the kill password, in the same memory: writing or locking one changes the other.": "Dasselbe Passwort wie das Kill-Passwort, im selben Speicher: Schreiben oder Sperren des einen ändert das andere.",
+ "The codes you check are kept on this device only; those read by the camera or in a picture, with the picture.": "Die geprüften Codes werden nur auf diesem Gerät gespeichert; die von der Kamera oder in einem Bild gelesenen mit dem Bild.",
+ "Keep the pictures": "Bilder behalten",
+ "Each picture is kept reduced (about 100 KB) with its reading, and deleted with it. A picture may show more than the code: a label's text, a patient's name.": "Jedes Bild wird verkleinert (etwa 100 KB) mit seiner Lesung gespeichert und mit ihr gelöscht. Ein Bild kann mehr als den Code zeigen: den Text eines Etiketts, den Namen eines Patienten.",
+ "{n} pictures kept from before.": "{n} Bilder von früher gespeichert.",
+ "Delete the pictures": "Bilder löschen",
+ "The picture it was read in": "Das Bild, in dem er gelesen wurde",
+ "The Check Studio keeps the codes you check (what they carry, the verdict and where they are scanned) on this device only, in the browser's storage, without pictures unless you turn on Keep the pictures; nothing is sent anywhere. History off stops it, and Delete all removes everything, in the Check Studio's History.": "Das Prüf-Studio speichert die geprüften Codes (ihren Inhalt, das Urteil und den Ort des Scannens) nur auf diesem Gerät, im Speicher des Browsers, ohne Bilder, außer Sie schalten Bilder behalten ein; nichts wird gesendet. Verlauf aus beendet das, und Alles löschen entfernt alles, im Verlauf des Prüf-Studios."
 }

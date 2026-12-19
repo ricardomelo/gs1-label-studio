@@ -35,7 +35,7 @@ export function About() {
     <footer className="about" data-pane="more" aria-labelledby="about-title">
       <h2 id="about-title">{t("About GS1 Label Studio")}</h2>
       <p>{t("GS1 barcodes and labels made in the browser, one at a time or thousands from a spreadsheet. Everything stays in your browser, and it works offline.")}</p>
-      <p>{t("The Check Studio keeps the codes you check (what they carry, the verdict and where they are scanned) on this device only, in the browser's storage, without pictures; nothing is sent anywhere. History off stops it, and Delete all removes everything, in the Check Studio's History.")}</p>
+      <p>{t("The Check Studio keeps the codes you check (what they carry, the verdict and where they are scanned) on this device only, in the browser's storage, without pictures unless you turn on Keep the pictures; nothing is sent anywhere. History off stops it, and Delete all removes everything, in the Check Studio's History.")}</p>
       <p>{t("A shared link carries the code or the work itself in the part of the address after #, which the web server never sees; whoever receives the message can read it.")}</p>
       <ul className="about-links">
         <li data-testid="about-author">

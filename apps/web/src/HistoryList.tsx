@@ -1,6 +1,7 @@
 import type { Reading, Verdict } from "@gs1-label-studio/core";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { changedOnRecheck, filterHistory, HISTORY_LIMIT, isPersonal, overLimit, type HistoryEntry, type HistoryFilter, type HistorySession, type Releases } from "./history.ts";
+import { loadPicture } from "./pictures.ts";
 import { en, locale, t } from "./i18n.ts";
 import { symbolName, VERDICT_ICONS, VERDICT_WORDS } from "./Picture.tsx";
 import { allowPersonal, personalAsked, type ShareContent } from "./share.ts";
@@ -48,6 +49,11 @@ interface Props {
   onShare: (listed: HistoryEntry[], title: string) => Promise<ShareContent>;
   /** What the last export or import said: done, or why not. */
   message: string | null;
+  /** Keep a picture of each code read by the camera or in a picture (8.12 a; off unless the person turns it on). */
+  pictures: boolean;
+  onPictures: (on: boolean) => void;
+  /** Deletes every picture kept, the readings staying. */
+  onDeletePictures: () => void;
 }
 
 /** What the history exports (section 7.2 and 7.3). */
@@ -60,7 +66,7 @@ const EXPORTS: readonly { kind: ExportKind; text: string }[] = [
   { kind: "json", text: en("All the data (JSON)") },
 ];
 
-export function HistoryList({ entries, sessions, kept, off, onOff, session, onSession, verdictNow, releases, onOpen, onNoBarcode, onDelete, onDeleteAll, onExport, onImport, onShare, message }: Props) {
+export function HistoryList({ entries, sessions, kept, off, onOff, session, onSession, verdictNow, releases, onOpen, onNoBarcode, onDelete, onDeleteAll, onExport, onImport, onShare, message, pictures, onPictures, onDeletePictures }: Props) {
   const [filter, setFilter] = useState<HistoryFilter>({ verdict: "", session: "", search: "" });
   const [shown, setShown] = useState(PAGE);
   const [name, setName] = useState("");
@@ -89,7 +95,9 @@ export function HistoryList({ entries, sessions, kept, off, onOff, session, onSe
         {off
           ? t("History is off: the codes you check are not kept.")
           : kept
-            ? t("The codes you check are kept on this device only, without pictures.")
+            ? pictures
+              ? t("The codes you check are kept on this device only; those read by the camera or in a picture, with the picture.")
+              : t("The codes you check are kept on this device only, without pictures.")
             : t("This browser keeps nothing here (a private window, or storage blocked): the history lasts only for this visit.")}
       </p>
       <div className="check-row history-session">
@@ -200,6 +208,7 @@ export function HistoryList({ entries, sessions, kept, off, onOff, session, onSe
           return (
             <li key={entry.id} data-verdict={entry.verdict} data-changed={changed || undefined}>
               <button type="button" className="history-item" onClick={() => onOpen(entry)} disabled={!entry.reading}>
+                {entry.picture && <Thumb id={entry.id} />}
                 <span className="history-when">{time.format(new Date(entry.at))}</span>
                 <span className="history-what">
                   <b>{nameOf(entry.reading)}</b>
@@ -220,12 +229,24 @@ export function HistoryList({ entries, sessions, kept, off, onOff, session, onSe
           );
         })}
       </ol>
+      {pictures && !off && (
+        <p className="hint small">{t("Each picture is kept reduced (about 100 KB) with its reading, and deleted with it. A picture may show more than the code: a label's text, a patient's name.")}</p>
+      )}
+      {!pictures && entries.some((e) => e.picture) && (
+        <p className="hint small">
+          {t("{n} pictures kept from before.", { n: String(entries.filter((e) => e.picture).length) })}{" "}
+          <button type="button" className="link" onClick={onDeletePictures}>{t("Delete the pictures")}</button>
+        </p>
+      )}
       {listed.length > shown && (
         <button type="button" className="btn" onClick={() => setShown(shown + PAGE)}>{t("Show more")}</button>
       )}
       <div className="check-row">
         <label className="history-off">
           <input type="checkbox" checked={off} onChange={(e) => onOff(e.target.checked)} /> {t("History off")}
+        </label>
+        <label className="history-off">
+          <input type="checkbox" checked={pictures} disabled={off} onChange={(e) => onPictures(e.target.checked)} /> {t("Keep the pictures")}
         </label>
         {entries.length > 0 &&
           (confirming ? (
@@ -240,4 +261,23 @@ export function HistoryList({ entries, sessions, kept, off, onOff, session, onSe
       </div>
     </section>
   );
+}
+
+/** An entry's picture, small, beside it in the list (8.12 a); read from the device when shown. */
+function Thumb({ id }: { id: number }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let made: string | null = null;
+    let gone = false;
+    void loadPicture(id).then((blob) => {
+      if (gone || !blob) return;
+      made = URL.createObjectURL(blob);
+      setUrl(made);
+    });
+    return () => {
+      gone = true;
+      if (made) URL.revokeObjectURL(made);
+    };
+  }, [id]);
+  return url ? <img className="history-picture" src={url} alt={t("The picture it was read in")} /> : <span className="history-picture" aria-hidden="true" />;
 }

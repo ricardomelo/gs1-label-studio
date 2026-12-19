@@ -5,9 +5,10 @@ import { stored } from "./channel.ts";
 // The Check Studio's history (backlog 7.1 j; the check studio's project, section 7.1; ADR 0007 decision 16): every code
 // checked is kept on this device, in the application's IndexedDB database (version 2 adds the stores readings and
 // sessions; the upgrade keeps the GCP table), with its bytes, so that a reading made under an older release can be
-// checked again; no picture is kept. Where the browser keeps nothing (a private window, blocked storage) the history
-// lasts for the visit and the screen says so. The parts a test can reach without a browser are the pure functions
-// below; the database is tested in the browser (e2e/check-history.spec.ts).
+// checked again; its picture only when the person keeps pictures (8.12 a, pictures.ts). Where the browser keeps
+// nothing (a private window, blocked storage) the history lasts for the visit and the screen says so. The parts a
+// test can reach without a browser are the pure functions below; the database is tested in the browser
+// (e2e/check-history.spec.ts).
 
 /** The engine and dictionary releases a verdict was given under, kept with it. */
 export interface Releases {
@@ -36,6 +37,8 @@ export interface HistoryEntry {
   note: string;
   /** The item (a group of codes, 7.1 i) it was read with; absent in entries kept before 7.1 k. */
   group?: string | null;
+  /** A picture of it is kept under its id (8.12 a, pictures.ts); absent when none is. */
+  picture?: boolean;
 }
 
 export interface HistorySession {

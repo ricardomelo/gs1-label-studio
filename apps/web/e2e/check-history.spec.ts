@@ -97,7 +97,7 @@ test("version 1 of the database is upgraded keeping what it held; Delete all lea
   await history(page).getByRole("button", { name: "Start a session" }).click();
   await expect(history(page)).toContainText("Session: Ward 3");
   const db = await stored(page);
-  expect([db.stores.sort(), db.readings, db.sessions, db.kept]).toEqual([["kept", "readings", "sessions"], 1, 1, "the table"]);
+  expect([db.stores.sort(), db.readings, db.sessions, db.kept]).toEqual([["kept", "pictures", "readings", "sessions"], 1, 1, "the table"]);
   await history(page).getByRole("button", { name: "Delete all" }).click();
   await history(page).getByRole("button", { name: "Yes, delete all" }).click();
   await expect(items(page)).toHaveCount(0);
@@ -169,4 +169,78 @@ test("History off keeps nothing; an item with no barcode is counted", async ({ p
   await history(page).getByRole("checkbox", { name: "History off" }).uncheck();
   await scan(page, "]d20109506000134352");
   await expect(items(page)).toHaveCount(2);
+});
+
+/** The pictures kept, read back from the database (8.12 a): their ids and whether each is a JPEG. */
+const picturesKept = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<{ id: number; jpeg: boolean; bytes: number }[]>((resolve, reject) => {
+        const open = indexedDB.open("gs1-label-studio");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const t = db.transaction("pictures", "readonly");
+          const keys = t.objectStore("pictures").getAllKeys();
+          const values = t.objectStore("pictures").getAll();
+          t.oncomplete = () => {
+            db.close();
+            resolve(keys.result.map((id, i) => ({ id: Number(id), jpeg: (values.result[i] as Blob).type === "image/jpeg", bytes: (values.result[i] as Blob).size })));
+          };
+        };
+      }),
+  );
+
+/** Reads a picture of the fixtures in the Check Studio. */
+async function readPicture(page: Page, file: string) {
+  await studio(page).getByRole("button", { name: "Picture", exact: true }).click();
+  await studio(page).getByLabel("Picture", { exact: true }).setInputFiles(new URL(`fixtures/${file}`, import.meta.url).pathname);
+  await expect(studio(page).locator(".check-result .verdict")).toBeVisible();
+}
+
+test("pictures are kept only when chosen, shown beside their reading and deleted with it (8.12 a)", async ({ page }) => {
+  await page.goto("/#/check");
+  // Off by default: a code read in a picture is kept without it
+  await expect(history(page).getByRole("checkbox", { name: "Keep the pictures" })).not.toBeChecked();
+  await readPicture(page, "gs1-datamatrix.svg");
+  await expect(items(page)).toHaveCount(1);
+  await expect(items(page).locator("img")).toHaveCount(0);
+  expect(await picturesKept(page)).toEqual([]);
+  // Turned on: the next picture is kept, reduced, as a JPEG, under its reading's id, and through a reload
+  await history(page).getByRole("checkbox", { name: "Keep the pictures" }).check();
+  await expect(history(page)).toContainText("with the picture");
+  await expect(history(page)).toContainText("A picture may show more than the code");
+  await readPicture(page, "ean13.svg");
+  await expect(items(page)).toHaveCount(2);
+  await expect(items(page).first().getByRole("img", { name: "The picture it was read in" })).toBeVisible();
+  await expect.poll(async () => (await picturesKept(page)).length).toBe(1);
+  const [kept] = await picturesKept(page);
+  expect(kept!.jpeg).toBe(true);
+  expect(kept!.bytes).toBeLessThan(200_000);
+  // A code typed is kept without a picture
+  await scan(page, "]d20109506000134352");
+  await expect(items(page)).toHaveCount(3);
+  await expect(items(page).first().locator("img")).toHaveCount(0);
+  await page.reload();
+  await expect(history(page).getByRole("checkbox", { name: "Keep the pictures" })).toBeChecked();
+  await expect(items(page).nth(1).getByRole("img", { name: "The picture it was read in" })).toBeVisible();
+  // Turned off, the pictures kept before stay until deleted; then the readings stay without them
+  await readPicture(page, "gs1-datamatrix.svg");
+  await expect.poll(async () => (await picturesKept(page)).length).toBe(2);
+  await history(page).getByRole("checkbox", { name: "Keep the pictures" }).uncheck();
+  await expect(history(page)).toContainText("2 pictures kept from before.");
+  await history(page).getByRole("button", { name: "Delete the pictures" }).click();
+  await expect(items(page).locator("img")).toHaveCount(0);
+  await expect(items(page)).toHaveCount(4);
+  await expect.poll(async () => (await picturesKept(page)).length).toBe(0);
+  await page.reload();
+  await expect(items(page).locator("img")).toHaveCount(0);
+  // A reading deleted takes its picture with it; Delete all takes every one
+  await history(page).getByRole("checkbox", { name: "Keep the pictures" }).check();
+  await readPicture(page, "ean13.svg");
+  await expect.poll(async () => (await picturesKept(page)).length).toBe(1);
+  await history(page).getByRole("button", { name: "Delete all" }).click();
+  await history(page).getByRole("button", { name: "Yes, delete all" }).click();
+  await expect(items(page)).toHaveCount(0);
+  await expect.poll(async () => (await picturesKept(page)).length).toBe(0);
 });

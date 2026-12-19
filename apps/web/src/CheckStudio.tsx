@@ -12,6 +12,7 @@ import {
   addEntry, addSession, deleteAll, deleteEntries, entryOf, historyOff, isPersonal, loadHistory, putEntries, sameAsLast, setHistoryOff, type HistoryEntry, type HistorySession,
 } from "./history.ts";
 import { HistoryList, type ExportKind } from "./HistoryList.tsx";
+import { deletePictures, keepPictures, savePicture, setKeepPictures, shrink, shrinkFile } from "./pictures.ts";
 import { download } from "./download.ts";
 import { itemReport, itemShareText, readingName, readingReport, readingShareText, sessionReport, sessionShareText } from "./reports.ts";
 import { studioLink, type ShareContent } from "./share.ts";
@@ -205,7 +206,13 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
     if (params.d !== undefined) setWay("type");
   }, [params.d]);
 
+  // The picture of the last frame or picture read, kept with its codes when the person keeps pictures (8.12 a)
+  const [pictures, setPictures] = useState(keepPictures);
+  const picturesRef = useRef(pictures);
+  picturesRef.current = pictures;
+  const lastPicture = useRef<Promise<Blob | null> | null>(null);
   const readPicture = async (file: Blob) => {
+    lastPicture.current = picturesRef.current ? shrinkFile(file) : null;
     setWay("picture");
     setPictureBusy(true);
     setPictureFailed(false);
@@ -381,12 +388,17 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
       setSessions(h.sessions);
     });
   }, []);
-  const store = (entry: Omit<HistoryEntry, "id">) => {
-    void addEntry(entry).then((id) => {
+  const store = (entry: Omit<HistoryEntry, "id">, picture: Promise<Blob | null> | null = null) => {
+    void (async () => {
+      const blob = picture ? await picture : null;
+      const kept = blob ? { ...entry, picture: true } : entry;
+      const id = await addEntry(kept);
       if (id === null) setKept(false);
-      const full = { ...entry, id: id ?? memoryId.current-- };
+      else if (blob && !(await savePicture(id, blob))) delete kept.picture;
+      const full = { ...kept, id: id ?? memoryId.current-- };
+      if (id === null) delete full.picture;
       setEntries((list) => [...list, full]);
-    });
+    })();
   };
   // Kept when a code is read, not when History is switched on, a session starts or everything is deleted
   const offRef = useRef(off);
@@ -400,7 +412,8 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
     const timer = setTimeout(() => {
       const env = environmentRef.current ?? null;
       if (offRef.current || sameAsLast(entriesRef.current, current, env)) return;
-      store(entryOf(current, check(engine, current, { environment: env, epcSchemes: schemes }), env, sessionRef.current, releases, itemRef.current));
+      const picture = current.source === "camera" || current.source === "image" ? lastPicture.current : null;
+      store(entryOf(current, check(engine, current, { environment: env, epcSchemes: schemes }), env, sessionRef.current, releases, itemRef.current), picture);
     }, current.source === "paste" ? 2000 : 0);
     return () => clearTimeout(timer);
   }, [current, engine]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -504,8 +517,21 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
         setTimeout(() => resultRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
       }}
       onNoBarcode={() => store(entryOf(null, null, environment ?? null, session, releases))}
+      pictures={pictures}
+      onPictures={(on) => {
+        setKeepPictures(on);
+        setPictures(on);
+      }}
+      onDeletePictures={() => {
+        const withPicture = entries.filter((e) => e.picture);
+        void deletePictures();
+        const cleared = withPicture.map(({ picture: _, ...e }) => e);
+        void putEntries(cleared.filter((e) => e.id > 0));
+        setEntries((list) => list.map((e) => cleared.find((c) => c.id === e.id) ?? e));
+      }}
       onDelete={(ids) => {
         void deleteEntries(ids);
+        void deletePictures(ids);
         setEntries((list) => list.filter((e) => !ids.includes(e.id)));
       }}
       onExport={exportHistory}
@@ -514,6 +540,7 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
       message={exportMessage}
       onDeleteAll={() => {
         void deleteAll();
+        void deletePictures();
         setEntries([]);
         setSessions([]);
         setSession(null);
@@ -625,7 +652,8 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
           <Camera
             active={camReadings.length === 0}
             autoStart={false}
-            onRead={(readings) => {
+            onRead={(readings, frame) => {
+              lastPicture.current = picturesRef.current ? shrink(frame, frame.width, frame.height) : null;
               setCamReadings(readings);
               setChosen(0);
               setUnreadable(null);

@@ -9071,6 +9071,22 @@
    "area": "Symbols and the label's layout"
   },
   {
+   "program": "pictures",
+   "file": "apps/web/test/pictures.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "keptSize › reduces a camera's frame to 1024 pixels on its longest side, keeping its shape",
+     "status": "passed"
+    },
+    {
+     "name": "keptSize › keeps a small picture as it is, and never makes a side of zero",
+     "status": "passed"
+    }
+   ],
+   "area": "The Check Studio: a code read to be checked"
+  },
+  {
    "program": "place",
    "file": "apps/web/test/place.test.ts",
    "kind": "unit",
@@ -12041,6 +12057,15 @@
     },
     {
      "name": "History off keeps nothing; an item with no barcode is counted",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "pictures are kept only when chosen, shown beside their reading and deleted with it (8.12 a)",
      "status": "listed",
      "projects": [
       "desktop",

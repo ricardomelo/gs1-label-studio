@@ -1319,7 +1319,6 @@
  "Session: {name}": "Sessão: {name}",
  "Show more": "Mostrar mais",
  "Start a session": "Iniciar uma sessão",
- "The Check Studio keeps the codes you check (what they carry, the verdict and where they are scanned) on this device only, in the browser's storage, without pictures; nothing is sent anywhere. History off stops it, and Delete all removes everything, in the Check Studio's History.": "O Estúdio de verificação guarda os códigos que você verifica (o que trazem, o veredito e onde são lidos) só neste aparelho, no armazenamento do navegador, sem fotos; nada é enviado. Histórico desligado interrompe isso, e Apagar tudo remove tudo, no Histórico do Estúdio de verificação.",
  "The codes you check are kept on this device only, without pictures.": "Os códigos que você verifica ficam guardados só neste aparelho, sem fotos.",
  "The readings kept": "As leituras guardadas",
  "This browser keeps nothing here (a private window, or storage blocked): the history lasts only for this visit.": "Este navegador não guarda nada aqui (janela anônima ou armazenamento bloqueado): o histórico dura só esta visita.",
@@ -1596,5 +1595,12 @@
  "EPC, TID or user memory": "EPC, TID ou memória do usuário",
  "A password": "Uma senha",
  "Not written here: a wrong password or a permanent lock cannot be undone, and no printer here has proven the commands that write them. Set them with your encoder's or printer's own software, and keep the passwords.": "Não é gravado aqui: uma senha errada ou um bloqueio permanente não podem ser desfeitos, e nenhuma impressora aqui comprovou os comandos que os gravam. Defina-os com o software do seu codificador ou da sua impressora, e guarde as senhas.",
- "The same password as the kill password, in the same memory: writing or locking one changes the other.": "A mesma senha que a de desativação, na mesma memória: gravar ou bloquear uma muda a outra."
+ "The same password as the kill password, in the same memory: writing or locking one changes the other.": "A mesma senha que a de desativação, na mesma memória: gravar ou bloquear uma muda a outra.",
+ "The codes you check are kept on this device only; those read by the camera or in a picture, with the picture.": "Os códigos que você verifica ficam guardados só neste aparelho; os lidos pela câmera ou numa imagem, com a foto.",
+ "Keep the pictures": "Guardar as fotos",
+ "Each picture is kept reduced (about 100 KB) with its reading, and deleted with it. A picture may show more than the code: a label's text, a patient's name.": "Cada foto é guardada reduzida (cerca de 100 KB) com a sua leitura, e apagada com ela. Uma foto pode mostrar mais que o código: o texto de um rótulo, o nome de um paciente.",
+ "{n} pictures kept from before.": "{n} fotos guardadas de antes.",
+ "Delete the pictures": "Apagar as fotos",
+ "The picture it was read in": "A foto em que foi lido",
+ "The Check Studio keeps the codes you check (what they carry, the verdict and where they are scanned) on this device only, in the browser's storage, without pictures unless you turn on Keep the pictures; nothing is sent anywhere. History off stops it, and Delete all removes everything, in the Check Studio's History.": "O Estúdio de verificação guarda os códigos que você verifica (o que trazem, o veredito e onde são lidos) só neste aparelho, no armazenamento do navegador, sem fotos, a menos que você ligue Guardar as fotos; nada é enviado. Histórico desligado interrompe isso, e Apagar tudo remove tudo, no Histórico do Estúdio de verificação."
 }

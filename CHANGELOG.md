@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Web: the Check Studio's history can keep the picture each code was read in (the camera's frame or the picture),
+  reduced to about 100 KB, shown small beside the reading and deleted with it; **Keep the pictures** is off until
+  turned on, as a picture may show more than the code (backlog 8.12 a).
+
 ## 1.7.0 — 2026-12-19
 
 - Web, core: the RFID Studio's step 3 draws a UHF tag's reserved bank, the kill and access passwords as each chip's

@@ -152,7 +152,16 @@ to put it right.
    the export's question (7.1 k). History off is remembered by the browser; Delete all clears both stores. Where the
    browser keeps nothing the studio still checks, lists the visit's readings and says so. The list sits at the end of
    the studio (mock-up A of two; B, above *Read a code*, pushed the camera off a phone's screen). Groups are not kept
-   yet: the group a reading belonged to comes with the reports (7.1 k).
+   yet: the group a reading belonged to comes with the reports (7.1 k). *Amended 19 December 2026 (backlog 8.12 a;
+   the owner, 18 December 2026: a setting decides whether pictures are kept):* **Keep the pictures**, beside History
+   off, off by default as a picture may show more than the code (a label's text, a patient's name) and remembered by
+   the browser; when on, a code read by the camera or in a picture is kept with the frame or picture it was read in,
+   reduced to 1024 pixels on its longest side as a JPEG of quality 0.7 (about 100 KB), in the store `pictures` that
+   version 3 of the database adds, under the reading's id; the list shows it small beside the reading (mock-up A of
+   two; B, an icon and the picture only once opened, made a reading harder to find by its picture). A reading deleted
+   takes its picture with it, Delete all every one; turned off, the pictures kept before stay until **Delete the
+   pictures**. The picture in the opened result, extra pictures added by hand and pictures in the report and the
+   exports are 8.12's next sub-items.
 17. **Reports are PDFs the core writes with the standard fonts; files are of what the history lists** (7.1 k, the
    project's sections 7.2 and 7.3, Q5, Q6 and Q9 as recommended). `checkReport.ts` lays out blocks the web builds
    (title, heading, paragraph, label and value lines, tables, page breaks) on A4 pages with Helvetica, Helvetica-Bold
