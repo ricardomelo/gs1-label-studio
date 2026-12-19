@@ -90,8 +90,11 @@ another studio. The installed app, which has no browser buttons, shows its own b
 2. With **Camera**, press **Start the camera** and allow it when the browser asks; point it at the code, which is read
    by itself, with a tone and a vibration where the phone allows. The result opens below and the camera pauses;
    **Scan another** starts it again. Where the phone offers them, **Torch** lights the code and **Zoom** brings it
-   closer. The camera also stops when you switch to another tab or leave the studio, and no picture of it is kept. If
-   the camera is refused or missing, the studio says so and offers a picture instead.
+   closer. The camera focuses by itself where the phone allows, and reads at its full resolution: a small, blurred or
+   tilted code is read more often than before, and on Android's Chrome the phone's own barcode finder points the reader
+   to a code it missed. On a slow phone it reads a smaller picture, to keep up. The camera also stops when you switch
+   to another tab or leave the studio, and no picture of it is kept. If the camera is refused or missing, the studio
+   says so and offers a picture instead.
 3. With **Picture**, press **Take or choose a picture** (on a phone this can take a photograph), or drop a picture on
    the box, or paste one anywhere in the studio (Ctrl+V). Every symbol found is outlined on it and numbered, coloured by
    its verdict; when there are several, choose one in the list under the picture to see its result. When none is

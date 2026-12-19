@@ -105,6 +105,13 @@ to put it right.
    checked. The browser tests play the camera as a canvas stream put in the place of `getUserMedia()` rather than
    Chromium's fake device with a clip, as the project planned: it runs in the three projects and can also play a
    refused, a missing and a torch-and-zoom camera; the frames still go through the video, the worker and ZXing.
+   *Amended by backlog 8.9 (19 December 2026):* a frame is read at the camera's own size (up to 1,920 pixels) and
+   harder, and at 1,280 pixels on a device that took longer than 400 ms over the last one; where the worker has the
+   browser's BarcodeDetector (Chrome on Android), each code it finds that ZXing did not read is cut out with a margin
+   of a quarter of its size, enlarged twice and read by ZXing again, so that the bytes and the symbology identifier
+   still come from ZXing; BarcodeDetector only says where to look. A continuous focus is asked for where the track
+   offers it. Measured on 60 hard frames (`apps/web/test/camera-bench.test.ts`, by hand): 22 read before, 37 at the
+   camera's size, 43 with the cut-outs (`frames.ts`).
 14. **A scanner is known by its rhythm; tags are read where the browser can, and said where it cannot** (7.1 h). In
    the text field, four or more keystrokes no more than 50 ms apart ended by Enter are a scan (`wedge.ts`): it is
    checked at once and marked as a scanner's, its Enter leaves no line break, and Ctrl+] types a group separator. The

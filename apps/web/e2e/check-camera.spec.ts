@@ -57,7 +57,7 @@ async function fakeCamera(page: Page, fake: Fake) {
       const stream = canvas.captureStream(10);
       for (const track of stream.getVideoTracks()) {
         if (f.controls) {
-          (track as unknown as { getCapabilities: () => unknown }).getCapabilities = () => ({ torch: true, zoom: { min: 1, max: 4, step: 0.5 } });
+          (track as unknown as { getCapabilities: () => unknown }).getCapabilities = () => ({ torch: true, zoom: { min: 1, max: 4, step: 0.5 }, focusMode: ["manual", "continuous"] });
           track.applyConstraints = async (c?: MediaTrackConstraints) => {
             w.__applied.push(c);
           };
@@ -136,7 +136,7 @@ test("the camera stops when the tab is hidden, starts again when it is shown, an
   await expect.poll(() => live(page)).toBe(0);
 });
 
-test("a torch and a zoom where the camera offers them", async ({ page }) => {
+test("a torch and a zoom where the camera offers them, and a continuous focus asked for at once", async ({ page }) => {
   await fakeCamera(page, { controls: true });
   await page.goto("/#/check");
   await studio(page).getByRole("button", { name: "Camera", exact: true }).click();
@@ -148,6 +148,9 @@ test("a torch and a zoom where the camera offers them", async ({ page }) => {
   const applied = await page.evaluate(() => JSON.stringify((window as unknown as { __applied: unknown[] }).__applied));
   expect(applied).toContain('{"torch":true}');
   expect(applied).toContain('{"zoom":2.5}');
+  // backlog 8.9: asked for as the stream starts, before any press
+  expect(applied.indexOf('{"focusMode":"continuous"}')).toBeGreaterThan(-1);
+  expect(applied.indexOf('{"focusMode":"continuous"}')).toBeLessThan(applied.indexOf('{"torch":true}'));
 });
 
 test("a refused camera says so and offers a picture; a missing one says there is none", async ({ page }) => {

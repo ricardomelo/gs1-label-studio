@@ -27,10 +27,12 @@ export function cameraProblem(error: unknown): CameraProblem {
   }
 }
 
-/** What the video track offers beyond the picture: a torch, and a zoom with its range (Chrome on Android). */
+/** What the video track offers beyond the picture: a torch, a zoom with its range, a continuous focus (Chrome on Android). */
 export interface TrackControls {
   torch: boolean;
   zoom: { min: number; max: number; step: number } | null;
+  /** The camera can keep focusing by itself (backlog 8.9): asked for as soon as the stream starts. */
+  focus: boolean;
 }
 
 /** The controls a track's capabilities offer; a zoom that cannot change is no zoom. */
@@ -40,6 +42,7 @@ export function trackControls(capabilities: Record<string, unknown> | undefined)
   return {
     torch: capabilities?.torch === true || (Array.isArray(capabilities?.torch) && (capabilities.torch as unknown[]).includes(true)),
     zoom: usable ? { min: zoom.min!, max: zoom.max!, step: zoom.step && zoom.step > 0 ? zoom.step : 0.1 } : null,
+    focus: Array.isArray(capabilities?.focusMode) && (capabilities.focusMode as unknown[]).includes("continuous"),
   };
 }
 
@@ -91,10 +94,18 @@ export function pictureSize(width: number, height: number, max = PICTURE_MAX_SID
 
 let worker: Worker | null = null;
 let nextId = 0;
-const waiting = new Map<number, { resolve: (s: DecodedSymbol[]) => void; reject: (e: Error) => void }>();
+type Decoded = { symbols: DecodedSymbol[]; ms: number };
+const waiting = new Map<number, { resolve: (d: Decoded) => void; reject: (e: Error) => void }>();
 
 /** Reads the symbols in an image in the decoding worker, started on the first call and kept for the next. */
-export function decodeImage(image: ImageData, harder: boolean): Promise<DecodedSymbol[]> {
+export async function decodeImage(image: ImageData, harder: boolean): Promise<DecodedSymbol[]> {
+  return (await decodeIn(image, harder, false)).symbols;
+}
+
+/** Reads a camera frame in the decoding worker as frames.ts says (backlog 8.9), with the time it took. */
+export const decodeFrame = (image: ImageData): Promise<Decoded> => decodeIn(image, true, true);
+
+function decodeIn(image: ImageData, harder: boolean, frame: boolean): Promise<Decoded> {
   if (!worker) {
     worker = new Worker(new URL("./decode.worker.ts", import.meta.url), { type: "module" });
     worker.onmessage = (event: MessageEvent<DecodeReply>) => {
@@ -103,13 +114,13 @@ export function decodeImage(image: ImageData, harder: boolean): Promise<DecodedS
       if (!pending) return;
       waiting.delete(reply.id);
       if ("error" in reply) pending.reject(new Error(reply.error));
-      else pending.resolve(reply.symbols);
+      else pending.resolve({ symbols: reply.symbols, ms: reply.ms ?? 0 });
     };
   }
   const id = ++nextId;
   return new Promise((resolve, reject) => {
     waiting.set(id, { resolve, reject });
-    const message: DecodeMessage = { id, image, harder };
+    const message: DecodeMessage = { id, image, harder, frame };
     worker!.postMessage(message, [image.data.buffer]);
   });
 }

@@ -28,9 +28,13 @@ describe("the camera's problems", () => {
 });
 
 describe("the track's controls", () => {
-  it("offer a torch and a zoom only where the capabilities say so", () => {
-    expect(trackControls(undefined)).toEqual({ torch: false, zoom: null });
-    expect(trackControls({ torch: true, zoom: { min: 1, max: 8, step: 0.1 } })).toEqual({ torch: true, zoom: { min: 1, max: 8, step: 0.1 } });
+  it("offer a torch, a zoom and a continuous focus only where the capabilities say so", () => {
+    expect(trackControls(undefined)).toEqual({ torch: false, zoom: null, focus: false });
+    expect(trackControls({ torch: true, zoom: { min: 1, max: 8, step: 0.1 } })).toEqual({ torch: true, zoom: { min: 1, max: 8, step: 0.1 }, focus: false });
+    // A camera that keeps focusing by itself (backlog 8.9); one that only focuses once, or by hand, does not
+    expect(trackControls({ focusMode: ["manual", "single-shot", "continuous"] }).focus).toBe(true);
+    expect(trackControls({ focusMode: ["manual", "single-shot"] }).focus).toBe(false);
+    expect(trackControls({ focusMode: "continuous" }).focus).toBe(false);
     // Some browsers list the torch's values
     expect(trackControls({ torch: [false, true] }).torch).toBe(true);
     expect(trackControls({ torch: [false] }).torch).toBe(false);

@@ -1,10 +1,12 @@
 import type { Reading } from "@gs1-label-studio/core";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { cameraProblem, decodeImage, readingKey, readingsOf, RecentReadings, signalRead, trackControls, type CameraProblem, type TrackControls } from "./camera.ts";
+import { cameraProblem, decodeFrame, readingKey, readingsOf, RecentReadings, signalRead, trackControls, type CameraProblem, type TrackControls } from "./camera.ts";
+import { frameSide } from "./frames.ts";
 import { en, t } from "./i18n.ts";
 
 // The Check Studio's camera (backlog 7.1 g; the check studio's project, section 3.2): the rear camera's picture, a
-// frame read every fifth of a second in the decoding worker, the first new symbols handed on. The stream stops when
+// frame read every fifth of a second in the decoding worker (at the camera's own size, with the browser's
+// BarcodeDetector where there is one: frames.ts, backlog 8.9), the first new symbols handed on. The stream stops when
 // the studio hands on a reading (the result opens), when the tab is hidden and when the studio is left (unmounted).
 // A torch and a zoom where the track offers them; a picture as the way round a refused or missing camera.
 
@@ -16,8 +18,7 @@ const PROBLEMS: Record<CameraProblem, string> = {
   other: en("The camera could not be started. Try again, or choose a picture."),
 };
 
-/** The longest side a camera frame is read at: enough for a code filling part of the picture, quick to decode. */
-const FRAME_MAX_SIDE = 1280;
+/** A frame is asked for this long after the last one was read; its side comes from frameSide() (backlog 8.9). */
 const FRAME_INTERVAL_MS = 200;
 
 interface Props {
@@ -38,7 +39,7 @@ export function Camera({ active, autoStart, onRead, onPicture }: Props) {
   const stream = useRef<MediaStream | null>(null);
   const [state, setState] = useState<State>({ kind: "idle" });
   const [wanted, setWanted] = useState(autoStart);
-  const [controls, setControls] = useState<TrackControls>({ torch: false, zoom: null });
+  const [controls, setControls] = useState<TrackControls>({ torch: false, zoom: null, focus: false });
   const [torch, setTorch] = useState(false);
   const [zoom, setZoom] = useState<number | null>(null);
   const [hidden, setHidden] = useState(typeof document !== "undefined" && document.visibilityState === "hidden");
@@ -86,6 +87,8 @@ export function Camera({ active, autoStart, onRead, onPicture }: Props) {
         setControls(offered);
         setTorch(false);
         setZoom(offered.zoom ? offered.zoom.min : null);
+        // A camera that keeps focusing reads a code brought near without a tap (backlog 8.9)
+        if (offered.focus) void track?.applyConstraints({ advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet] }).catch(() => undefined);
         if (video.current) {
           video.current.srcObject = media;
           await video.current.play().catch(() => undefined);
@@ -106,19 +109,21 @@ export function Camera({ active, autoStart, onRead, onPicture }: Props) {
     if (state.kind !== "on") return;
     let timer = 0;
     let done = false;
+    let side = frameSide(null);
     const canvas = document.createElement("canvas");
     const tick = async () => {
       const v = video.current;
       if (done) return;
       if (v && v.readyState >= 2 && v.videoWidth > 0) {
-        const scale = Math.min(1, FRAME_MAX_SIDE / Math.max(v.videoWidth, v.videoHeight));
+        const scale = Math.min(1, side / Math.max(v.videoWidth, v.videoHeight));
         canvas.width = Math.round(v.videoWidth * scale);
         canvas.height = Math.round(v.videoHeight * scale);
         const context = canvas.getContext("2d", { willReadFrequently: true })!;
         context.drawImage(v, 0, 0, canvas.width, canvas.height);
         try {
           const size = { width: canvas.width, height: canvas.height };
-          const symbols = await decodeImage(context.getImageData(0, 0, size.width, size.height), false);
+          const { symbols, ms } = await decodeFrame(context.getImageData(0, 0, size.width, size.height));
+          side = frameSide(ms, side);
           const now = Date.now();
           const fresh = readingsOf(symbols, "camera", size).filter((r) => recent.current.isNew(readingKey(r), now));
           if (!done && fresh.length) {

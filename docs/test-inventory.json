@@ -1,6 +1,6 @@
 {
  "date": "2026-12-19",
- "skipped": 0,
+ "skipped": 1,
  "programs": [
   {
    "program": "argox",
@@ -1064,7 +1064,7 @@
      "status": "passed"
     },
     {
-     "name": "the track's controls › offer a torch and a zoom only where the capabilities say so",
+     "name": "the track's controls › offer a torch, a zoom and a continuous focus only where the capabilities say so",
      "status": "passed"
     },
     {
@@ -1090,6 +1090,18 @@
     {
      "name": "a picture's size › is kept up to the limit, and scaled down to it on the longest side",
      "status": "passed"
+    }
+   ],
+   "area": "The Check Studio: a code read to be checked"
+  },
+  {
+   "program": "camera-bench",
+   "file": "apps/web/test/camera-bench.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "the camera's bench › reads more hard frames than before 8.9, the detector's cut-outs most",
+     "status": "skipped"
     }
    ],
    "area": "The Check Studio: a code read to be checked"
@@ -7355,6 +7367,50 @@
    "area": "The Check Studio: a code read to be checked"
   },
   {
+   "program": "frames",
+   "file": "apps/web/test/frames.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "a camera frame's side › is the camera's 1920 px, 1280 px after a frame read slower than 400 ms, and 1920 again once frames are quick",
+     "status": "passed"
+    },
+    {
+     "name": "the codes ZXing missed › are the boxes found whose centre lies outside every symbol read",
+     "status": "passed"
+    },
+    {
+     "name": "a cut-out › adds a quarter of the code's size around it, inside the frame",
+     "status": "passed"
+    },
+    {
+     "name": "a cut-out › is enlarged twice, less when that would pass its longest side, never shrunk",
+     "status": "passed"
+    },
+    {
+     "name": "a cut-out › keeps the frame's pixels, enlarged, and its symbols' corners go back to the frame",
+     "status": "passed"
+    },
+    {
+     "name": "a frame read › reads the whole frame harder, then each code missed, cut out and enlarged, a symbol read twice kept once",
+     "status": "passed"
+    },
+    {
+     "name": "a frame read › without a detector, or when it fails, is the whole frame alone; at most four cut-outs",
+     "status": "passed"
+    },
+    {
+     "name": "a frame read › a small GS1 DataMatrix, missed in a frame scaled to 1280 px read fast as before, is read at 1920 px harder",
+     "status": "passed"
+    },
+    {
+     "name": "a frame read › a blurred GS1 DataMatrix that the whole frame does not give is read in the cut-out around the box a detector found",
+     "status": "passed"
+    }
+   ],
+   "area": "The Check Studio: a code read to be checked"
+  },
+  {
    "program": "group",
    "file": "apps/web/test/group.test.ts",
    "kind": "unit",
@@ -11581,7 +11637,7 @@
      ]
     },
     {
-     "name": "a torch and a zoom where the camera offers them",
+     "name": "a torch and a zoom where the camera offers them, and a continuous focus asked for at once",
      "status": "listed",
      "projects": [
       "desktop",

@@ -1027,7 +1027,12 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   `tryHarder`, up to 4 symbols). Measured first on a set of hard pictures (blurred, small, curved, low contrast), then:
   the browser's own BarcodeDetector where it exists (Android's Chrome: fast and tolerant) to find and read a code, with
   ZXing kept for the symbology identifier and bytes the GS1 checks need; a crop around the code found; several scales;
-  the camera at a higher resolution with continuous focus and the torch.
+  the camera at a higher resolution with continuous focus and the torch. — *done 19 December 2026: a bench of 60 hard
+  frames (`apps/web/test/camera-bench.test.ts`, run by hand with `CAMERA_BENCH=1`) read 22 the old way; each frame is
+  now read at the camera's own 1920 px and harder (37), 1280 px on a device slower than 400 ms a frame, and where the
+  browser has a BarcodeDetector each code it finds that ZXing missed is cut out, enlarged twice and read by ZXing
+  again (43); continuous focus asked for where offered (the torch was there already). No screen changed. ADR 0007,
+  decision 13, amended.*
 - 8.10 *RFID* instead of *Tag* (S): the Check Studio's way in named *Tag* reads as a paper label; *RFID* (and NFC, which
   it also reads) with an icon of an RFID tag. — *done 19 December 2026: mock-ups A (RFID) and B (RFID / NFC) as
   Playwright screenshots in Portuguese, where Tag was Etiqueta, a label; B taken under the owner's rule, naming both
