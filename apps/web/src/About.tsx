@@ -95,7 +95,7 @@ export function About() {
         ))}
       </ul>
       <p className="hint">
-        {t("Ported in part from the label studio of the")} <a href="https://github.com/ricardomelo/GS1_DigitalLink_Resolver_CE">GS1 Digital Link Resolver CE — Expansion Pack</a>.{" "}
+        {t("Ported in part from the label studio of the")} <a href="https://github.com/ricardomelo/GS1_DigitalLink_Resolver_CE">GS1 Digital Link Resolver Suite CE</a>.{" "}
         {t("GS1 is a registered trademark of GS1 AISBL; this community tool is not maintained by GS1. It is provided \"as is\", without warranty (Apache License 2.0, sections 7 and 8): check a printed symbol before a production run.")}{" "}
         <a href={`${REPOSITORY}/blob/main/docs/third-party.md`}>{t("Third-party licences")}</a>
       </p>
