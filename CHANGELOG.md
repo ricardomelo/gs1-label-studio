@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.0 — 2026-12-19
+
 - Web: the RFID Studio's tag picture draws the memory the scheme chosen takes (96 bits for SGTIN-96, 208 for
   SGTIN-198) instead of always 496 bits (the owner, 19 December 2026).
 - Web: on a computer the Check Studio's Share saves the PDF report and then offers the other ways to send it
