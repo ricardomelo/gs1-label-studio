@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.6.0 — 2026-12-19
+
 - Web, core: the RFID Studio's step 3 asks the kind of tag. A UHF (RAIN RFID) tag's chip can be chosen among thirteen
   common chips (Impinj, NXP, Alien) with their EPC and user memory from their makers' data sheets: the drawing shows
   the chip's EPC memory and what is left free, and its user memory; an EPC the chip cannot hold is refused with the
