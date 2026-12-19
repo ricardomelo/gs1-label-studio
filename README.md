@@ -996,7 +996,11 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   GS1 Logistic Label's GS1-128 lines read one after another and consolidated into one set of element strings.
 - 8.8 The reading's source (S; a suspected bug): a code read by the camera on a computer shows *pasted or typed* as its
   source in the Expert view. The source should say camera, picture, tag, scanner or typed text as it came in; find where
-  the camera's reading loses it.
+  the camera's reading loses it. — *assessed 19 December 2026, not reproduced: on 1.0.0 and develop a camera's reading
+  says Camera in the Expert view, also when opened again from the history (a browser test), and the PDF report and a
+  shared link carry the reading's own source (read in their code). The Expert view said Pasted or typed for every
+  reading until 5b80f76 (16 November, 7.1 g), so the review most likely saw a page from before it (an installed app or
+  a tab kept open). The owner to say if it is seen again, with the steps.*
 - 8.9 A faster and more tolerant camera reader (M to L): today each frame goes whole to ZXing (zxing-wasm,
   `tryHarder`, up to 4 symbols). Measured first on a set of hard pictures (blurred, small, curved, low contrast), then:
   the browser's own BarcodeDetector where it exists (Android's Chrome: fast and tolerant) to find and read a code, with

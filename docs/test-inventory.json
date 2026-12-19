@@ -11555,6 +11555,15 @@
      ]
     },
     {
+     "name": "a code read by the camera says Camera as its source, also when opened again from the history",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
      "name": "the camera stops when the tab is hidden, starts again when it is shown, and stops when the studio is left",
      "status": "listed",
      "projects": [

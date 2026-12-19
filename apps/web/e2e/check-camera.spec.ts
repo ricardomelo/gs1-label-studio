@@ -96,6 +96,27 @@ test("the camera reads a code, opens its result and stops; Scan another starts i
   await expect.poll(() => live(page)).toBe(1);
 });
 
+test("a code read by the camera says Camera as its source, also when opened again from the history", async ({ page }) => {
+  // Backlog 8.8 (the owner, 23 November 2026: a code read by a computer's camera said Pasted or typed in the Expert
+  // view): not reproduced on 1.0.0, where 5b80f76 (16 November) names the source; kept here along the history's path
+  await fakeCamera(page, { svg: goodMatrix() });
+  await page.goto("/#/check");
+  await studio(page).getByRole("button", { name: "Camera", exact: true }).click();
+  await studio(page).getByRole("button", { name: "Start the camera" }).click();
+  await expect(studio(page).locator(".verdict")).toHaveAttribute("data-verdict", "follows", { timeout: 15_000 });
+  await studio(page).getByRole("radio", { name: "Expert" }).click();
+  const reading = studio(page).locator(".expert .pairs").first();
+  await expect(reading).toContainText("Camera (DataMatrix)");
+  await expect(reading).not.toContainText("Pasted or typed");
+  await page.reload();
+  const kept = studio(page).locator(".check-history .history-list li");
+  await expect(kept).toHaveCount(1);
+  await kept.first().getByRole("button").first().click();
+  await expect(studio(page).locator(".check-result")).toContainText("A reading from the history");
+  await studio(page).getByRole("radio", { name: "Expert" }).click();
+  await expect(studio(page).locator(".expert .pairs").first()).toContainText("Camera (DataMatrix)");
+});
+
 test("the camera stops when the tab is hidden, starts again when it is shown, and stops when the studio is left", async ({ page }) => {
   await fakeCamera(page, {});
   await page.goto("/#/check");
