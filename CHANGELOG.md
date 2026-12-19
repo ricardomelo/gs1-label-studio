@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 1.4.0 — 2026-12-19
+
+- Web: the Check Studio's camera reads each frame at its own resolution and harder, and on Android's Chrome cuts out
+  and enlarges a code the phone's barcode finder sees but ZXing missed; it asks for a continuous focus. On a bench of
+  60 hard frames it reads 43 where it read 22 (backlog 8.9).
+- Web, core, gs1ls: the EPC's classic scheme can be chosen by name (SGTIN-198 for a serial SGTIN-96 could hold), a
+  scheme that cannot hold the data refused with the reason; `gs1ls epc --scheme sgtin-198`. The RFID Studio's step 1
+  offers only the keys with an EPC scheme and what an EPC can carry (backlog 8.14).
+
 ## 1.3.0 — 2026-12-19
 
 - Web: *Start over* is named *Example*, and *Clear* beside it empties the data entered and keeps the label, the
