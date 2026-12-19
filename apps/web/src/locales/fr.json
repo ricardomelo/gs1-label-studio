@@ -1518,5 +1518,8 @@
  "RFID / NFC": "RFID / NFC",
  "version {v}": "version {v}",
  "Saved: {name}": "Enregistré : {name}",
- "attach the saved file to the message": "joignez le fichier enregistré au message"
+ "attach the saved file to the message": "joignez le fichier enregistré au message",
+ "Classic scheme": "Schéma classique",
+ "Automatic (the first that holds the data)": "Automatique (le premier qui contient les données)",
+ "no EPC": "sans EPC"
 }

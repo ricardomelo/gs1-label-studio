@@ -1055,7 +1055,13 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   SGTIN-198 otherwise, and likewise for the other keys (SSCC-96, SGLN-96 or -195, GRAI-96 or -170, GIAI-96 or -202…);
   a person may want SGTIN-198, or EPC+ and EPC++ by name. The scheme becomes a choice, a scheme that cannot hold the
   data refused with the reason. And the RFID Studio's step 1 offers only keys that have an EPC scheme, and only the
-  attributes an EPC can carry (+AIDC data, EPC+).
+  attributes an EPC can carry (+AIDC data, EPC+). — *done 19 December 2026: mock-ups A (a Classic scheme list under
+  Classic: Automatic, then the key's schemes by name) and B (the schemes by name in the Scheme buttons, which ran off
+  a phone's screen); A taken under the owner's rule. A scheme that cannot hold the data is refused with the reason and
+  the one that can named; `gs1ls epc --scheme sgtin-198` and the API's `scheme` take a name too. Step 1 of the RFID
+  Studio offers only the keys with an EPC scheme (no GINC, GSIN, GSN, GMN, GTIN-8 component…) and only the qualifiers
+  and attributes its EPC can carry (an IMEI or a MUDI are left out); a key already chosen without one stays, marked
+  "no EPC".*
 - 8.15 The EPC shown in blocks (M): as in the owner's course and the screenshot of 23 November — header, filter,
   partition, company prefix, item reference and serial number, each with its bits and value, and the EPC's digits
   coloured by block. Inputs: the owner's RFID courses and the GS1 US diagram in Drive (`references`; copyrighted,

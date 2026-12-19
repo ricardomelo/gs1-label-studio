@@ -842,6 +842,10 @@ opens this section and brings it into view.
 - **Scheme**: **Classic** (SGTIN-96, SGTIN-198, SSCC-96…, which every RFID reader knows), **EPC+** (TDS 2.0) or
   **EPC++** (TDS 2.3, EPC+ with the hostname of your GS1 Digital Link URI's domain, from the settings). EPC+ and EPC++
   need no company prefix length, so its list and GS1's table are not shown; older readers may not know them.
+- **Classic scheme** (classic, for a key with more than one: SGTIN-96 and SGTIN-198, SGLN-96 and SGLN-195…):
+  *Automatic* takes the first that holds the data, the shorter one when the serial is digits that fit; choose
+  SGTIN-198 (or the key's other long scheme) to have it whatever the serial. A scheme that cannot hold the data is
+  refused with the reason, and the one that can is named.
 - **Date in the EPC** (EPC+ and EPC++ of a GTIN whose data has a production, packaging, best before, sell by, expiry,
   first freeze or harvest date): *None* gives an SGTIN+, a date a DSGTIN+, which puts it before the GTIN.
 - **Company prefix length** (classic): chosen, or *Automatic* from GS1's GCP length table (`GCPPrefixFormatList.xml`,
@@ -877,8 +881,9 @@ and a company prefix of 7 digits, so its EPC shows at once; the Label Studio's e
 ![The RFID Studio: step 1, the encoding, the tag's memory word by word](images/guide/rfid-studio.png)
 
 1. **What does the code identify?** Type or paste the data as in the editor; an EPC's hexadecimal or URI pasted fills it
-   in too.
-2. **How is it encoded?** The scheme (Classic, EPC+ or EPC++), the company prefix's length or GS1's table, a DSGTIN's
+   in too. Only the keys that have an EPC scheme are offered, and only the qualifiers and attributes an EPC can carry
+   (a serial, or +AIDC data after an EPC+): a GINC, a GSIN or a GMN, an IMEI or a MUDI are the Label Studio's.
+2. **How is it encoded?** The scheme (Classic, by name or automatic, EPC+ or EPC++), the company prefix's length or GS1's table, a DSGTIN's
    date, the filter and +AIDC data, as in the card above.
 3. **The tag's memory**: the tag drawn with its EPC bank as a bar as long as the scheme chosen takes, a tick at each
    16-bit word: SGTIN-96's six words end at *96 bits*, SGTIN-198's thirteen at *208 bits* (its last ten bits zero);
@@ -1157,8 +1162,8 @@ command); from a clone of the repository, after `pnpm install` and `pnpm build`,
   the symbol and the key (`dl-qrcode_09506000134376.pdf`), or as `-o` says; `-o -` writes it to standard output.
 - `gs1ls epc "<data>" --prefix-length 7` gives the EPC an RFID tag carries, as the RFID Studio writes it: the EPC from
   bit 20h, the StoredPC and EPC from bit 10h, the StoredCRC, the EPC Pure Identity and Tag URIs. `--gcp <file.xml>`
-  takes the prefix's length from GS1's GCP length table instead; `--scheme plus` or `plusplus` writes an EPC+ or
-  EPC++ (`--date 17` puts a DSGTIN's date first, `--with-data` adds the data's other element strings); `--filter`,
+  takes the prefix's length from GS1's GCP length table instead; `--scheme sgtin-198` (any classic scheme by name)
+  writes that scheme or says why it cannot; `--scheme plus` or `plusplus` writes an EPC+ or EPC++ (`--date 17` puts a DSGTIN's date first, `--with-data` adds the data's other element strings); `--filter`,
   `--umi` and `--hazmat` as in the studio's step 3; `--json` for a program. `--zpl` writes a label for an RFID printer
   that writes the tag (`--write-from pc`, from bit 10h, or `epc`, from bit 20h; `--dpi`).
 - `gs1ls bulk products.xlsx --files pdf --print zpl` makes every row's label as the editor's bulk generation does, in

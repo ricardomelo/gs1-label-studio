@@ -72,6 +72,16 @@ describe("gs1ls epc", () => {
     expect(decodeEpcPlus(plusPlus.epc)?.digitalLink).toBe("https://example.com/01/09506000134352/21/12345");
   });
 
+  it("writes the classic scheme named (backlog 8.14), and says why one cannot hold the data", async () => {
+    const json = JSON.parse((await run(["epc", SERIALISED, "--prefix-length", "7", "--scheme", "sgtin-198", "--json"])).stdout as string);
+    expect(json.scheme).toBe("sgtin-198");
+    expect(json.bits).toBe(198);
+    const refused = await run(["epc", "(01)09506000134352(21)A12345", "--prefix-length", "7", "--scheme", "SGTIN-96"]);
+    expect(`${refused.stdout}${refused.stderr}`).toContain("SGTIN-96 cannot hold these values");
+    const unknown = await run(["epc", SERIALISED, "--scheme", "sgtin-97"]);
+    expect(unknown.stderr).toContain("The EPC scheme is classic, plus, plusplus or a classic scheme by name, such as sgtin-198.");
+  });
+
   it("takes the prefix length from GS1's GCP length table and says so", async () => {
     const gcp = join(dir, "gcp.xml");
     writeFileSync(gcp, '<GCPPrefixFormatList date="2026-01-01T00:00:00Z"><entry prefix="950" gcpLength="7"/></GCPPrefixFormatList>');

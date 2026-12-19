@@ -90,6 +90,9 @@ const EPC_MESSAGES: Record<string, string> = {
   "epc.needsSerial": "This key's EPC needs its serial component after the first {serialAfter} digits.",
   "epc.unsupported": "This key has no EPC scheme in the EPC Tag Data Standard.",
   "epc.notEncodable": "These values fit no EPC scheme of this key (too long, or with characters an EPC cannot carry).",
+  "epc.schemeUnknown": "{scheme} is not an EPC scheme of this key; its schemes are {schemes}.",
+  "epc.schemeShort": "{scheme} cannot hold these values: its serial component is digits only, without a leading zero, and no larger than its bits allow. {other} holds them.",
+  "epc.schemeLong": "{scheme} cannot hold these values (too long, or with characters it cannot carry).",
   "epc.prefixLength": "Choose the company prefix length (6 to 12 digits).",
   "epc.filterInvalid": "Invalid filter (0 to 7).",
   "epc.hostname": "A '++' EPC carries the GS1 Digital Link URI's hostname: up to 63 characters of the GS1 set, such as example.com.",
@@ -308,7 +311,11 @@ export function defaultFilter(ai: string): number {
   return ai === "01" || ai === "8006" ? 1 : 0;
 }
 
-/** The EPC of a key (and its EPC qualifiers) with a company prefix of `prefixLength` digits. */
+/**
+ * The EPC of a key (and its EPC qualifiers) with a company prefix of `prefixLength` digits: in the first of the key's
+ * schemes that holds the values, or in the one named (backlog 8.14: `SGTIN-198` for a serial SGTIN-96 could hold),
+ * refused with the reason when it cannot hold them.
+ */
 export function encodeEpc(
   schemes: Record<string, EpcScheme>,
   ai: string,
@@ -316,6 +323,7 @@ export function encodeEpc(
   qualifiers: Record<string, string>,
   prefixLength: number,
   filter = 1,
+  only?: string,
 ): Epc {
   if (!(ai in KEY_SCHEMES)) throw new EpcError("epc.unsupported", { key: ai });
   if (!PARTITION_LENGTHS.includes(prefixLength)) throw new EpcError("epc.prefixLength");
@@ -324,7 +332,10 @@ export function encodeEpc(
   if (need) throw new EpcError(need.qualifier ? "epc.needsQualifier" : "epc.needsSerial", need as Record<string, string | number>);
   const path = epcPathOf(ai, value, qualifiers);
   const key = String(prefixLength);
-  for (const name of KEY_SCHEMES[ai]!) {
+  const all = KEY_SCHEMES[ai]!;
+  const named = only ? all.find((name) => name.toLowerCase() === only.toLowerCase()) : undefined;
+  if (only && !named) throw new EpcError("epc.schemeUnknown", { scheme: only, schemes: all.join(", ") });
+  for (const name of named ? [named] : all) {
     const scheme = schemes[name]!;
     const levels = scheme.levels;
     const link = levels.GS1_DIGITAL_LINK;
@@ -350,6 +361,19 @@ export function encodeEpc(
     } catch {
       continue; // a rule that cannot apply to these values: the next scheme
     }
+  }
+  if (named) {
+    // why the scheme named cannot: a short scheme's serial is a number; the scheme that can is named
+    const other = all.find((name) => name !== named && (() => {
+      try {
+        encodeEpc(schemes, ai, value, qualifiers, prefixLength, filter, name);
+        return true;
+      } catch {
+        return false;
+      }
+    })());
+    if (other && /-(96|110)$/.test(named)) throw new EpcError("epc.schemeShort", { scheme: named, other });
+    throw new EpcError("epc.schemeLong", { scheme: named });
   }
   throw new EpcError("epc.notEncodable", { key: ai });
 }

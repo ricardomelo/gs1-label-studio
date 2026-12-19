@@ -1360,6 +1360,7 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
           <IdentifyCard
             key={opened}
             id={id}
+            epcOnly={rfid}
             {...(examples ? { examples } : {})}
             onChange={(next) => {
               setId(next);

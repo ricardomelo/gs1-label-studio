@@ -20,7 +20,7 @@ const DESIGN = {
   hri: { type: "string", enum: ["full", "key", "none"], description: "The human readable text" },
 };
 const EPC = {
-  scheme: { type: "string", enum: ["classic", "plus", "plusplus"], default: "classic", description: "Classic EPC, EPC+ or EPC++" },
+  scheme: { type: "string", default: "classic", description: "classic (the key's first scheme that holds the data), plus (EPC+), plusplus (EPC++), or a classic scheme by name, such as sgtin-198", examples: ["classic", "plus", "plusplus", "sgtin-198"] },
   prefixLength: { type: "integer", minimum: 6, maximum: 12, description: "The GS1 Company Prefix's length (classic)" },
   gcp: { type: "string", description: "GS1's GCP length table (XML), which gives the prefix's length instead" },
   filter: { type: "integer", minimum: 0, maximum: 7, description: "The filter; none: the key's usual one" },

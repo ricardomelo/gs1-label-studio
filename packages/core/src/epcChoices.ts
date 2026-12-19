@@ -17,6 +17,8 @@ export interface EpcChoices {
   form: EpcForm;
   /** The company prefix's length; null: from GS1's GCP length table. */
   prefix: number | null;
+  /** A classic scheme by name, such as SGTIN-198 (backlog 8.14); "" for the first of the key's that holds the data. */
+  scheme: string;
   /** The filter value; null: the key's usual one (`defaultFilter`). */
   filter: number | null;
   /** The AI of the date a DSGTIN carries before its GTIN (EPC+ and EPC++ of a GTIN); "" for none. */
@@ -28,7 +30,7 @@ export interface EpcChoices {
   hazmat: boolean;
 }
 
-export const EPC_CHOICES: EpcChoices = { form: "classic", prefix: null, filter: null, date: "", withData: false, umi: false, hazmat: false };
+export const EPC_CHOICES: EpcChoices = { form: "classic", prefix: null, scheme: "", filter: null, date: "", withData: false, umi: false, hazmat: false };
 
 export interface EpcInput {
   id: Identification;
@@ -124,7 +126,9 @@ export function epcOf({ id, stem, gcp, elements = [], choices }: EpcInput, schem
       source = message("epc.prefixFromList", { n: listed, date: gcp!.date.slice(0, 10) });
     }
     try {
-      return { epc: encodeEpc(schemes, id.key, value, qualifiers, length, filter), source };
+      // a scheme named for another key (the key changed since) is not this one's: the first that holds the data
+      const named = choices.scheme && (KEY_SCHEMES[id.key] ?? []).includes(choices.scheme) ? choices.scheme : undefined;
+      return { epc: encodeEpc(schemes, id.key, value, qualifiers, length, filter, named), source };
     } catch (error) {
       return { message: error instanceof Error ? error.message : String(error) };
     }

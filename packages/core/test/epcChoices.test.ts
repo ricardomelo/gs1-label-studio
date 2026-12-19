@@ -18,6 +18,24 @@ describe("epcOf", () => {
     expect(result.source).toBe("");
   });
 
+  it("encodes in the classic scheme named (backlog 8.14), refused with the reason when it cannot hold the values", () => {
+    const named = (scheme: string, id = gtin) => epcOf({ id, stem: "", gcp: null, choices: choices({ prefix: 7, scheme }) }, schemes).result;
+    expect(named("SGTIN-198").epc?.tagUri).toBe("urn:epc:tag:sgtin-198:1.9506000.013435.12345");
+    expect(named("SGTIN-198").epc?.bits).toHaveLength(198);
+    expect(named("SGTIN-96").epc?.tagUri).toBe("urn:epc:tag:sgtin-96:1.9506000.013435.12345");
+    // a serial with a letter, or a leading zero, fits SGTIN-198 alone: automatic takes it, SGTIN-96 says why not
+    const lettered = { ...gtin, qualifiers: { "21": "A12345" } };
+    expect(named("", lettered).epc?.scheme).toBe("sgtin-198");
+    expect(named("SGTIN-96", lettered).message).toBe(
+      "SGTIN-96 cannot hold these values: its serial component is digits only, without a leading zero, and no larger than its bits allow. SGTIN-198 holds them.",
+    );
+    expect(named("SGTIN-96", { ...gtin, qualifiers: { "21": "012" } }).message).toMatch(/^SGTIN-96 cannot hold these values: .* SGTIN-198 holds them\.$/);
+    expect(named("SGTIN-198", { ...gtin, qualifiers: { "21": "A".repeat(21) } }).message).toMatch(/fit no EPC scheme|cannot hold/);
+    // a scheme of another key (chosen before the key changed) gives way to this key's first that holds the data
+    const sscc: Identification = { key: "00", value: "095060001343520000", qualifiers: {}, attributes: [] };
+    expect(named("SGTIN-198", sscc).epc?.scheme).toBe("sscc-96");
+  });
+
   it("takes the prefix length from GS1's list and says so; a range that is no prefix, or none listed, gives the reason", () => {
     expect(epcOf({ id: gtin, stem: "", gcp, choices: choices() }, schemes).result.source).toBe("A company prefix of 7 digits, from GS1's list of 2026-01-01.");
     const notGcp = { ...gtin, value: "09516000134359" };

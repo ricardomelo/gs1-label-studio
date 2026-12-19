@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decodeEpcPlus, encodeEpcPlus, type EpcPlusElements } from "../src/index.ts";
+import { decodeEpcPlus, encodeEpcPlus, epcCarries, type EpcPlusElements } from "../src/index.ts";
 
 // The EPC schemes of TDS 2.x (backlog 6.7): each example of TDS 2.3, Annex E.3, encoded from its element strings and
 // decoded back to them and to its GS1 Digital Link URI. The examples pad a '+' EPC to a hexadecimal digit and a '++'
@@ -248,3 +248,13 @@ describe("+AIDC data after the EPC", async () => {
   });
 });
 
+
+describe("what an EPC can carry beside its key (backlog 8.14)", () => {
+  it("is a qualifier of its EPC or an AI of table F, a decimal family by its first member; not an AI table F lacks", () => {
+    for (const ai of ["21", "254", "8011", "10", "17", "11", "310n", "3103", "7240", "4300"]) expect(epcCarries(ai), ai).toBe(true);
+    for (const ai of ["", "9", "8014", "7012"]) expect(epcCarries(ai), ai).toBe(false);
+    // the rule is table F's: what it carries, encodeEpcPlus takes after the EPC
+    expect(() => encodeEpcPlus([["01", "09506000134352"], ["21", "1"]], { form: "+", filter: 1, aidc: [["8014", "X"]] })).toThrow("(8014) cannot follow an EPC");
+    expect(encodeEpcPlus([["01", "09506000134352"], ["21", "1"]], { form: "+", filter: 1, aidc: [["7240", "X"]] }).hex).toMatch(/^[0-9A-F]+$/);
+  });
+});

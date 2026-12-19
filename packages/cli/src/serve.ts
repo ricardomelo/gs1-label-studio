@@ -70,7 +70,7 @@ function data(fields: Record<string, unknown>): string {
 function epcRequest(fields: Record<string, unknown>): EpcRequest {
   const gcp = string(fields.gcp, "gcp");
   return defined({
-    scheme: string(fields.scheme, "scheme") as EpcRequest["scheme"],
+    scheme: string(fields.scheme, "scheme"),
     prefixLength: number(fields.prefixLength, "prefixLength"),
     filter: number(fields.filter, "filter"),
     date: string(fields.date, "date"),

@@ -6,11 +6,13 @@ import {
   AttributeError,
   checkDigitProblem,
   checkKeyValue,
+  epcCarries,
   exclusiveQualifiers,
   formatHint,
   aiEntry,
   identifierKeys,
   isKey,
+  KEY_SCHEMES,
   OTHER_KEYS,
   isDigitalLinkKey,
   normaliseKeyValue,
@@ -45,6 +47,11 @@ interface Props {
   examples?: ReadonlyMap<string, string>;
   /** The Check Studio's address with this data (backlog 7.1 f), once the data is checked. */
   checkHref?: string;
+  /**
+   * The RFID Studio (backlog 8.14): only the keys that have an EPC scheme, and only the qualifiers and attributes an
+   * EPC can carry, are offered; a key already chosen without one stays, marked so.
+   */
+  epcOnly?: boolean;
 }
 
 /** The line under a field that still holds the assistant's example. */
@@ -83,7 +90,7 @@ function Markup({ text }: { text: string }) {
   );
 }
 
-export function IdentifyCard({ id, onChange, onPaste, status, examples, checkHref }: Props) {
+export function IdentifyCard({ id, onChange, onPaste, status, examples, checkHref, epcOnly = false }: Props) {
   const [pasted, setPasted] = useState("");
   const [pasteError, setPasteError] = useState<string | null>(null);
   // The rows of qualifiers and attributes, in the order shown, with their AI fields as typed, so that a half-typed AI
@@ -99,10 +106,10 @@ export function IdentifyCard({ id, onChange, onPaste, status, examples, checkHre
   // The AIs a row offers: the key's qualifiers not given on another row first, then every attribute. The row's own AI
   // stays offered: typing 21 makes the row (21) as it is typed, and it once took (21) out of its own list (the owner's
   // report of 10 November 2026).
-  const attributeChoices = attributesForKey(id.key).map((a) => ({ value: aiText(a.ai, a.title), ...(a.elementStringOnly ? { note: t("element strings only") } : {}) }));
+  const attributeChoices = attributesForKey(id.key).filter((a) => !epcOnly || epcCarries(a.ai)).map((a) => ({ value: aiText(a.ai, a.title), ...(a.elementStringOnly ? { note: t("element strings only") } : {}) }));
   const choicesFor = (index: number) => [
     ...ownQualifiers
-      .filter((ai) => !rows.some((row, i) => i !== index && row.ai === ai))
+      .filter((ai) => (!epcOnly || epcCarries(ai)) && !rows.some((row, i) => i !== index && row.ai === ai))
       .map((ai) => ({ value: label(ai), note: t("qualifier · in the URI's path") })),
     ...attributeChoices,
   ];
@@ -185,11 +192,15 @@ export function IdentifyCard({ id, onChange, onPaste, status, examples, checkHre
       >
         {[true, false].map((digitalLink) => (
           <optgroup key={String(digitalLink)} label={digitalLink ? t("GS1 Digital Link keys") : t("In element strings only")}>
-            {identifierKeys().filter((key) => isDigitalLinkKey(key) === digitalLink).sort(byAi).map((key) => (
-              <option key={key} value={key}>
-                {aiText(key, aiEntry(key)?.title)}
-              </option>
-            ))}
+            {identifierKeys()
+              .filter((key) => isDigitalLinkKey(key) === digitalLink && (!epcOnly || key in KEY_SCHEMES || key === id.key))
+              .sort(byAi)
+              .map((key) => (
+                <option key={key} value={key}>
+                  {aiText(key, aiEntry(key)?.title)}
+                  {epcOnly && !(key in KEY_SCHEMES) ? ` — ${t("no EPC")}` : ""}
+                </option>
+              ))}
           </optgroup>
         ))}
       </select>

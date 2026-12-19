@@ -21,7 +21,7 @@ Usage:
       Draws the label as the studio does: the symbol step 2 recommends in the key's first scanning
       environment, unless --symbol or --environment say otherwise. Formats: ${FORMATS.join(", ")}.
       Written to the file named (- for standard output), else to a name made from the symbol and the key.
-  gs1ls epc <data> [--prefix-length 7 | --gcp <GCP length table.xml>] [--scheme classic|plus|plusplus]
+  gs1ls epc <data> [--prefix-length 7 | --gcp <GCP length table.xml>] [--scheme classic|plus|plusplus|sgtin-198…]
                    [--filter 0-7] [--date <AI>] [--with-data] [--umi] [--hazmat] [--stem <domain>] [--json]
                    [--zpl [--dpi 203] [--write-from pc|epc] [-o <file>|-]]
       The EPC an RFID tag carries, as the RFID Studio writes it: the EPC from bit 20h, the StoredPC and EPC
@@ -181,7 +181,7 @@ const writeFrom = (value: string | undefined): RfidWriteFrom => {
 /** The EPC options shared by gs1ls epc and gs1ls bulk --rfid; GS1's GCP length table read from its file. */
 function epcRequest(values: Values): EpcRequest {
   return {
-    ...(values.scheme ? { scheme: values.scheme as EpcRequest["scheme"] } : {}),
+    ...(values.scheme ? { scheme: values.scheme } : {}),
     ...(values["prefix-length"] !== undefined ? { prefixLength: number(values["prefix-length"], "prefix-length")! } : {}),
     ...(values.filter !== undefined ? { filter: number(values.filter, "filter")! } : {}),
     ...(values.date ? { date: values.date } : {}),

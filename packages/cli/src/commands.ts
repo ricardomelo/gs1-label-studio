@@ -6,6 +6,7 @@ import {
   checkRows,
   encoderCsv,
   EPC_CHOICES,
+  KEY_SCHEMES,
   epcOf,
   epcSchemes,
   generateBatch,
@@ -219,7 +220,8 @@ export function checkStatus(out: CheckOut): number {
 
 /** The EPC choices as gs1ls takes them: the scheme by name, the rest as the RFID Studio's steps 2 and 3. */
 export interface EpcRequest {
-  scheme?: "classic" | "plus" | "plusplus";
+  /** classic (the key's first scheme that holds the data), plus, plusplus, or a classic scheme by name: sgtin-198 (backlog 8.14). */
+  scheme?: string;
   prefixLength?: number;
   filter?: number;
   /** A DSGTIN's date by its AI, such as 17. */
@@ -232,10 +234,15 @@ export interface EpcRequest {
 }
 
 const FORMS = { classic: "classic", plus: "+", plusplus: "++" } as const;
+/** Every classic scheme's name, as the EPC Tag Data Standard writes it (SGTIN-96, SGTIN-198, SSCC-96…). */
+const CLASSIC_SCHEMES = [...new Set(Object.values(KEY_SCHEMES).flat())];
 
 /** The choices of a request, or a usage error. */
 export function epcChoices(request: EpcRequest): EpcChoices {
-  if (request.scheme && !(request.scheme in FORMS)) throw new UsageError("The EPC scheme is classic, plus or plusplus.");
+  const named = request.scheme && !(request.scheme in FORMS) ? CLASSIC_SCHEMES.find((name) => name.toLowerCase() === request.scheme!.toLowerCase()) : undefined;
+  if (request.scheme && !(request.scheme in FORMS) && !named) {
+    throw new UsageError("The EPC scheme is classic, plus, plusplus or a classic scheme by name, such as sgtin-198.");
+  }
   if (request.prefixLength !== undefined && !(Number.isInteger(request.prefixLength) && request.prefixLength >= 6 && request.prefixLength <= 12)) {
     throw new UsageError("The company prefix length is 6 to 12 digits.");
   }
@@ -243,7 +250,7 @@ export function epcChoices(request: EpcRequest): EpcChoices {
     throw new UsageError("The filter is 0 to 7.");
   }
   return {
-    ...EPC_CHOICES, form: FORMS[request.scheme ?? "classic"], prefix: request.prefixLength ?? null, filter: request.filter ?? null,
+    ...EPC_CHOICES, form: named ? "classic" : FORMS[(request.scheme ?? "classic") as keyof typeof FORMS], scheme: named ?? "", prefix: request.prefixLength ?? null, filter: request.filter ?? null,
     date: request.date ?? "", withData: Boolean(request.withData), umi: Boolean(request.umi), hazmat: Boolean(request.hazmat),
   };
 }

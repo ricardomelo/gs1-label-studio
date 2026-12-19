@@ -158,6 +158,14 @@ export function aidcRow(ai: string): AidcRow | undefined {
 }
 
 /**
+ * Whether an EPC can carry an AI beside its key (backlog 8.14): table F's AIs, which an EPC+ writes as +AIDC data;
+ * they include the classic EPC's qualifiers (21, 254, 8011). A decimal family ("310n") as its first member.
+ */
+export function epcCarries(ai: string): boolean {
+  return aidcRow(ai.replace(/n$/, "0")) !== undefined;
+}
+
+/**
  * TDS table K: how many digits an AI has, from its first two (General Specifications figure 7.8.1-2). The table
  * leaves out 30, whose two digits make the whole AI (table F has it): added here.
  */

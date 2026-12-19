@@ -72,6 +72,46 @@ test("the tag's picture takes the memory of the scheme chosen: SGTIN-198's 208 b
   expect(Math.abs(fill.x + fill.width - (frame.x + frame.width))).toBeLessThan(2);
 });
 
+test("the classic scheme chosen by name: SGTIN-198 for a serial SGTIN-96 holds, SGTIN-96 refused with the reason (8.14)", async ({ page }) => {
+  await page.goto("/#/rfid");
+  await show(page, "Encoding");
+  await expect(page.locator("#rfid-scheme")).toHaveValue("");
+  await page.selectOption("#rfid-scheme", "SGTIN-198");
+  await show(page, "Tag");
+  await expect(page.locator(".rfid-tag")).toContainText("urn:epc:tag:sgtin-198:1.9506000.013437.6789");
+  await expect(page.getByTestId("tag-memory")).toHaveText("208 bits");
+  await show(page, "Data");
+  await page.fill("#paste", "(01)09506000134376(21)AB-12");
+  await page.press("#paste", "Enter");
+  await show(page, "Encoding");
+  await page.selectOption("#rfid-scheme", "SGTIN-96");
+  await show(page, "Tag");
+  await expect(page.locator(".rfid-tag").getByText(/SGTIN-96 cannot hold these values: .* SGTIN-198 holds them\./).first()).toBeVisible();
+  // a key with one classic scheme offers no choice
+  await show(page, "Data");
+  await page.fill("#paste", "(00)095060001343520000");
+  await page.press("#paste", "Enter");
+  await show(page, "Encoding");
+  await expect(page.locator("#rfid-scheme")).toHaveCount(0);
+});
+
+test("step 1 of the RFID Studio offers only keys with an EPC scheme and what an EPC carries; the Label Studio all (8.14)", async ({ page }) => {
+  await page.goto("/#/rfid");
+  const keys = () => page.locator("#key option").evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value));
+  const rfidKeys = await keys();
+  expect(rfidKeys).toEqual(expect.arrayContaining(["01", "00", "414", "8003", "8004", "253", "8010", "8006"]));
+  expect(rfidKeys).not.toContain("401");
+  expect(rfidKeys).not.toContain("8013");
+  await page.getByRole("button", { name: "+ Add attributes" }).click();
+  const combo = page.locator(".attr").last().getByLabel("Attribute (AI)");
+  await combo.fill("801");
+  await expect(page.getByRole("option", { name: /^\(8014\)/ })).toHaveCount(0);
+  await combo.fill("10");
+  await expect(page.getByRole("option", { name: /^\(10\)/ }).first()).toBeVisible();
+  await page.goto("/#/label");
+  expect(await keys()).toContain("401");
+});
+
 test("the editor's card and the RFID Studio share the scheme chosen", async ({ page }) => {
   await page.goto("/#/rfid");
   await page.fill("#paste", "(01)09506000134376(21)6789");

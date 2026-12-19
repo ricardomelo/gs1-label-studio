@@ -152,6 +152,15 @@ describe("a classic EPC read back from its hexadecimal or its URIs", () => {
     expect(decodeEpc(schemes, (bad.match(/.{4}/g) ?? []).map((n) => parseInt(n, 2).toString(16)).join(""))).toBeNull();
   });
 
+  it("encodes in the scheme named, refusing one the key has not or that cannot hold the values (backlog 8.14)", () => {
+    expect(encodeEpc(schemes, "01", "09506000134352", { "21": "12345" }, 7, 1, "sgtin-198").scheme).toBe("sgtin-198");
+    expect(() => encodeEpc(schemes, "01", "09506000134352", { "21": "12345" }, 7, 1, "SSCC-96")).toThrow(
+      "SSCC-96 is not an EPC scheme of this key; its schemes are SGTIN-96, SGTIN-198.",
+    );
+    expect(() => encodeEpc(schemes, "01", "09506000134352", { "21": "1".repeat(13) }, 7, 1, "SGTIN-96")).toThrow(/^SGTIN-96 cannot hold these values: .* SGTIN-198 holds them\.$/);
+    expect(() => encodeEpc(schemes, "8004", "9506000" + "x".repeat(24), {}, 7, 0, "GIAI-202")).toThrow("GIAI-202 cannot hold these values (too long, or with characters it cannot carry).");
+  });
+
   it("reads TDS's own examples", () => {
     // TDS 2.3, E.1 and E.2: an SGTIN-96 and an SGTIN-198
     expect(decodeEpc(schemes, "3074257BF7194E4000001A85")).toMatchObject({

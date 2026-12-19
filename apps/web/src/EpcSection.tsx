@@ -70,7 +70,7 @@ export function useEpc(input: EpcInput, load = true) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [schemes, id.key, id.value, JSON.stringify(id.qualifiers), JSON.stringify(id.attributes), stem, gcp, JSON.stringify(elements), JSON.stringify(choices), locale()],
   );
-  return { ...epc, schemes };
+  return { ...epc, schemes, key: id.key };
 }
 
 /**
@@ -113,6 +113,8 @@ export function EpcControls({ choices, onChange, epc, gcp, onGcp, idPrefix = "ep
   // The editor's card keeps the field's id from before the RFID Studio (its tests and links name it)
   const gcpId = idPrefix === "epc" ? "gcp-file" : `${idPrefix}-gcp-file`;
   const { result, filter, hostname, dates, date } = epc;
+  // The key's classic schemes (backlog 8.14), offered when there is more than one: SGTIN-96 and SGTIN-198…
+  const classic = KEY_SCHEMES[epc.key] ?? [];
   async function load(file: File | undefined) {
     if (!file) return;
     setGcpMessage(t("Checking the list…"));
@@ -147,6 +149,17 @@ export function EpcControls({ choices, onChange, epc, gcp, onGcp, idPrefix = "ep
         onChange={(next) => onChange({ form: next })}
       />
       <div className="grid">
+        {form === "classic" && classic.length > 1 && <div>
+          <label htmlFor={`${idPrefix}-scheme`}>{t("Classic scheme")}</label>
+          <select id={`${idPrefix}-scheme`} value={classic.includes(choices.scheme) ? choices.scheme : ""} onChange={(e) => onChange({ scheme: e.target.value })}>
+            <option value="">{t("Automatic (the first that holds the data)")}</option>
+            {classic.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>}
         {form === "classic" && <div>
           <label htmlFor={`${idPrefix}-prefix`}>{t("Company prefix length")}</label>
           <select

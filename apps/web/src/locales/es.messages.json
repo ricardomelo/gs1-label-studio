@@ -776,5 +776,8 @@
  "Choose the company prefix length, or load GS1's GCP length table.": "Elija la longitud del prefijo de empresa, o cargue la tabla de longitudes de GCP de GS1.",
  "GS1's list of {date} has no entry for this key: choose the company prefix length.": "La lista de GS1 de {date} no tiene ninguna entrada para esta clave: elija la longitud del prefijo de empresa.",
  "More than the 496 bits (31 words) an EPC memory can hold.": "Más que los 496 bits (31 palabras) que admite una memoria EPC.",
- "No EPC for this row.": "Sin EPC para esta fila."
+ "No EPC for this row.": "Sin EPC para esta fila.",
+ "{scheme} is not an EPC scheme of this key; its schemes are {schemes}.": "{scheme} no es un esquema EPC de esta clave; sus esquemas son {schemes}.",
+ "{scheme} cannot hold these values: its serial component is digits only, without a leading zero, and no larger than its bits allow. {other} holds them.": "{scheme} no puede contener estos valores: su componente de serie admite solo dígitos, sin cero a la izquierda, y no mayor de lo que permiten sus bits. {other} sí los contiene.",
+ "{scheme} cannot hold these values (too long, or with characters it cannot carry).": "{scheme} no puede contener estos valores (demasiado largos, o con caracteres que no admite)."
 }
