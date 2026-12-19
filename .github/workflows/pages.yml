@@ -36,7 +36,7 @@ jobs:
         with:
           ref: develop
           path: develop
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v5
         with:
           package_json_file: main/package.json
       - uses: actions/setup-node@v5
@@ -65,7 +65,7 @@ jobs:
           mkdir site
           cp -r main/apps/web/dist/. site/
           if [ -d develop/apps/web/dist ]; then cp -r develop/apps/web/dist site/develop; fi
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
   deploy:
@@ -76,4 +76,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

@@ -1051,7 +1051,10 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   near its symbol as text that is not human readable interpretation; an option of the label's text (6.11), with its
   size and place.
 - 8.17 The workflows' actions on Node 24 (S): GitHub warns that actions/deploy-pages@v4 and others built for Node 20
-  are now forced onto Node 24; each action moved to its release for Node 24, CI and Pages run once to show it.
+  are now forced onto Node 24; each action moved to its release for Node 24, CI and Pages run once to show it. — *done 19 December 2026:
+  actions/checkout@v5 and actions/setup-node@v5 already ran on Node 24; actions/deploy-pages v4 → v5,
+  actions/upload-pages-artifact v4 → v5 (its upload-artifact on Node 24) and pnpm/action-setup v4 → v5, each the first
+  major on Node 24 (read from each release's action.yml); CI and Pages ran on develop.*
 
 ## Licence
 
