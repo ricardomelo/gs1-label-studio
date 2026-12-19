@@ -221,7 +221,7 @@ Each module, in the order of the flow above.
 
 | File | What it does |
 |---|---|
-| `src/main.tsx` | Registers the service worker; `Root` remounts `App` for *Start over* |
+| `src/main.tsx` | Registers the service worker; `Root` remounts `App` for *Example* (once *Start over*) |
 | `src/App.tsx` | The state of the editor (identification, answers, settings, bulk rows, edits, printer) and the label memo through `labelFor`; downloads; the destination shown on a phone or a tablet, each keeping its scroll, a link to another destination opening it |
 | `src/layout.ts` | The layouts (backlog 1.21): the destinations (`Pane`), the phone's and the tablet's media queries, `useMedia`, `paneOf` |
 | `src/TabBar.tsx` | The destinations' bar: at the bottom on a phone, a rail on a tablet held horizontally, hidden on a computer; a dot where something needs attention |
@@ -274,7 +274,7 @@ develop that changes what it keeps never touches the stable site's:
 | The designer's grid and rulers, on | localStorage | `gs1-label-studio.guides` |
 | Printer profiles of one's own | localStorage | set by `PrinterSection.tsx` |
 | GS1's GCP length table | IndexedDB `gs1-label-studio` / `kept` | `gcp` |
-| The last work (its work file), offered on the next visit; emptied by *Start over* | IndexedDB `gs1-label-studio` / `kept` | `work` |
+| The last work (its work file), offered on the next visit; emptied by *Example* | IndexedDB `gs1-label-studio` / `kept` | `work` |
 | Every file of the application | Cache Storage | `gs1-label-studio <base path> <hash>`, one per site (`offline.ts`) |
 
 A signing key is never kept: the person saves it as a JWK and loads it again.
@@ -390,7 +390,7 @@ that say what is true; together they are the [inventory of features](test-invent
 | `guides` | the grid and rulers of a label of one's own: the grid's and the ticks' steps as the label is drawn, the choice kept (apps/web/test) | 10 |
 | `page-symbols` | step 2 on a label of one's own: the table's standing on each barcode of the page, a recommended pair, the other symbols the table accepts named (apps/web/test) | 6 |
 | `tour` | the tour of the studio: its card beside what it points at and whole within the window, its ring within the window, its stops on a computer and on a phone or a tablet (apps/web/test) | 8 |
-| `editor` | the editor in a browser, desktop, phone and tablet (Playwright) | 120 |
+| `editor` | the editor in a browser, desktop, phone and tablet (Playwright) | 121 |
 | `layouts` | the computer's, the phone's and the tablet's layouts, installing the app, About (Playwright) | 10 |
 | `routes` | the studios' addresses: the start page, each studio, a shared link's query, the editor's anchors (apps/web/test) | 5 |
 | `studios` | the start page and the studios' addresses in a browser: one tap to the editor, the keyboard, back and forward, what was typed kept, the shortcuts (Playwright) | 5 |

@@ -1489,7 +1489,7 @@ test("Start over clears the data and every choice, as on a first visit", async (
   await (await option(page, "#opt-symbol")).selectOption("gs1-datamatrix");
   await page.getByRole("button", { name: "Real size" }).click();
   await on(page, "more");
-  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Example", exact: true }).click();
   await expect(page.locator("#q-21")).toHaveCount(0);
   await expect(page.locator(".caption")).toContainText("QR code version 4");
   await on(page, "label");
@@ -1501,13 +1501,42 @@ test("Start over clears the data and every choice, as on a first visit", async (
   await page.getByRole("button", { name: "Use the pasted rows" }).click();
   page.once("dialog", (dialog) => void dialog.dismiss());
   await on(page, "more");
-  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Example", exact: true }).click();
   await expect(page.locator(".source")).toContainText("Pasted rows");
   page.once("dialog", (dialog) => void dialog.accept());
-  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Example", exact: true }).click();
   await expect(page.getByRole("button", { name: "One code" })).toHaveAttribute("aria-pressed", "true");
 });
 
+
+// Clear (the owner, 19 December 2026): the data entered goes; the label's choices and the mode stay.
+test("Clear empties the data and the rows, and keeps the label's choices", async ({ page }) => {
+  await qualifier(page, "21", "S1");
+  await on(page, "label");
+  await page.getByRole("button", { name: "Real size" }).click();
+  await on(page, "more");
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await on(page, "data");
+  await expect(page.locator("#key-value")).toHaveValue("");
+  await expect(page.locator("#q-21")).toHaveCount(0);
+  await expect(page.locator("#q-10")).toHaveCount(0);
+  // A new GTIN typed: the label as it was chosen
+  await page.fill("#key-value", "09506000134376");
+  await on(page, "label");
+  await expect(page.getByRole("button", { name: "Real size" })).toHaveAttribute("aria-pressed", "true");
+  // In bulk, with rows loaded, it asks first; the mode stays
+  await page.getByRole("button", { name: "In bulk" }).click();
+  await on(page, "data");
+  await page.fill("#rows-paste", "GTIN\n9506000134376\n");
+  await page.getByRole("button", { name: "Use the pasted rows" }).click();
+  await expect(page.locator(".source")).toContainText("Pasted rows");
+  page.once("dialog", (dialog) => void dialog.accept());
+  await on(page, "more");
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await on(page, "data");
+  await expect(page.locator(".source")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "In bulk" })).toHaveAttribute("aria-pressed", "true");
+});
 
 // Item 2.4 (mock-up A of three, 30 October 2026): in bulk, the label shown drawn for every row ready or fixed, in one zip.
 test("in bulk: Generate N labels makes each row's files, a PDF and label sheets, and the CSV of what was generated", async ({ page }) => {
@@ -2046,7 +2075,7 @@ test("the GS1 Logistic Label: the data titles also in Portuguese, Spanish, Frenc
   const [saved] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save", exact: true }).click()]);
   const savedPath = (await saved.path())!;
   expect((JSON.parse(readFileSync(savedPath, "utf8")) as { settings: Record<string, unknown> }).settings.logisticSecond).toBe("pt-BR");
-  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Example", exact: true }).click();
   await page.getByLabel("Open a saved work").setInputFiles(savedPath);
   await expect(page.locator(".work-note")).toContainText("Opened");
   await on(page, "label");
@@ -2253,7 +2282,7 @@ test("the interface in Brazilian Portuguese and Spanish, kept for the next visit
   await on(page, "more");
   await page.selectOption("#language", "es");
   await expect(page.locator("#identify-title")).toHaveText("1 ¿Qué identifica el código?");
-  await expect(page.getByRole("button", { name: "Empezar de nuevo" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ejemplo", exact: true })).toBeVisible();
   await page.selectOption("#language", "en");
   await expect(page.locator("#identify-title")).toHaveText("1 What does the code identify?");
 });
@@ -2288,7 +2317,7 @@ test("the interface in French, German and Italian, kept for the next visit, mess
   await page.selectOption("#language", "it");
   await expect(page.locator("html")).toHaveAttribute("lang", "it");
   await expect(page.locator("#identify-title")).toHaveText("1 Che cosa identifica il codice?");
-  await expect(page.getByRole("button", { name: "Ricomincia" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Esempio", exact: true })).toBeVisible();
   await on(page, "data");
   await page.fill("#paste", "(01)09506000134352(17)271331");
   await page.getByRole("button", { name: "Compila" }).click();
@@ -2551,7 +2580,7 @@ test("the work saved and opened again, from its file or from the ZPL; a ZPL made
   expect(readFileSync(zplPath, "utf8")).toMatch(/^\^XA\n\^FX GS1 Label Studio work 1\/\d+ /);
   for (const file of [savedPath, zplPath]) {
     await on(page, "more");
-    await page.getByRole("button", { name: "Start over" }).click();
+    await page.getByRole("button", { name: "Example", exact: true }).click();
     await on(page, "data");
     await expect(page.locator("#q-10")).toHaveValue("B42");
     await on(page, "more");
@@ -2863,7 +2892,7 @@ test("the last work kept in this browser and offered on the next visit; Start an
   await page.fill("#q-10", "LOT10");
   await expect.poll(async () => (await keptWorkText(page))?.includes("LOT10") ?? false).toBe(true);
   await on(page, "more");
-  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Example", exact: true }).click();
   await on(page, "data");
   await expect(page.locator("#q-10")).toHaveValue("B42");
   await expect(offer).toHaveCount(0);
@@ -2946,7 +2975,7 @@ test("a label of one's own: an image added, sized, refused when not an image, pr
   const [saved] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save", exact: true }).click()]);
   const work = JSON.parse(readFileSync((await saved.path())!, "utf8")) as { page: { elements: { kind: string; widthMm?: number }[] } };
   expect(work.page.elements.find((e) => e.kind === "image")?.widthMm).toBe(40);
-  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Example", exact: true }).click();
   await page.getByLabel("Open a saved work").setInputFiles((await saved.path())!);
   await on(page, "label");
   await page.locator(".design-list button", { hasText: "Image logo" }).press("Enter");
@@ -3919,7 +3948,7 @@ test("a label of one's own: a barcode and a text turned, printed in ZPL, EPL2, T
   const [saved] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save", exact: true }).click()]);
   const work = JSON.parse(readFileSync((await saved.path())!, "utf8")) as { page: { elements: { kind: string; rotation?: number }[] } };
   expect(work.page.elements.map((e) => e.rotation)).toEqual([90, 270]);
-  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Example", exact: true }).click();
   await page.getByLabel("Open a saved work").setInputFiles((await saved.path())!);
   await on(page, "label");
   await page.locator(".design-list button").first().press("Enter");

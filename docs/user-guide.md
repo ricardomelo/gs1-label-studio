@@ -208,8 +208,10 @@ with that data, as a GS1 DataMatrix would carry it. Nothing you check leaves the
 
 - The header: the name, with the version under it (the commit the page was built from and its date, which opens
   About), **One code** or **In bulk** (section 13), **Assistant** (below), **Language**, **Open…** and **Save** (the work kept as a file
-  on your computer, section 8), and **Start over**, which clears every field and choice as on a first visit (on a
-  phone, Language, Open… and Save are under **More** and Start over is a round icon at the right of the name).
+  on your computer, section 8), **Example**, which clears every field and choice and shows the example, as on a first
+  visit, and **Clear**, which empties the data entered (step 1, step 2's answers and a bulk run's rows, asking first
+  when rows are loaded) and keeps the label, the printer and the language (on a phone, Language, Open… and Save are
+  under **More**, and Example and Clear are round icons at the right of the name: a light bulb and an eraser).
 - **1 — What does the code identify?** The key, its qualifiers and data attributes, and the GS1 Digital Link URI's own
   parameters.
 - **2 — Where is it scanned?** Questions that choose the symbol specification table and the symbol.
@@ -278,7 +280,7 @@ buttons one at a time: the rest of the page is dimmed, the part shown is ringed 
 it is for, with *1 of 9*, **Skip the tour**, **Back** and **Next** (**Done** at the last). On a computer it shows step 1,
 step 2, the label, its options, the exports, *One code* and *In bulk*, the assistant, *Open…* and *Save*, and ends on its
 own button. On a phone or a tablet it opens each destination of the bar in turn — *Data*, *Use*, *Label*, *Export* — then
-points at the mode, the assistant, *Start over* and *More*. Esc or × closes it at any stop, the arrow keys move between
+points at the mode, the assistant, *Example* and *More*. Esc or × closes it at any stop, the arrow keys move between
 stops, and closing it brings back where it was opened. The page behind cannot be pressed while it is open.
 
 ### On a phone
@@ -296,8 +298,8 @@ bar at the bottom, as phone apps do:
 
 Each tab keeps where it was scrolled to. A link to another part — *Change in step 2* under the label's options, or the
 live preview — opens its tab. A red dot on **Data** says the data has an error; on **Label**, that the label cannot be
-drawn. The header keeps the name and, on a row of their own under it, **One code / In bulk** and **Assistant**; **Start over** is the round reload icon at the right of the
-name, on every tab.
+drawn. The header keeps the name and, on a row of their own under it, **One code / In bulk** and **Assistant**; **Example** (a light bulb) and **Clear** (an eraser) are the round icons at the
+right of the name, on every tab.
 
 **Install the app** puts the studio on the home screen, where it opens without the browser's bars and works offline, under
 the name *GS1 Label Studio*. Chrome, Edge and Samsung Internet show their install dialog; on an iPhone or iPad the button
@@ -309,7 +311,7 @@ On a tablet the button is under **More** too.
   <img src="images/guide/phone-data.png" alt="On a phone: Data, step 1 with the live preview at the top and the tab bar at the bottom" width="200">
   <img src="images/guide/phone-label.png" alt="On a phone: Label, the label and its options" width="200">
   <img src="images/guide/phone-export.png" alt="On a phone: Export, the downloads in two columns and the printer profiles" width="200">
-  <img src="images/guide/phone-more.png" alt="On a phone: More, the language, Start over and the EPC section" width="200">
+  <img src="images/guide/phone-more.png" alt="On a phone: More, the language, Example and Clear, and the EPC section" width="200">
 </p>
 
 ### On a tablet held horizontally
@@ -747,7 +749,7 @@ correctly is refused with the reason, never printed wrong (section 17). How to u
    header asks about it — *Your last work, of 4 November 2026 at 14:30, is kept in this browser.*, with the key's
    element string and, for a label of one's own, *a label of your own*: **Continue it** brings it back as **Open…**
    would (in bulk, take the spreadsheet again); **Start anew** forgets it. Nothing comes back unasked, and nothing is
-   kept over it until you answer. **Start over** forgets it too. A private window, or a browser that blocks storage,
+   kept over it until you answer. **Example** forgets it too. A private window, or a browser that blocks storage,
    keeps nothing; the work file of step 1 is still the way to keep a work for good or take it to another computer.
 6. **Share…** in the Export step sends the label as a PNG with a text of its data (each data title and value, the
    element string, the GS1 Digital Link URI) and a link `#/label?w=…` that opens the same work in any browser: the

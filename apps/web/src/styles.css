@@ -44,7 +44,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-size: 15px; }
 header.top { background: #002c6c; color: #fff; padding: 14px 24px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
 header.top h1 { margin: 0; font-size: 20px; }
 header.top span { opacity: 0.85; font-size: 13px; }
-header.top .tagline { flex: 1 1 160px; min-width: 0; line-height: 1.3; } /* wraps within its room, so that the tour's button keeps the header on one row */
+header.top .tagline { flex: 1 1 90px; min-width: 130px; line-height: 1.3; } /* wraps within its room, so that the tour's button keeps the header on one row */
 /* The version under the name (backlog 6.1) */
 header.top .brand { display: inline-flex; flex-direction: column; line-height: 1.15; opacity: 1; }
 header.top .version { color: #fff; opacity: 0.8; font-size: 12px; text-decoration: underline dotted; text-underline-offset: 2px; align-self: flex-start; }
@@ -250,6 +250,8 @@ header.top .mode button { border: 0; background: transparent; color: #fff; font:
 header.top .mode button[aria-pressed="true"] { background: #fff; color: #002c6c; }
 header.top .start-over { margin-left: auto; border: 1.5px solid #fff; border-radius: 6px; background: transparent; color: #fff; font: inherit; font-size: 13px; font-weight: 600; padding: 4px 12px; cursor: pointer; }
 header.top .start-over:hover { background: rgba(255, 255, 255, 0.15); }
+header.top .start-overs { display: flex; gap: 8px; flex: none; margin-left: auto; }
+header.top .start-overs .start-over { margin-left: 0; }
 .drop { border: 1.5px dashed #9fb0c6; border-radius: 8px; padding: 12px; background: var(--soft); font-size: 13px; color: var(--muted); display: grid; gap: 8px; }
 .drop.over { border-color: var(--navy); background: var(--card); }
 .drop textarea { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; padding: 6px 8px; border: 1px solid var(--field-line); border-radius: 6px; background: var(--field); color: var(--ink); box-sizing: border-box; }
@@ -362,12 +364,12 @@ details.printer .profile-edit { margin-top: 8px; }
 header.top .lang { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 header.top .lang span { opacity: 0.85; }
 header.top .lang select { font: inherit; font-size: 13px; font-weight: 600; background: #002c6c; color: #fff; border: 1.5px solid #fff; border-radius: 6px; padding: 3px 8px; }
-header.top .lang + .start-over { margin-left: 8px; }
+header.top .lang + .start-overs { margin-left: 8px; }
 /* Open… and Save (backlog 4.3) beside Start over; what happened under the header */
 header.top .work { display: inline-flex; gap: 8px; opacity: 1; font-size: inherit; }
 header.top .work .start-over { margin-left: 0; }
 header.top .lang + .work { margin-left: 8px; }
-header.top .work + .start-over { margin-left: 8px; }
+header.top .work + .start-overs { margin-left: 8px; }
 .work-note, .kept-work { display: flex; align-items: center; gap: 12px; margin: 12px 24px 0; padding: 8px 12px; border: 1.5px solid var(--navy); border-radius: 6px; background: var(--card); color: var(--navy); font-size: 14px; }
 .work-note.error { border-color: var(--error); color: var(--error); }
 .work-note span, .kept-work span { flex: 1; overflow-wrap: anywhere; }
@@ -608,10 +610,11 @@ header.top .assistant-open { margin-left: 8px; background: #fff; color: #002c6c;
 @media (max-width: 900px) {
   header.top { flex-wrap: wrap; row-gap: 8px; }
   /* Start over at the right of the name, on every tab (the owner, 14 November 2026) */
-  header.top .brand { flex: 1 1 calc(100% - 54px); }
+  header.top .brand { flex: 1 1 calc(100% - 104px); }
   /* With the installed app's buttons (8.1), the name keeps their row beside them */
-  header.top:has(.app-nav) .brand { flex-basis: calc(100% - 54px - 130px); }
+  header.top:has(.app-nav) .brand { flex-basis: calc(100% - 104px - 130px); }
   header.top .start-over.round { flex: none; margin-left: 0; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; padding: 0; }
+  header.top .start-overs:has(.round) { gap: 6px; margin-left: 0; }
   header.top .start-over.round:active { background: rgba(255, 255, 255, 0.15); }
   header.top .mode { margin-left: 0; flex: 1 1 auto; }
   header.top .mode button { flex: 1; padding: 8px 12px; }

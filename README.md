@@ -1065,6 +1065,12 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   actions/checkout@v5 and actions/setup-node@v5 already ran on Node 24; actions/deploy-pages v4 → v5,
   actions/upload-pages-artifact v4 → v5 (its upload-artifact on Node 24) and pnpm/action-setup v4 → v5, each the first
   major on Node 24 (read from each release's action.yml); CI and Pages ran on develop.*
+- 8.18 Example and Clear (S; the owner, 19 December 2026): *Start over* renamed *Example*, as it shows the example of a
+  first visit, and a *Clear* beside it that empties the data entered (step 1, step 2's answers, a bulk run's rows; it
+  asks first when rows are loaded) and keeps the label, the printer and the language. — *done 19 December 2026: on a
+  computer two words in the header; on a phone two round icons at the right of the name, a light bulb and an eraser
+  (mock-up A as Playwright screenshots in Portuguese; B, one icon opening a menu, described only); A taken under the
+  owner's rule.*
 
 ## Licence
 

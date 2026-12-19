@@ -955,20 +955,52 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
     void keep(LAST_WORK, null);
     onStartOver?.();
   };
-  // In the header on a computer and a tablet; on a phone a round reload icon (the owner, 31 October 2026), its name
-  // kept for screen readers, at the right of the name, so that every tab has it (the owner, 14 November 2026: the
-  // Label tab had none while it stood in the live preview's bar; mock-up A of two).
+  /**
+   * Clear (the owner, 19 December 2026): every piece of data entered goes — step 1's, step 2's answers and a bulk run's
+   * rows — while the label, the printer and the language stay. The data is a new empty object, so no studio's example
+   * takes its place.
+   */
+  const clearClick = () => {
+    if (dataTable && !window.confirm(t("Clear the data and the rows?"))) return;
+    setId({ key: id.key, value: "", qualifiers: {}, attributes: [] });
+    setOpened((n) => n + 1);
+    setAnswers({});
+    setPicked(null);
+    setDataTable(null);
+    setEdits({});
+    setSkipped(new Set());
+    setGenerated({ result: null, error: null });
+  };
+  // In the header on a computer and a tablet as words; on a phone as round icons (the owner, 31 October 2026), their
+  // names kept for screen readers, at the right of the name, so that every tab has them (the owner, 14 November 2026).
+  // Start over became Example, beside Clear (the owner, 19 December 2026; mock-up A of two: B, one icon with a menu).
+  const exampleTitle = t("Clears the data and every choice, and shows the example, as on a first visit");
+  const clearTitle = t("Clears the data entered; the label, the printer and the language stay");
   const startOver = phone ? (
-    <button type="button" className="start-over round" data-tour="start-over" aria-label={t("Start over")} title={t("Clears the data and every choice, as on a first visit")} onClick={startOverClick}>
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M20 12a8 8 0 1 1-2.34-5.66" />
-        <path d="M20 4v5h-5" />
-      </svg>
-    </button>
+    <span className="start-overs">
+      <button type="button" className="start-over round" data-tour="start-over" aria-label={t("Example")} title={exampleTitle} onClick={startOverClick}>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M9 18h6M10 21h4" />
+          <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" />
+        </svg>
+      </button>
+      <button type="button" className="start-over round clear" aria-label={t("Clear")} title={clearTitle} onClick={clearClick}>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M7 21h10" />
+          <path d="M5.5 14.5l8-8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H8.5l-3-3a.7.7 0 0 1 0-.5z" />
+          <path d="M9.5 10.5l5 5" />
+        </svg>
+      </button>
+    </span>
   ) : (
-    <button type="button" className="start-over" data-tour="start-over" title={t("Clears the data and every choice, as on a first visit")} onClick={startOverClick}>
-      {t("Start over")}
-    </button>
+    <span className="start-overs">
+      <button type="button" className="start-over" data-tour="start-over" title={exampleTitle} onClick={startOverClick}>
+        {t("Example")}
+      </button>
+      <button type="button" className="start-over clear" title={clearTitle} onClick={clearClick}>
+        {t("Clear")}
+      </button>
+    </span>
   );
 
   /** The symbols step 2 will draw for what the assistant sets up, by name. */

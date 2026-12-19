@@ -19,7 +19,7 @@ test("a computer shows every step at once, without the destinations' bar", async
   await expect(page.locator(".exportbar")).toBeVisible();
   await expect(page.locator("details.epc")).toBeVisible();
   await expect(page.locator("header.top #language")).toBeVisible();
-  await expect(page.locator("header.top").getByRole("button", { name: "Start over" })).toBeVisible();
+  await expect(page.locator("header.top").getByRole("button", { name: "Example", exact: true })).toBeVisible();
   await expect(page.locator(".mini")).toBeHidden();
 });
 
@@ -38,17 +38,22 @@ test("a phone shows one destination at a time, chosen in the tab bar at the bott
   await expect(page.locator(".mini")).toBeVisible();
   // Start over: a round icon at the right of the name, in the header, so that every tab has it (the owner, 14 November
   // 2026: the Label tab had none while it stood in the live preview's bar)
-  const reload = page.locator("header.top").getByRole("button", { name: "Start over" });
+  // Example and Clear beside it (the owner, 19 December 2026; backlog 8.18): two round icons, Clear at the right
+  const reload = page.locator("header.top").getByRole("button", { name: "Example", exact: true });
+  const clear = page.locator("header.top").getByRole("button", { name: "Clear", exact: true });
   const startOverBeside = async () => {
     await expect(reload).toBeVisible();
-    const [head, name, icon] = [(await page.locator("header.top").boundingBox())!, (await page.locator("header.top h1").boundingBox())!, (await reload.boundingBox())!];
-    expect(icon.x + icon.width).toBeGreaterThan(head.x + head.width - 24); // at the right
-    expect(icon.y).toBeLessThan(name.y + name.height); // on the name's row
-    expect(icon.width).toBe(icon.height);
-    expect(icon.width).toBeGreaterThanOrEqual(44); // a finger's size
+    const [head, name, icon, eraser] = [(await page.locator("header.top").boundingBox())!, (await page.locator("header.top h1").boundingBox())!, (await reload.boundingBox())!, (await clear.boundingBox())!];
+    expect(eraser.x + eraser.width).toBeGreaterThan(head.x + head.width - 24); // at the right
+    expect(icon.x + icon.width).toBeLessThanOrEqual(eraser.x); // Example before it
+    for (const b of [icon, eraser]) {
+      expect(b.y).toBeLessThan(name.y + name.height); // on the name's row
+      expect(b.width).toBe(b.height);
+      expect(b.width).toBeGreaterThanOrEqual(44); // a finger's size
+    }
   };
   await startOverBeside();
-  await expect(page.locator(".mini-bar").getByRole("button", { name: "Start over" })).toHaveCount(0);
+  await expect(page.locator(".mini-bar").getByRole("button", { name: "Example", exact: true })).toHaveCount(0);
   // The live preview opens the label
   await page.locator(".mini").click();
   await expect(bar.getByRole("button", { name: "Label" })).toHaveAttribute("aria-current", "page");

@@ -71,7 +71,7 @@ export const TABBED_TOUR: readonly TourStop[] = [
   { target: "tab-export", pane: "export", title: en("Export"), text: en("SVG, PNG, PDF and EPS for artwork, or everything in a zip, and the label printer's files.") },
   { ...MODE, pane: "data" },
   { ...ASSISTANT, pane: "data" },
-  { target: "start-over", pane: "data", title: en("Start over"), text: en("Clears the data and every choice, as on a first visit") },
+  { target: "start-over", pane: "data", title: en("Example"), text: en("Clears the data and every choice, and shows the example, as on a first visit") },
   {
     target: "tab-more",
     pane: "more",

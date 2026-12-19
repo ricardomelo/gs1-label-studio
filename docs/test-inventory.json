@@ -12446,6 +12446,15 @@
      ]
     },
     {
+     "name": "Clear empties the data and the rows, and keeps the label's choices",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
      "name": "in bulk: Generate N labels makes each row's files, a PDF and label sheets, and the CSV of what was generated",
      "status": "listed",
      "projects": [
