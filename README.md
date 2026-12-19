@@ -1050,7 +1050,12 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   some up to 496, user memory from none to several kilobits). Why 496 bits today: the StoredPC gives the EPC's length in
   5 bits, so 31 words (496 bits; 464 with an XPC) is the most Gen2 allows, not a real chip's size: the drawing should
   follow the chip. NFC: an NDEF message on a Type 2 or Type 5 tag (NTAG213, 215, 216…), its memory and drawing by chip;
-  what an NFC tag carries is the GS1 Digital Link URI, not an EPC bank.
+  what an NFC tag carries is the GS1 Digital Link URI, not an EPC bank. — *Assessed 19 December 2026 (ADR 0008 section
+  5): sub-items a (the UHF chip), b (the kind of tag and NFC by chip) and c (the reserved bank and locking, drawn but
+  not written until a printer test proves it). a done 19 December 2026 (mock-up A of two): step 3's *The tag's chip*,
+  thirteen common UHF chips with their EPC and user memory from their makers' data sheets, cited; the bar the chip's
+  EPC memory with what is left free hatched and its user memory below; an EPC the chip cannot hold refused with the
+  chips that hold it, a bulk row left out with the reason.*
 - 8.14 The EPC's scheme chosen (M): today the studio takes SGTIN-96 when the serial fits (digits, up to 2^38) and
   SGTIN-198 otherwise, and likewise for the other keys (SSCC-96, SGLN-96 or -195, GRAI-96 or -170, GIAI-96 or -202…);
   a person may want SGTIN-198, or EPC+ and EPC++ by name. The scheme becomes a choice, a scheme that cannot hold the

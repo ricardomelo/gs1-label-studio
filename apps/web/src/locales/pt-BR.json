@@ -1544,5 +1544,16 @@
  "Total": "Total",
  "a {n}-digit company prefix": "prefixo da empresa de {n} dígitos",
  "all others": "todos os outros",
- "point of sale": "ponto de venda"
+ "point of sale": "ponto de venda",
+ "User memory: what the EPC left of it": "Memória do usuário: o que o EPC deixou dela",
+ "User memory: {n} bits": "Memória do usuário: {n} bits",
+ "No user memory": "Sem memória do usuário",
+ "{name}: EPC {bits} to {max} bits, user memory up to {user} bits": "{name}: EPC de {bits} a {max} bits, memória do usuário até {user} bits",
+ "{name}: EPC {bits} bits, user memory {user} bits": "{name}: EPC {bits} bits, memória do usuário {user} bits",
+ "The tag's chip": "O chip da tag",
+ "Any Gen2 tag (sized by the EPC)": "Qualquer tag Gen2 (do tamanho do EPC)",
+ "From the maker's data sheet:": "Da ficha técnica do fabricante:",
+ "Choose the chip of the tags you will buy: the drawing then shows its EPC memory and its user memory.": "Escolha o chip das tags que vai comprar: o desenho mostra então a memória EPC e a memória do usuário dele.",
+ "Chips that hold it: {chips}.": "Chips que o comportam: {chips}.",
+ "No chip listed here holds it.": "Nenhum chip desta lista o comporta."
 }

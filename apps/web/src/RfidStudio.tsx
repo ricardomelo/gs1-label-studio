@@ -1,8 +1,8 @@
-import { bankFor, compareReadBack, encoderCsv, epcBits, EPC_MEMORY_LIMITS, tagFor, type ReadDifference, zplRfidCommands, zplRfidLabel, zplRfidLabels, zplWithRfid, type EpcBank, type GcpTable, type RfidTagRow, type RfidWriteFrom } from "@gs1-label-studio/core";
+import { bankFor, chipLayout, chipMisfit, chipName, chipsHolding, compareReadBack, UHF_CHIPS, uhfChip, type UhfChip, encoderCsv, epcBits, EPC_MEMORY_LIMITS, tagFor, type ReadDifference, zplRfidCommands, zplRfidLabel, zplRfidLabels, zplWithRfid, type EpcBank, type GcpTable, type RfidTagRow, type RfidWriteFrom } from "@gs1-label-studio/core";
 import { useState, type ReactNode } from "react";
 import { Segmented } from "./Segmented.tsx";
 import { EpcControls, EpcFacts, nfcChoices, type EpcChoices, type useEpc } from "./EpcSection.tsx";
-import { formatNumber, t } from "./i18n.ts";
+import { formatNumber, t, tm } from "./i18n.ts";
 import { NfcWriter } from "./NfcWriter.tsx";
 import { EpcBlocks } from "./EpcBlocks.tsx";
 
@@ -49,14 +49,25 @@ const FIELD_NAMES = (): Record<string, string> => ({ crc: t("StoredCRC"), pc: t(
  * The tag drawn: an inlay with its antenna and chip, the memory as a bar from bit 00h. With an EPC, the bar is the bank
  * the scheme takes (the owner, 19 December 2026): the StoredCRC, the StoredPC and the EPC's words, SGTIN-96's 128 bits
  * drawn as long as SGTIN-198's 240, so that the scheme chosen shows in the bar's words; without one, up to 496 bits.
+ * With a chip chosen (backlog 8.13 a), the bank is the chip's: the EPC memory it leaves free hatched after the EPC, and
+ * its user memory below on the same scale.
  */
-function TagPicture({ bank }: { bank: EpcBank | null }) {
-  const epcBits = bank ? bank.bits + bank.fill : EPC_MEMORY_LIMITS.withoutXpc;
+function TagPicture({ bank, chip }: { bank: EpcBank | null; chip: UhfChip | undefined }) {
+  const layout = bank && chip ? chipLayout(chip, bank.bits) : null;
+  const epcBits = layout ? layout.epc + layout.free : bank ? bank.bits + bank.fill : EPC_MEMORY_LIMITS.withoutXpc;
   const total = 32 + epcBits; // CRC, PC and the EPC
   const x = (bits: number) => 10 + (bits / total) * 300;
-  const words = Array.from({ length: total / 16 - 1 }, (_, i) => 16 * (i + 1));
+  const words = Array.from({ length: (bank ? 32 + bank.bits + bank.fill : total) / 16 - 1 }, (_, i) => 16 * (i + 1));
+  const user = layout?.user;
+  const userWidth = user ? Math.min(300, (user / total) * 300) : 0;
   return (
-    <svg className="tag-picture" viewBox="0 0 320 150" role="img" aria-label={t("An RFID tag and its EPC memory")}>
+    <svg className="tag-picture" viewBox={`0 0 320 ${layout ? (user ? 186 : 164) : 150}`} role="img" aria-label={t("An RFID tag and its EPC memory")}>
+      <defs>
+        <pattern id="tag-free" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="6" height="6" className="free-ground" />
+          <line x1="0" y1="0" x2="0" y2="6" className="free-line" />
+        </pattern>
+      </defs>
       <rect x="10" y="8" width="300" height="72" rx="8" className="inlay" />
       <path className="antenna" d="M24 44h40v-22h16v44h16v-44h16v44h16v-34h20M296 44h-40v-22h-16v44h-16v-44h-16v44h-16v-34h-20" />
       <rect x="148" y="34" width="24" height="20" rx="2" className="chip" />
@@ -66,6 +77,7 @@ function TagPicture({ bank }: { bank: EpcBank | null }) {
           <rect x={x(16)} y="98" width={x(32) - x(16)} height="18" className="mem pc" />
           <rect x={x(32)} y="98" width={x(32 + bank.bits) - x(32)} height="18" className="mem epc" />
           {bank.fill > 0 && <rect x={x(32 + bank.bits)} y="98" width={x(32 + bank.bits + bank.fill) - x(32 + bank.bits)} height="18" className="mem fill" />}
+          {layout && layout.free > 0 && <rect x={x(32 + layout.epc)} y="98" width={x(total) - x(32 + layout.epc)} height="18" className="mem free" data-testid="chip-free" />}
         </>
       )}
       {bank && words.map((at) => <line key={at} x1={x(at)} x2={x(at)} y1="98" y2="116" className="word" />)}
@@ -74,7 +86,49 @@ function TagPicture({ bank }: { bank: EpcBank | null }) {
       <text x={x(0)} y="134" className="small">00h</text>
       <text x={x(total)} y="134" className="small" textAnchor="end" data-testid="tag-memory">{t("{n} bits", { n: epcBits })}</text>
       {bank && <text x={x(32)} y="92" className="small">{t("{bits} bits, {words} words", { bits: bank.bits, words: bank.words.length - 2 })}</text>}
+      {layout && (
+        <>
+          <text x="10" y="156" className="small" data-testid="chip-user">
+            {user === null ? t("User memory: what the EPC left of it") : user ? t("User memory: {n} bits", { n: user }) : t("No user memory")}
+          </text>
+          {user ? <rect x="10" y="162" width={userWidth} height="18" className="mem free" /> : null}
+          {user ? <rect x="10" y="162" width={userWidth} height="18" className="mem frame" /> : null}
+        </>
+      )}
     </svg>
+  );
+}
+
+/** Step 3's chip (backlog 8.13 a, mock-up A of two): any Gen2 tag, or a chip by maker with its memory. */
+function ChipChoice({ chip, onChip, bits }: { chip: string; onChip: (id: string) => void; bits: number | null }) {
+  const chosen = uhfChip(chip);
+  const makers = [...new Set(UHF_CHIPS.map((c) => c.maker))];
+  const misfit = chosen && bits !== null ? chipMisfit(chosen, bits) : null;
+  const holding = misfit && bits !== null ? chipsHolding(bits).map(chipName) : [];
+  const describe = (c: UhfChip) => c.epcMaxBits
+    ? t("{name}: EPC {bits} to {max} bits, user memory up to {user} bits", { name: chipName(c), bits: c.epcBits, max: c.epcMaxBits, user: c.userBits })
+    : t("{name}: EPC {bits} bits, user memory {user} bits", { name: chipName(c), bits: c.epcBits, user: c.userBits });
+  return (
+    <div className="chip-choice">
+      <label htmlFor="rfid-chip">{t("The tag's chip")}</label>
+      <select id="rfid-chip" value={chosen ? chip : ""} onChange={(e) => onChip(e.target.value)}>
+        <option value="">{t("Any Gen2 tag (sized by the EPC)")}</option>
+        {makers.map((maker) => (
+          <optgroup key={maker} label={maker}>
+            {UHF_CHIPS.filter((c) => c.maker === maker).map((c) => <option key={c.id} value={c.id}>{describe(c)}</option>)}
+          </optgroup>
+        ))}
+      </select>
+      <p className="hint small">
+        {chosen ? <>{t("From the maker's data sheet:")} <cite>{chosen.source}</cite></> : t("Choose the chip of the tags you will buy: the drawing then shows its EPC memory and its user memory.")}
+      </p>
+      {misfit && (
+        <p className="error" role="alert">
+          {tm(misfit)}{" "}
+          {holding.length ? t("Chips that hold it: {chips}.", { chips: holding.join(", ") }) : t("No chip listed here holds it.")}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -110,7 +164,8 @@ export function RfidTagCard({ epc, choices, onChoices, uri, download, more, chil
           <span className="n">3</span> {t("The tag's memory")}
         </h2>
         <div data-pane="label" data-beside="">
-          <TagPicture bank={bank} />
+          <ChipChoice chip={choices.chip} onChip={(chip) => onChoices({ ...choices, chip })} bits={bank?.bits ?? null} />
+          <TagPicture bank={bank} chip={uhfChip(choices.chip)} />
           {own && !bank && (
             <p className="error">{t("More than the 496 bits (31 words) an EPC memory can hold.")}</p>
           )}

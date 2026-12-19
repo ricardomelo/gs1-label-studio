@@ -779,5 +779,6 @@
  "No EPC for this row.": "Nessun EPC per questa riga.",
  "{scheme} is not an EPC scheme of this key; its schemes are {schemes}.": "{scheme} non è uno schema EPC di questa chiave; i suoi schemi sono {schemes}.",
  "{scheme} cannot hold these values: its serial component is digits only, without a leading zero, and no larger than its bits allow. {other} holds them.": "{scheme} non può contenere questi valori: la sua parte seriale ammette solo cifre, senza zero iniziale, e non più grande di quanto permettono i suoi bit. {other} li contiene.",
- "{scheme} cannot hold these values (too long, or with characters it cannot carry).": "{scheme} non può contenere questi valori (troppo lunghi, o con caratteri che non ammette)."
+ "{scheme} cannot hold these values (too long, or with characters it cannot carry).": "{scheme} non può contenere questi valori (troppo lunghi, o con caratteri che non ammette).",
+ "An EPC of {bits} bits does not fit the {name}'s {limit} bits of EPC memory.": "Un EPC di {bits} bit non entra nei {limit} bit di memoria EPC del {name}."
 }

@@ -888,7 +888,13 @@ and a company prefix of 7 digits, so its EPC shows at once; the Label Studio's e
 3. **The tag's memory**: the tag drawn with its EPC bank as a bar as long as the scheme chosen takes, a tick at each
    16-bit word: SGTIN-96's six words end at *96 bits*, SGTIN-198's thirteen at *208 bits* (its last ten bits zero);
    before there is an EPC the bar shows the most a tag holds (the dashed line at 464 bits for a tag with an XPC_W1
-   word, 496 bits without one). Then the EPC bank word by word from bit 00h: the **StoredCRC** (grey;
+   word, 496 bits without one). **The tag's chip**, above the drawing, sizes it as the tag you will buy: *Any Gen2 tag*
+   (as above), or a common chip by maker (Impinj M730 to M850, NXP UCODE 8 to 9xe, Alien Higgs 9) with its EPC and user
+   memory from its maker's data sheet, named under the list. The bar is then the chip's EPC memory, the part the EPC
+   does not take hatched, and the user memory drawn below it (an Impinj M770: 96 of its 128 bits of EPC, 32 bits of
+   user memory). An EPC the chip cannot hold is refused with the reason and the chips that hold it (SGTIN-198's 208
+   bits: an Impinj M780 or an Alien Higgs 9, which grows its EPC into its user memory); in bulk, its rows are left out
+   with that reason. Then the EPC bank word by word from bit 00h: the **StoredCRC** (grey;
    the tag computes it itself, shown so that you can compare it with what a reader returns), the **StoredPC** (orange;
    its Length counts the EPC's 16-bit words) and the **EPC** (blue), zero-filled to the word. Under **Control bits in the
    StoredPC**, *Hazardous material* sets the attribute bit x01 (Gen2 version 1 tags) and *User memory holds data* the

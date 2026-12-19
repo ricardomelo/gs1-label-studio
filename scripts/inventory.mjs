@@ -23,7 +23,7 @@ export const AREAS = [
   ["Exports and prepress: SVG, PNG, PDF, EPS, zip", ["render", "prepress", "roundtrip"]],
   ["In bulk: rows, the report, sequences, generation", ["table", "bulk", "report", "sequence", "batch"]],
   ["Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB", ["dots", "printer", "zpl", "labelary", "printlangs", "argox"]],
-  ["RFID, NFC and digital signatures", ["epc", "epcPlus", "epcChoices", "tagMemory", "rfid", "ndef", "sign"]],
+  ["RFID, NFC and digital signatures", ["epc", "epcPlus", "epcChoices", "tagMemory", "tagChips", "rfid", "ndef", "sign"]],
   ["The Check Studio: a code read to be checked", ["reading", "faults", "check", "engine-map", "check-group", "check-studio", "camera", "frames", "camera-bench", "wedge", "group", "history", "readings", "checkReport", "reports", "share", "sharing", "estimate", "estimates"]],
   ["The work saved on one's own computer and opened again", ["work", "opened", "lastwork"]],
   ["The command line and the local API (gs1ls)", ["labelDesign", "cli", "epc-bulk", "serve", "lang"]],

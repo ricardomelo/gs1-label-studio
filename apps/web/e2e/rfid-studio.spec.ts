@@ -72,6 +72,39 @@ test("the tag's picture takes the memory of the scheme chosen: SGTIN-198's 208 b
   expect(Math.abs(fill.x + fill.width - (frame.x + frame.width))).toBeLessThan(2);
 });
 
+test("the tag's chip sizes the picture: its EPC memory left free, its user memory, and an EPC it cannot hold refused (8.13 a)", async ({ page }) => {
+  await page.goto("/#/rfid");
+  await show(page, "Tag");
+  // the example's SGTIN-96 on an Impinj M770: 96 of its 128 bits of EPC, the rest free, 32 bits of user memory
+  await page.selectOption("#rfid-chip", "impinj-m770");
+  await expect(page.getByTestId("tag-memory")).toHaveText("128 bits");
+  await expect(page.getByTestId("chip-user")).toHaveText("User memory: 32 bits");
+  await expect(page.locator(".chip-choice")).toContainText("From the maker's data sheet: Impinj, M700 Series");
+  const bar = async (kind: string) => (await page.locator(`.tag-picture .mem.${kind}`).first().boundingBox())!;
+  const [frame, epc, free] = [await bar("frame"), await bar("epc"), await page.getByTestId("chip-free").boundingBox()];
+  expect(epc.width / frame.width).toBeCloseTo(96 / 160, 2);
+  expect(free!.width / frame.width).toBeCloseTo(32 / 160, 2);
+  await expect(page.locator(".chip-choice .error")).toHaveCount(0);
+  // SGTIN-198 does not fit an M730's 128 bits: the reason, and the chips that hold it
+  await page.selectOption("#rfid-chip", "impinj-m730");
+  await expect(page.getByTestId("chip-user")).toHaveText("No user memory");
+  await show(page, "Encoding");
+  await page.selectOption("#rfid-scheme", { label: "SGTIN-198" });
+  await show(page, "Tag");
+  await expect(page.locator(".chip-choice .error")).toHaveText(
+    "An EPC of 198 bits does not fit the Impinj M730's 128 bits of EPC memory. Chips that hold it: Impinj M780, Alien Higgs 9.",
+  );
+  await expect(page.getByTestId("chip-free")).toHaveCount(0);
+  // the Higgs 9 grows its EPC into its user memory
+  await page.selectOption("#rfid-chip", "alien-higgs-9");
+  await expect(page.locator(".chip-choice .error")).toHaveCount(0);
+  await expect(page.getByTestId("tag-memory")).toHaveText("208 bits");
+  await expect(page.getByTestId("chip-user")).toHaveText("User memory: what the EPC left of it");
+  // any Gen2 tag: the picture as before, sized by the EPC
+  await page.selectOption("#rfid-chip", "");
+  await expect(page.getByTestId("chip-user")).toHaveCount(0);
+});
+
 test("the classic scheme chosen by name: SGTIN-198 for a serial SGTIN-96 holds, SGTIN-96 refused with the reason (8.14)", async ({ page }) => {
   await page.goto("/#/rfid");
   await show(page, "Encoding");

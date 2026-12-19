@@ -875,6 +875,13 @@ a.studio:focus-visible { outline: 2px solid var(--focus, #1a73e8); outline-offse
 .tag-picture .mem.pc { fill: #f26334; }
 .tag-picture .mem.epc { fill: var(--navy); }
 .tag-picture .mem.fill { fill: #c9d3e6; }
+.tag-picture .mem.free { fill: url(#tag-free); }
+.tag-picture .free-ground { fill: var(--card); }
+.tag-picture .free-line { stroke: var(--line); stroke-width: 2; }
+.chip-choice { margin: 4px 0 8px; }
+.chip-choice label { display: block; font-weight: 600; }
+.chip-choice select { width: 100%; max-width: 520px; }
+.chip-choice cite { font-style: normal; }
 .tag-picture .mem.frame { fill: none; stroke: var(--ink); stroke-width: 1; }
 .tag-picture .limit { stroke: var(--ink); stroke-dasharray: 3 2; }
 .tag-picture .word { stroke: #fff; stroke-width: 0.75; }

@@ -1,0 +1,110 @@
+{
+ "_comment": "Common RAIN RFID (UHF, Gen2) chips and their memory in bits, each from its maker's document named in source (backlog 8.13 a). EPC bits exclude the StoredCRC and StoredPC; epcMaxBits: the EPC grown into user memory.",
+ "chips": [
+  {
+   "id": "impinj-m730",
+   "maker": "Impinj",
+   "name": "M730",
+   "epcBits": 128,
+   "userBits": 0,
+   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table"
+  },
+  {
+   "id": "impinj-m750",
+   "maker": "Impinj",
+   "name": "M750",
+   "epcBits": 96,
+   "userBits": 32,
+   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table"
+  },
+  {
+   "id": "impinj-m770",
+   "maker": "Impinj",
+   "name": "M770",
+   "epcBits": 128,
+   "userBits": 32,
+   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table"
+  },
+  {
+   "id": "impinj-m775",
+   "maker": "Impinj",
+   "name": "M775",
+   "epcBits": 128,
+   "userBits": 32,
+   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table"
+  },
+  {
+   "id": "impinj-m780",
+   "maker": "Impinj",
+   "name": "M780",
+   "epcBits": 496,
+   "userBits": 128,
+   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table"
+  },
+  {
+   "id": "impinj-m781",
+   "maker": "Impinj",
+   "name": "M781",
+   "epcBits": 128,
+   "userBits": 512,
+   "source": "Impinj, M700 Series tag chips product brief (Impinj-ProductBrief-M700-combined-SpecTable-010325), specifications table"
+  },
+  {
+   "id": "impinj-m830",
+   "maker": "Impinj",
+   "name": "M830",
+   "epcBits": 128,
+   "userBits": 0,
+   "source": "Impinj, M800 Series product brief (Impinj-ProductBrief-M800-Series-SpecTable-120224), specifications table"
+  },
+  {
+   "id": "impinj-m850",
+   "maker": "Impinj",
+   "name": "M850",
+   "epcBits": 96,
+   "userBits": 32,
+   "source": "Impinj, M800 Series product brief (Impinj-ProductBrief-M800-Series-SpecTable-120224), specifications table"
+  },
+  {
+   "id": "nxp-ucode-8",
+   "maker": "NXP",
+   "name": "UCODE 8",
+   "epcBits": 128,
+   "userBits": 0,
+   "source": "NXP, UCODE 8/8m product data sheet SL3S1205_15, Rev. 3.6, 2 December 2021, tables 6 and 7"
+  },
+  {
+   "id": "nxp-ucode-8m",
+   "maker": "NXP",
+   "name": "UCODE 8m",
+   "epcBits": 96,
+   "userBits": 32,
+   "source": "NXP, UCODE 8/8m product data sheet SL3S1205_15, Rev. 3.6, 2 December 2021, tables 6 and 7"
+  },
+  {
+   "id": "nxp-ucode-9",
+   "maker": "NXP",
+   "name": "UCODE 9",
+   "epcBits": 96,
+   "userBits": 0,
+   "source": "NXP, UCODE 9 product data sheet SL3S1206, Rev. 3.5, 12 February 2025, table 5"
+  },
+  {
+   "id": "nxp-ucode-9xe",
+   "maker": "NXP",
+   "name": "UCODE 9xe",
+   "epcBits": 128,
+   "userBits": 0,
+   "source": "NXP, UCODE 9xe product data sheet SL3S1216, Rev. 3.3, 12 February 2025, table 4"
+  },
+  {
+   "id": "alien-higgs-9",
+   "maker": "Alien",
+   "name": "Higgs 9",
+   "epcBits": 96,
+   "epcMaxBits": 496,
+   "userBits": 688,
+   "source": "Alien Technology, Higgs 9 data sheet (ALC-390), 21 February 2020, features and memory map"
+  }
+ ]
+}

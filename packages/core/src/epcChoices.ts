@@ -8,6 +8,7 @@ import { decodeEpcPlus, encodeEpcPlus, PLUS_KEYS, PRIORITISED_DATES } from "./ep
 import { gcpLengthOf, type GcpTable } from "./gcp.ts";
 import { normaliseKeyValue, type Identification } from "./identify.ts";
 import type { RfidTagRow } from "./rfidBatch.ts";
+import { chipMisfit, uhfChip } from "./tagChips.ts";
 import { EPC_MEMORY_LIMITS, epcBank, type EpcBank } from "./tagMemory.ts";
 
 export type EpcForm = "classic" | "+" | "++";
@@ -28,9 +29,11 @@ export interface EpcChoices {
   /** The StoredPC's user memory indicator and hazardous material attribute bit, as the RFID Studio's step 3 sets them. */
   umi: boolean;
   hazmat: boolean;
+  /** The UHF chip the tag will have, by its id in `UHF_CHIPS` (backlog 8.13 a); "" for any Gen2 tag. */
+  chip: string;
 }
 
-export const EPC_CHOICES: EpcChoices = { form: "classic", prefix: null, scheme: "", filter: null, date: "", withData: false, umi: false, hazmat: false };
+export const EPC_CHOICES: EpcChoices = { form: "classic", prefix: null, scheme: "", filter: null, date: "", withData: false, umi: false, hazmat: false, chip: "" };
 
 export interface EpcInput {
   id: Identification;
@@ -152,11 +155,15 @@ export function bankFor(result: EpcResult, choices: Pick<EpcChoices, "umi" | "ha
 
 /**
  * A row's tag (backlog 6.12 d): its bank with the StoredPC's bits, its identity and tag URIs (the tag URI with the
- * control fields the bits set), or why it has none: the EPC's message, or more than an EPC memory holds.
+ * control fields the bits set), or why it has none: the EPC's message, more than an EPC memory holds, or more than the
+ * chip chosen holds (backlog 8.13 a).
  */
-export function tagFor(row: number, result: EpcResult, choices: Pick<EpcChoices, "umi" | "hazmat">): RfidTagRow {
+export function tagFor(row: number, result: EpcResult, choices: Pick<EpcChoices, "umi" | "hazmat"> & Partial<Pick<EpcChoices, "chip">>): RfidTagRow {
   const bank = bankFor(result, choices);
   if (!bank) return { row, error: result.message ?? (epcBits(result) ? "More than the 496 bits (31 words) an EPC memory can hold." : "No EPC for this row.") };
+  const chip = uhfChip(choices.chip ?? "");
+  const misfit = chip && chipMisfit(chip, bank.bits);
+  if (misfit) return { row, error: misfit };
   const tagUri = result.epc?.tagUri;
   const identity = result.epc?.pureIdentity ?? result.link;
   return {

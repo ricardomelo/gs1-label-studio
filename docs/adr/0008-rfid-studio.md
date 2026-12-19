@@ -67,3 +67,40 @@ A: step 4's *read back* takes any of the forms C would, and step 1 accepts anyth
 - The start page's RFID card is no longer *coming soon* once item a is delivered.
 - The editor's EPC card and the RFID Studio share one component for the encoding, so that a fix reaches both.
 - Lock, kill and access passwords are not offered: a wrong one makes a tag unusable, and no test here can prove it.
+
+## 5. Amendment: the studio by kind of tag (backlog 8.13, 19 December 2026)
+
+The owner asked (18 December 2026) that UHF and NFC tags be told apart, each with its own information and
+requirements, and that the drawing follow the chip rather than the 496 bits Gen2's StoredPC allows (its Length counts
+at most 31 words; 464 bits with an XPC_W1): no common chip holds that much, and most hold 96 or 128 bits of EPC.
+
+**What differs.** A UHF (RAIN RFID, Gen2) tag is read metres away by a reader; it holds four banks: the reserved bank
+(a 32-bit kill password and, on most chips, a 32-bit access password), the EPC bank (StoredCRC, StoredPC and the
+EPC), the TID (the chip's maker, model and serial, written at the factory) and, on some chips, user memory. An NFC
+tag is read by touching a phone; what a GS1 tag carries there is the GS1 Digital Link URI as an NDEF URI record, not an
+EPC, on an NFC Forum Type 2 tag (NXP NTAG213, 215, 216: 144, 504 and 888 bytes of user memory) or Type 5 tag (NXP
+ICODE SLIX: 896 bits, 112 bytes; ICODE SLIX2: 2560 bits in 80 blocks, the last kept for a counter).
+
+**Chips, from their makers' documents.** Each figure is read from its maker's document, opened and cited in
+`packages/core/src/data/uhf_chips.json`, never from memory: Impinj's M700 Series product brief (M730 128 bits of EPC and
+no user memory, M750 96 and 32, M770 and M775 128 and 32, M780 496 and 128, M781 128 and 512) and M800 Series product
+brief (M830 128 and 0, M850 96 and 32); NXP's data sheets SL3S1205_15 Rev. 3.6 (UCODE 8 128 and 0, UCODE 8m 96 and 32;
+64 bits of reserved memory), SL3S1206 Rev. 3.5 (UCODE 9 96 and 0; a 32-bit kill password only) and SL3S1216 Rev. 3.3
+(UCODE 9xe 128 and 0); Alien's Higgs 9 data sheet of 21 February 2020 (a 96-bit EPC expandable to 496 bits by taking
+user memory, 688 bits of user memory); NXP's NTAG213/215/216 Rev. 3.2 (section 2.1), ICODE SLIX Rev. 3.4 (section 9.2)
+and ICODE SLIX2 Rev. 4.2 (section 2.2). The documents stay outside the repository.
+
+**Sub-items** (under the owner's rule, the recommended split; open to change):
+
+- **a — the UHF chip** (mock-up A of two, as Playwright screenshots of the application in Portuguese: a list *The
+  tag's chip* above the drawing; B, a table of every chip with whether it holds the EPC, pushed the memory far down and
+  was set aside). Any Gen2 tag, as before, or a chip by maker: the bar becomes the chip's EPC memory, what the EPC
+  leaves free hatched, the user memory drawn below; an EPC the chip cannot hold is refused with the reason and the
+  chips that hold it, and in bulk the row is left out with it. The chip is kept with the encoding's choices (`chip`),
+  so that every row of a bulk run is checked against it.
+- **b — the kind of tag and NFC by chip**: *UHF* or *NFC* at the top of step 3. NFC draws an NFC tag with the NDEF
+  message's bytes (the URI record in its TLV, as a Type 2 or Type 5 tag holds it) against the chip's user memory, and
+  step 4 leads with writing the NFC tag; the UHF printer and the EPC's forms are UHF's.
+- **c — the reserved bank and locking**: drawn and explained (the kill and access passwords, what locking a bank does),
+  but still not written: section 4 holds, a wrong password or lock makes a tag unusable, and there is no printer here
+  to prove ZPL's `^RL` or a password written by `^RF` (ADR 0002). Offered as a native command only once a test does.

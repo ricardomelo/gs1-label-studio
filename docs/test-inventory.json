@@ -11479,6 +11479,46 @@
    "area": "In bulk: rows, the report, sequences, generation"
   },
   {
+   "program": "tagChips",
+   "file": "packages/core/test/tagChips.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "UHF_CHIPS › gives each chip's EPC and user memory as its maker's document does",
+     "status": "passed"
+    },
+    {
+     "name": "UHF_CHIPS › names each chip's source and keeps its ids unique",
+     "status": "passed"
+    },
+    {
+     "name": "chipHolds, chipsHolding, chipLayout and chipMisfit › fits an EPC zero-filled to the word into the chip's EPC memory",
+     "status": "passed"
+    },
+    {
+     "name": "chipHolds, chipsHolding, chipLayout and chipMisfit › names the chips that hold a long EPC: SGTIN-198's 208 bits only on the M780 and the Higgs 9",
+     "status": "passed"
+    },
+    {
+     "name": "chipHolds, chipsHolding, chipLayout and chipMisfit › lays the bank out: the EPC's words, the memory left free, the user memory",
+     "status": "passed"
+    },
+    {
+     "name": "chipHolds, chipsHolding, chipLayout and chipMisfit › says why an EPC does not fit",
+     "status": "passed"
+    },
+    {
+     "name": "tagFor with a chip › leaves a row out when its EPC does not fit the chip chosen, with the reason",
+     "status": "passed"
+    },
+    {
+     "name": "the chips' memory › is whole 16-bit words, so that an EPC fits by its bits alone",
+     "status": "passed"
+    }
+   ],
+   "area": "RFID, NFC and digital signatures"
+  },
+  {
    "program": "tagMemory",
    "file": "packages/core/test/tagMemory.test.ts",
    "kind": "unit",
@@ -13481,6 +13521,15 @@
     },
     {
      "name": "the tag's picture takes the memory of the scheme chosen: SGTIN-198's 208 bits",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "the tag's chip sizes the picture: its EPC memory left free, its user memory, and an EPC it cannot hold refused (8.13 a)",
      "status": "listed",
      "projects": [
       "desktop",
