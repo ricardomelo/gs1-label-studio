@@ -4,6 +4,7 @@ import { Segmented } from "./Segmented.tsx";
 import { EpcControls, EpcFacts, nfcChoices, type EpcChoices, type useEpc } from "./EpcSection.tsx";
 import { formatNumber, t } from "./i18n.ts";
 import { NfcWriter } from "./NfcWriter.tsx";
+import { EpcBlocks } from "./EpcBlocks.tsx";
 
 // The RFID Studio (backlog 6.12, ADR 0008, option A of the ideation round): the editor's step 1, then three steps of
 // its own in the places the label's take: 2 the encoding where step 2's question is, 3 the tag's memory where the
@@ -144,6 +145,7 @@ export function RfidTagCard({ epc, choices, onChoices, uri, download, more, chil
               </fieldset>
             </>
           )}
+          <EpcBlocks epc={epc} />
           <EpcFacts epc={epc} />
         </div>
         <div className="rfid-write" data-pane="export" data-beside="">

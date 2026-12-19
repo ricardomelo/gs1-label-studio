@@ -225,3 +225,31 @@ test("the RFID Studio starts on a GTIN with a serial number and gives its EPC at
   await page.goto("/#/label");
   await expect(page.getByText("(01)09506000134376(10)B42(17)271231").first()).toBeAttached();
 });
+
+test("the EPC in blocks: the key's digits coloured, the bits as a bar and a table of each block (8.15)", async ({ page }) => {
+  await page.goto("/#/rfid");
+  await show(page, "Tag");
+  const blocks = page.getByRole("region", { name: "The EPC in blocks" });
+  // the owner's course: the indicator digit, the company prefix, the item reference and the check digit left out
+  await expect(blocks.getByLabel("The key's digits").locator(".part")).toHaveText(["0", "9506000", "13437", "6"]);
+  await expect(blocks).toContainText("The check digit is not in the EPC");
+  const rows = blocks.getByRole("table").getByRole("row");
+  await expect(rows).toHaveCount(7);
+  await expect(rows.nth(1)).toContainText(/Header\s*8\s*30\s*SGTIN-96/);
+  await expect(rows.nth(3)).toContainText(/Partition\s*3\s*5\s*a 7-digit company prefix/);
+  await expect(rows.nth(4)).toContainText(/Company prefix\s*24\s*9506000/);
+  await expect(rows.nth(5)).toContainText(/Reference\s*20\s*013437/);
+  await expect(rows.nth(6)).toContainText(/Serial number\s*38\s*6789/);
+  // the bar's blocks as wide as their bits
+  const bar = blocks.getByRole("img", { name: "The EPC's 96 bits in blocks" });
+  const widths = await bar.locator(".block").evaluateAll((spans) => spans.map((s) => s.getBoundingClientRect().width));
+  const whole = widths.reduce((a, b) => a + b, 0);
+  expect(widths[3]! / whole).toBeCloseTo(24 / 96, 1);
+  expect(widths[5]! / whole).toBeCloseTo(38 / 96, 1);
+  // an EPC+ has no classic blocks
+  await show(page, "Encoding");
+  await page.getByRole("radio", { name: "EPC+", exact: true }).click();
+  await show(page, "Tag");
+  await expect(page.locator(".rfid-tag")).toContainText("GS1 Digital Link URI it carries");
+  await expect(blocks).toHaveCount(0);
+});

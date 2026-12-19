@@ -125,7 +125,35 @@ export interface Epc {
   base64: string;
   tagUri: string;
   pureIdentity: string;
+  /** The binary string's blocks, in order (backlog 8.15): they cover `bits` from its first bit to its last. */
+  blocks: EpcBlock[];
 }
+
+/**
+ * What a block of an EPC's binary string is: the header (the scheme), the filter, the partition (the company prefix's
+ * length), the GS1 Company Prefix, the key's reference (item, serial, location, document type, asset…), the serial
+ * component, an ITIP's piece and total, the zeros that end a CPI's characters or fill a 96-bit SSCC, GSRN or GSRNP.
+ */
+export type EpcBlockKind = "header" | "filter" | "partition" | "companyPrefix" | "reference" | "serial" | "piece" | "total" | "terminator" | "reserved";
+
+export interface EpcBlock {
+  kind: EpcBlockKind;
+  /** The TDT artefacts' field name (itemref, serialref, cpiserial…); absent for the grammar's literal bits. */
+  field?: string;
+  /** Its first bit in the binary string, from 0. */
+  start: number;
+  bits: string;
+  /**
+   * What the bits say: the header in hexadecimal, a number in decimal, the company prefix and a reference with their
+   * leading zeros, a serial's characters; a serial component prepended with 1 (SGCN) without its 1.
+   */
+  value: string;
+}
+
+const BLOCK_KINDS: Record<string, EpcBlockKind> = {
+  filter: "filter", gs1companyprefix: "companyPrefix", serial: "serial", cpiserial: "serial", prependedserial: "serial",
+  piece: "piece", total: "total",
+};
 
 function hexOf(bits: string, boundary = 4): string {
   const padded = bits + "0".repeat((boundary - (bits.length % boundary)) % boundary);
@@ -234,13 +262,23 @@ function characters(text: string, compaction: string): string | null {
   return null;
 }
 
-/** The BINARY grammar filled in, or null when a value does not fit its field. */
-function binary(opt: EpcOption, values: Record<string, string>): string | null {
+/** The BINARY grammar filled in, with its blocks, or null when a value does not fit its field. */
+function binary(opt: EpcOption, values: Record<string, string>): { bits: string; blocks: EpcBlock[] } | null {
   const fields = Object.fromEntries(opt.fields.map((f) => [f.name, f]));
+  const all = tokens(opt.grammar);
+  const blocks: EpcBlock[] = [];
   let bits = "";
-  for (const [literal, token] of tokens(opt.grammar)) {
+  const block = (kind: EpcBlockKind, part: string, value: string, field?: string) => {
+    blocks.push({ kind, ...(field ? { field } : {}), start: bits.length, bits: part, value });
+    bits += part;
+  };
+  for (const [index, [literal, token]] of all.entries()) {
     if (literal) {
-      bits += token;
+      // the first literal is the header; the one after the filter the partition; zeros elsewhere end a CPI's
+      // characters or fill a 96-bit scheme
+      if (index === 0) block("header", token, parseInt(token, 2).toString(16).toUpperCase().padStart(2, "0"));
+      else if (all[index - 1]?.[1] === "filter") block("partition", token, String(parseInt(token, 2)));
+      else block(index === all.length - 1 ? "reserved" : "terminator", token, "0");
       continue;
     }
     const spec = fields[token]!;
@@ -249,7 +287,7 @@ function binary(opt: EpcOption, values: Record<string, string>): string | null {
     if (spec.compaction) {
       const part = characters(value, spec.compaction);
       if (part === null || !value || (length !== null && part.length > length)) return null;
-      bits += length ? part.padEnd(length, "0") : part;
+      block(BLOCK_KINDS[token] ?? "reference", length ? part.padEnd(length, "0") : part, value, token);
       continue;
     }
     if (value && !isDigits(value)) return null;
@@ -260,9 +298,10 @@ function binary(opt: EpcOption, values: Record<string, string>): string | null {
     const minimum = BigInt(spec.decimalMinimum ?? "0");
     const maximum = spec.decimalMaximum !== undefined ? BigInt(spec.decimalMaximum) : 2n ** BigInt(length!) - 1n;
     if (!(minimum <= number && number <= maximum) || number >= 2n ** BigInt(length!)) return null;
-    bits += number.toString(2).padStart(length!, "0");
+    const shown = token === "prependedserial" ? (values.serial ?? value.slice(1)) : value;
+    block(BLOCK_KINDS[token] ?? "reference", number.toString(2).padStart(length!, "0"), shown, token);
   }
-  return pyMatch(opt.pattern, bits) ? bits : null;
+  return pyMatch(opt.pattern, bits) ? { bits, blocks } : null;
 }
 
 /**
@@ -349,14 +388,15 @@ export function encodeEpc(
     try {
       run(link, "EXTRACT", values);
       run(levels.BINARY, "FORMAT", values);
-      const bits = binary(option(levels.BINARY, key)!, values);
-      if (bits === null) continue;
+      const filled = binary(option(levels.BINARY, key)!, values);
+      if (filled === null) continue;
+      const { bits, blocks } = filled;
       const tagUri = text(levels.TAG_ENCODING, key, values);
       const pureIdentity = text(levels.PURE_IDENTITY, key, values);
       if (!tagUri || !pureIdentity) continue;
       return {
         scheme: name.toLowerCase(), filter, bits, hex: hexOf(bits, 16), linkHex: hexOf(bits), base64: base64Of(bits),
-        tagUri, pureIdentity,
+        tagUri, pureIdentity, blocks,
       };
     } catch {
       continue; // a rule that cannot apply to these values: the next scheme
@@ -382,6 +422,39 @@ export function encodeEpc(
  * extension digit and a GRAI's filler zero. */
 export function companyPart(ai: string, value: string): string {
   return ["01", "8006", "00", "8003"].includes(ai) ? value.slice(1) : value;
+}
+
+/** What a digit of a key is to its EPC (backlog 8.15), as the owner's course colours them. */
+export type KeyPartKind = "indicator" | "extension" | "filler" | "companyPrefix" | "reference" | "check" | "serial" | "piece" | "total";
+
+/** The digits of the fixed part of the key that the check digit closes, after the company part starts. */
+const CHECKED: Record<string, number> = { "01": 13, "8006": 13, "00": 17, "414": 13, "8018": 18, "8017": 18, "253": 13, "255": 13, "8003": 13 };
+
+/**
+ * A key value cut as its EPC takes it (backlog 8.15): a GTIN's or ITIP's indicator digit, an SSCC's extension digit,
+ * a GRAI's filler zero; the GS1 Company Prefix of `prefixLength` digits; the reference; the check digit, which no EPC
+ * carries; then an ITIP's piece and total, and the serial component of a GDTI, GCN or GRAI. A GIAI and a CPI have no
+ * check digit: the rest is their reference.
+ */
+export function keyParts(ai: string, value: string, prefixLength: number): { kind: KeyPartKind; text: string }[] {
+  const parts: { kind: KeyPartKind; text: string }[] = [];
+  const add = (kind: KeyPartKind, text: string) => text && parts.push({ kind, text });
+  const lead = value.length - companyPart(ai, value).length;
+  add(ai === "00" ? "extension" : ai === "8003" ? "filler" : "indicator", value.slice(0, lead));
+  add("companyPrefix", value.slice(lead, lead + prefixLength));
+  const fixed = CHECKED[ai];
+  if (fixed === undefined) {
+    add("reference", value.slice(lead + prefixLength));
+    return parts;
+  }
+  const end = lead + fixed;
+  add("reference", value.slice(lead + prefixLength, end - 1));
+  add("check", value.slice(end - 1, end));
+  if (ai === "8006") {
+    add("piece", value.slice(end, end + 2));
+    add("total", value.slice(end + 2, end + 4));
+  } else add("serial", value.slice(end));
+  return parts;
 }
 
 let loaded: Promise<Record<string, EpcScheme>> | undefined;

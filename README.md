@@ -1067,7 +1067,11 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   coloured by block. Inputs: the owner's RFID courses and the GS1 US diagram in Drive (`references`; copyrighted,
   never in the repository), to be read for how they lay the data out. The RFID Studio starts with a GTIN and a serial
   number. — *the start done 19 December 2026 at the owner's request: a GTIN with serial 6789 and a 7-digit prefix
-  (the label's example, with a batch and a date, gave no EPC); the blocks still to do.*
+  (the label's example, with a batch and a date, gave no EPC). Done 19 December 2026 (mock-up A of two; B, a card a
+  block with its bits coloured, read less well than a table): in the RFID Studio's step 3, the key's digits coloured
+  as the course does (the check digit struck through: no EPC carries it), a bar of the binary string's blocks as wide
+  as their bits and a table of each block's bits, value and binary (the binary hidden on a phone); the core gives
+  `Epc.blocks` from the TDT BINARY grammar and `keyParts`. An EPC+ is shown as before.*
 - 8.16 A GS1 Digital Link URI as non-HRI text (S to M): General Specifications 4.14, rule 3: the URI may be printed
   near its symbol as text that is not human readable interpretation; an option of the label's text (6.11), with its
   size and place.

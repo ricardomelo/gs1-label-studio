@@ -254,6 +254,10 @@ export {
   urlEscape,
   urnEscape,
   type Epc,
+  type EpcBlock,
+  type EpcBlockKind,
+  keyParts,
+  type KeyPartKind,
   type EpcScheme,
 } from "./epc.ts";
 export { aidcRow, decodeEpcPlus, epcCarries, encodeEpcPlus, PLUS_KEYS, PRIORITISED_DATES, type DecodedEpcPlus, type EpcPlus, type EpcPlusElements, type EpcPlusOptions, type EpcPlusScheme } from "./epcPlus.ts";

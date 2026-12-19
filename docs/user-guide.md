@@ -892,8 +892,12 @@ and a company prefix of 7 digits, so its EPC shows at once; the Label Studio's e
    the tag computes it itself, shown so that you can compare it with what a reader returns), the **StoredPC** (orange;
    its Length counts the EPC's 16-bit words) and the **EPC** (blue), zero-filled to the word. Under **Control bits in the
    StoredPC**, *Hazardous material* sets the attribute bit x01 (Gen2 version 1 tags) and *User memory holds data* the
-   user memory indicator; both change the StoredPC and its CRC. The EPC's forms follow (hexadecimal, base 64, URIs,
-   links for NFC).
+   user memory indicator; both change the StoredPC and its CRC. **The EPC in blocks** follows for a classic EPC: the
+   key's digits coloured by what the EPC makes of them (a GTIN's indicator digit goes in front of the item reference;
+   the check digit, struck through, is not in the EPC), a bar of the binary string's blocks as wide as their bits, and
+   a table of each block — header, filter value, partition, company prefix, reference, serial number (an ITIP's piece
+   and total, the zeros that fill a 96-bit SSCC) — with its bits, its value and, on a computer, its binary. Then the
+   EPC's forms (hexadecimal, base 64, URIs, links for NFC).
 4. **Writing and reading back**: a browser cannot write or read a UHF tag, so this step gives what an encoder or an RFID
    printer takes:
 

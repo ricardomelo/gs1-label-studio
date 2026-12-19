@@ -2618,6 +2618,214 @@
     {
      "name": "a classic EPC read back from its hexadecimal or its URIs › reads TDS's own examples",
      "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"12345\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"12345\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"12345\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"12345\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"12345\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"12345\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"12345\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"S1001\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"S1001\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"S1001\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"S1001\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"S1001\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"S1001\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"012\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"274877906943\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"274877906944\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"ABCDEFGHIJKLMNOPQRST\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"21\":\"a/b%c&d\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (01) 09506000134376 {\"10\":\"B42\",\"21\":\"7\",\"22\":\"V1\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (00) 106141411234567897 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (00) 106141411234567897 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (00) 106141411234567897 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (00) 106141411234567897 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (00) 106141411234567897 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (00) 106141411234567897 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (00) 106141411234567897 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (00) 106141411234567897 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (00) 106141411234567897 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (00) 106141411234567897 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (00) 106141411234567897 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (00) 106141411234567897 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (00) 106141411234567897 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (00) 106141411234567897 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (414) 9506000134376 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (414) 9506000134376 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (414) 9506000134376 {\"254\":\"123\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (414) 9506000134376 {\"254\":\"A-1\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (8003) 09506000134376123 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (8003) 09506000134376123 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (8003) 09506000134376ABC {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (8004) 950600012345 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (8004) 9506000ABC-12 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (8018) 950600013437612342 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (8017) 950600013437612342 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (253) 9506000134376123 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (253) 9506000134376ABC {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (255) 9506000134376123 {} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (8010) 9506000ABC-1 {\"8011\":\"123\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (8006) 095060001343760102 {\"21\":\"1\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts (8006) 095060001343760102 {\"21\":\"XY\"} into blocks that make up its bits",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › names each block of an SGTIN-96, an SGTIN-198, an SSCC-96, a CPI-var, an SGCN-96 and an ITIP-110",
+     "status": "passed"
+    },
+    {
+     "name": "the EPC in blocks › cuts a key's digits as its EPC takes them",
+     "status": "passed"
     }
    ],
    "area": "RFID, NFC and digital signatures"
@@ -13327,6 +13535,15 @@
     },
     {
      "name": "the RFID Studio starts on a GTIN with a serial number and gives its EPC at once; the label keeps its own example",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "the EPC in blocks: the key's digits coloured, the bits as a bar and a table of each block (8.15)",
      "status": "listed",
      "projects": [
       "desktop",

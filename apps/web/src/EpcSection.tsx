@@ -70,7 +70,7 @@ export function useEpc(input: EpcInput, load = true) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [schemes, id.key, id.value, JSON.stringify(id.qualifiers), JSON.stringify(id.attributes), stem, gcp, JSON.stringify(elements), JSON.stringify(choices), locale()],
   );
-  return { ...epc, schemes, key: id.key };
+  return { ...epc, schemes, key: id.key, value: id.value };
 }
 
 /**

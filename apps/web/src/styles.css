@@ -904,3 +904,28 @@ fieldset.pc-bits input { width: auto; }
 .read-back h3 { font-size: 15px; margin: 16px 0 6px; }
 .read-back input { width: 100%; box-sizing: border-box; }
 .read-back .ok { color: #1b7a3a; }
+
+/* The EPC in blocks (backlog 8.15) */
+.epc-blocks { --b-header: #8a94a6; --b-filter: #f26334; --b-partition: #b28704; --b-gcp: #002c6c; --b-ref: #2e7d32; --b-serial: #7b1fa2; --b-more: #00838f; --b-zero: #c9d3e6; margin: 12px 0; max-width: 640px; }
+@media (prefers-color-scheme: dark) { .epc-blocks { --b-gcp: #8ab4f8; --b-ref: #81c784; --b-serial: #ce93d8; --b-more: #4dd0e1; --b-zero: #4a5568; } }
+.epc-blocks h3 { margin: 4px 0; }
+.epc-blocks .k-header { --c: var(--b-header); } .epc-blocks .k-filter { --c: var(--b-filter); } .epc-blocks .k-partition { --c: var(--b-partition); }
+.epc-blocks .k-companyPrefix { --c: var(--b-gcp); } .epc-blocks .k-reference { --c: var(--b-ref); } .epc-blocks .k-serial { --c: var(--b-serial); }
+.epc-blocks .k-piece, .epc-blocks .k-total { --c: var(--b-more); } .epc-blocks .k-terminator, .epc-blocks .k-reserved { --c: var(--b-zero); }
+.epc-blocks .k-indicator, .epc-blocks .k-extension, .epc-blocks .k-filler { --c: var(--b-filter); } .epc-blocks .k-check { --c: #c62828; }
+.key-parts { font: 600 22px/1.3 ui-monospace, Menlo, Consolas, monospace; margin: 4px 0; overflow-wrap: anywhere; }
+.key-parts .part { color: var(--c); }
+.key-parts .part.k-check { text-decoration: line-through; }
+.key-parts .part + .part { margin-left: 4px; }
+.epc-blocks .legend .key { background: var(--c); margin-left: 0; }
+.block-bar { display: flex; height: 26px; border: 1px solid var(--ink); border-radius: 3px; overflow: hidden; margin: 8px 0; }
+.block-bar .block { background: var(--c); color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; min-width: 14px; flex-basis: 0; }
+.block-bar .block.k-terminator, .block-bar .block.k-reserved { color: var(--ink); }
+table.blocks { border-collapse: collapse; width: 100%; font-size: 13px; }
+table.blocks th, table.blocks td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.blocks td.num { text-align: right; }
+table.blocks td:first-child { border-left: 4px solid var(--c); white-space: nowrap; }
+table.blocks .key { display: none; }
+table.blocks .binary code { font-size: 11px; overflow-wrap: anywhere; word-break: break-all; }
+@media (max-width: 600px) { table.blocks .binary { display: none; } }
+.epc-blocks .small { color: var(--muted); }

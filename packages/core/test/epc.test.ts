@@ -12,6 +12,7 @@ import {
   gcpLengthOf,
   GcpTable,
   KEY_SCHEMES,
+  keyParts,
   parseGcpTable,
   type EpcScheme,
 } from "../src/index.ts";
@@ -167,5 +168,54 @@ describe("a classic EPC read back from its hexadecimal or its URIs", () => {
       scheme: "sgtin-96", filter: 3, prefixLength: 7, tagUri: "urn:epc:tag:sgtin-96:3.0614141.812345.6789",
       elements: [["01", "80614141123458"], ["21", "6789"]],
     });
+  });
+});
+
+// Backlog 8.15: the binary string in blocks, as the owner's RFID course and GS1 US's encoder show it.
+describe("the EPC in blocks", () => {
+  it.each(reference.encodings.filter((c) => !("error" in c[5])))("cuts (%s) %s %j into blocks that make up its bits", (key, value, qualifiers, length, filter) => {
+    const e = encodeEpc(schemes, key, value, qualifiers, length, filter);
+    expect(e.blocks.map((b) => b.bits).join("")).toBe(e.bits);
+    let at = 0;
+    for (const b of e.blocks) {
+      expect(b.start).toBe(at);
+      at += b.bits.length;
+    }
+    const [header, filterBlock, partition, prefix] = e.blocks;
+    expect(header).toMatchObject({ kind: "header", value: e.linkHex.slice(0, 2).toUpperCase() });
+    expect(filterBlock).toMatchObject({ kind: "filter", value: String(filter) });
+    expect(partition!.kind).toBe("partition");
+    expect(prefix).toMatchObject({ kind: "companyPrefix", value: companyPart(key, value).slice(0, length) });
+    // a block's bits say its value: a number, or characters of 7 bits (6 for a CPI's reference) until a zero
+    for (const b of e.blocks.filter((b) => b.field && b.field !== "prependedserial")) {
+      const size = b.field === "comppartref" ? 6 : 7;
+      const chars = (b.bits.match(new RegExp(`.{${size}}`, "g")) ?? []).map((c) => parseInt(c, 2)).filter((c) => c > 0);
+      const text = String.fromCharCode(...chars.map((c) => (size === 6 && c < 0x20 ? c | 0x40 : c)));
+      expect(/^\d+$/.test(b.value) && BigInt(`0b${b.bits}`) === BigInt(b.value) ? b.value : text).toBe(b.value);
+    }
+  });
+
+  it("names each block of an SGTIN-96, an SGTIN-198, an SSCC-96, a CPI-var, an SGCN-96 and an ITIP-110", () => {
+    const blocks = (ai: string, v: string, q: Record<string, string>, only?: string) =>
+      encodeEpc(schemes, ai, v, q, 7, 1, only).blocks.map((b) => [b.kind, b.bits.length, b.value]);
+    expect(blocks("01", "09506000134376", { "21": "6789" })).toEqual([
+      ["header", 8, "30"], ["filter", 3, "1"], ["partition", 3, "5"], ["companyPrefix", 24, "9506000"], ["reference", 20, "013437"], ["serial", 38, "6789"],
+    ]);
+    expect(blocks("01", "09506000134376", { "21": "6789" }, "sgtin-198").at(-1)).toEqual(["serial", 140, "6789"]);
+    expect(blocks("00", "095060001343769999", {}).slice(4)).toEqual([["reference", 34, "0134376999"], ["reserved", 24, "0"]]);
+    expect(blocks("8010", "95060001A", { "8011": "5" }).slice(4)).toEqual([["reference", 12, "1A"], ["terminator", 6, "0"], ["serial", 40, "5"]]);
+    // an SGCN's serial is written prepended with 1; its block shows the serial
+    expect(blocks("255", "9506000134357123", {}).at(-1)).toEqual(["serial", 41, "123"]);
+    expect(blocks("8006", "095060001343760102", { "21": "1" }).slice(5)).toEqual([["piece", 7, "01"], ["total", 7, "02"], ["serial", 38, "1"]]);
+  });
+
+  it("cuts a key's digits as its EPC takes them", () => {
+    const cut = (ai: string, v: string, n: number) => keyParts(ai, v, n).map((p) => `${p.kind}:${p.text}`);
+    expect(cut("01", "09506000134376", 7)).toEqual(["indicator:0", "companyPrefix:9506000", "reference:13437", "check:6"]);
+    expect(cut("00", "095060001343769995", 7)).toEqual(["extension:0", "companyPrefix:9506000", "reference:134376999", "check:5"]);
+    expect(cut("8003", "0950600013435212345", 7)).toEqual(["filler:0", "companyPrefix:9506000", "reference:13435", "check:2", "serial:12345"]);
+    expect(cut("8006", "095060001343760102", 7)).toEqual(["indicator:0", "companyPrefix:9506000", "reference:13437", "check:6", "piece:01", "total:02"]);
+    expect(cut("414", "9506000134352", 9)).toEqual(["companyPrefix:950600013", "reference:435", "check:2"]);
+    expect(cut("8004", "9506000ABC", 7)).toEqual(["companyPrefix:9506000", "reference:ABC"]);
   });
 });
