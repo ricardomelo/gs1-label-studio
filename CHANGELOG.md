@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Web, core: the RFID Studio's step 3 asks the kind of tag. A UHF (RAIN RFID) tag's chip can be chosen among thirteen
+  common chips (Impinj, NXP, Alien) with their EPC and user memory from their makers' data sheets: the drawing shows
+  the chip's EPC memory and what is left free, and its user memory; an EPC the chip cannot hold is refused with the
+  chips that hold it (backlog 8.13 a). An NFC tag draws the NDEF message with its TLVs in the user memory of an NXP
+  NTAG213, 215, 216, ICODE SLIX or SLIX2, says when it does not fit, and step 4 leads with writing it (backlog 8.13 b).
+
 ## 1.5.0 — 2026-12-19
 
 - Web, core: the RFID Studio's step 3 shows the EPC in blocks, as the owner's RFID course does: the key's digits

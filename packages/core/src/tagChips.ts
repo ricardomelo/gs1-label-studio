@@ -1,4 +1,5 @@
 import data from "./data/uhf_chips.json";
+import nfcData from "./data/nfc_chips.json";
 
 // The chips of RAIN RFID (UHF, Gen2) tags and their memory (backlog 8.13 a, ADR 0008 section 5): the RFID Studio's
 // step 3 draws the tag the person will buy, its EPC bank as large as the chip's and its user memory, and says when the
@@ -61,4 +62,64 @@ export function chipMisfit(chip: UhfChip, bits: number): string | null {
   const name = chipName(chip);
   const limit = chipEpcLimit(chip);
   return `An EPC of ${bits} bits does not fit the ${name}'s ${limit} bits of EPC memory.`;
+}
+
+/** An NFC chip's user memory as its maker's data sheet gives it (backlog 8.13 b). */
+export interface NfcChip {
+  /** The id kept in the choices, such as nxp-ntag213. */
+  id: string;
+  maker: string;
+  name: string;
+  /** The NFC Forum tag type: 2 (ISO/IEC 14443 A, NTAG) or 5 (ISO/IEC 15693, ICODE). */
+  type: number;
+  /** The user memory in bytes, where the NDEF message goes. */
+  userBytes: number;
+  /** Bytes of the user memory the chip is delivered with before the NDEF TLV (NTAG213's lock control TLV). */
+  presetBytes: number;
+  source: string;
+}
+
+/** Common NFC chips (data/nfc_chips.json: their figures and each one's source). */
+export const NFC_CHIPS: readonly NfcChip[] = nfcData.chips;
+
+/** The NFC chip by its id; undefined for "" (any NFC tag) or an id not listed. */
+export const nfcChip = (id: string): NfcChip | undefined => NFC_CHIPS.find((chip) => chip.id === id);
+
+/** An NDEF message as an NFC tag's user memory holds it, in bytes. */
+export interface NdefLayout {
+  /** A Type 5 tag's capability container, in its first block (NFC Forum Type 5 Tag); a Type 2 tag's is outside. */
+  cc: number;
+  /** The TLVs the chip is delivered with (NTAG213's lock control TLV). */
+  preset: number;
+  /** The NDEF message TLV's type and length: 2 bytes, 4 from 255 bytes of message. */
+  tlv: number;
+  message: number;
+  /** The terminator TLV, FEh. */
+  terminator: number;
+  /** All of them. */
+  used: number;
+  /** The user memory, null for any tag. */
+  memory: number | null;
+}
+
+/**
+ * The bytes an NDEF message takes on an NFC tag (NFC Forum Type 2 and Type 5 Tag specifications): the NDEF message TLV
+ * (03h, its length in 1 byte or in 3 from 255 bytes), the message, the terminator TLV FEh; on a Type 5 tag the
+ * capability container's 4 bytes first. NXP's NTAG data sheet shows the same at delivery: 03h 00h FEh after NTAG213's
+ * lock control TLV (tables 5 to 7).
+ */
+export function ndefLayout(messageBytes: number, chip?: NfcChip): NdefLayout {
+  const cc = chip?.type === 5 ? 4 : 0;
+  const preset = chip?.presetBytes ?? 0;
+  const tlv = messageBytes < 255 ? 2 : 4;
+  return { cc, preset, tlv, message: messageBytes, terminator: 1, used: cc + preset + tlv + messageBytes + 1, memory: chip?.userBytes ?? null };
+}
+
+/** Why an NDEF message does not fit the NFC chip, in English (translated where it is shown); null when it fits. */
+export function nfcMisfit(chip: NfcChip, messageBytes: number): string | null {
+  const { used } = ndefLayout(messageBytes, chip);
+  if (used <= chip.userBytes) return null;
+  const name = `${chip.maker} ${chip.name}`;
+  const memory = chip.userBytes;
+  return `The NDEF message takes ${used} bytes: more than the ${name}'s ${memory} bytes of user memory.`;
 }

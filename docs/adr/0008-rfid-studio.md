@@ -98,7 +98,8 @@ and ICODE SLIX2 Rev. 4.2 (section 2.2). The documents stay outside the repositor
   leaves free hatched, the user memory drawn below; an EPC the chip cannot hold is refused with the reason and the
   chips that hold it, and in bulk the row is left out with it. The chip is kept with the encoding's choices (`chip`),
   so that every row of a bulk run is checked against it.
-- **b — the kind of tag and NFC by chip**: *UHF* or *NFC* at the top of step 3. NFC draws an NFC tag with the NDEF
+- **b — the kind of tag and NFC by chip** (delivered with a, the screen as a's mock-up showed it): *UHF* or *NFC*
+  at the top of step 3. NFC draws an NFC tag with the NDEF
   message's bytes (the URI record in its TLV, as a Type 2 or Type 5 tag holds it) against the chip's user memory, and
   step 4 leads with writing the NFC tag; the UHF printer and the EPC's forms are UHF's.
 - **c — the reserved bank and locking**: drawn and explained (the kill and access passwords, what locking a bank does),

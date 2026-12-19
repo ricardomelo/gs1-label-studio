@@ -11514,6 +11514,18 @@
     {
      "name": "the chips' memory › is whole 16-bit words, so that an EPC fits by its bits alone",
      "status": "passed"
+    },
+    {
+     "name": "NFC_CHIPS, ndefLayout and nfcMisfit (8.13 b) › gives each chip's tag type and user memory as NXP's data sheets do",
+     "status": "passed"
+    },
+    {
+     "name": "NFC_CHIPS, ndefLayout and nfcMisfit (8.13 b) › lays an NDEF message out as the tag holds it: CC on a Type 5, the preset TLVs, the message TLV, the terminator",
+     "status": "passed"
+    },
+    {
+     "name": "NFC_CHIPS, ndefLayout and nfcMisfit (8.13 b) › measures a GS1 Digital Link URI's message and says when a chip cannot hold it",
+     "status": "passed"
     }
    ],
    "area": "RFID, NFC and digital signatures"
@@ -13530,6 +13542,15 @@
     },
     {
      "name": "the tag's chip sizes the picture: its EPC memory left free, its user memory, and an EPC it cannot hold refused (8.13 a)",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "an NFC tag: the NDEF message in the chip's user memory, step 4 writing it, an ICODE SLIX too small for a long URI (8.13 b)",
      "status": "listed",
      "projects": [
       "desktop",

@@ -1555,5 +1555,20 @@
  "From the maker's data sheet:": "De la hoja de datos del fabricante:",
  "Choose the chip of the tags you will buy: the drawing then shows its EPC memory and its user memory.": "Elija el chip de las etiquetas que va a comprar: el dibujo muestra entonces su memoria EPC y su memoria de usuario.",
  "Chips that hold it: {chips}.": "Chips que lo admiten: {chips}.",
- "No chip listed here holds it.": "Ningún chip de esta lista lo admite."
+ "No chip listed here holds it.": "Ningún chip de esta lista lo admite.",
+ "Kind of tag": "Tipo de etiqueta",
+ "UHF (RAIN RFID)": "UHF (RAIN RFID)",
+ "Read metres away by an RFID reader; it holds the EPC.": "Se lee a metros con un lector RFID; guarda el EPC.",
+ "Read by touching a phone; it holds the GS1 Digital Link URI as an NDEF message, not an EPC.": "Se lee acercando un teléfono; guarda el URI GS1 Digital Link como mensaje NDEF, no un EPC.",
+ "Any NFC tag (sized by the message)": "Cualquier etiqueta NFC (del tamaño del mensaje)",
+ "{name}: NFC Forum Type {type}, {bytes} bytes of user memory": "{name}: NFC Forum Tipo {type}, {bytes} bytes de memoria de usuario",
+ "Choose the chip of the tags you will buy: the drawing then shows the message in its user memory.": "Elija el chip de las etiquetas que va a comprar: el dibujo muestra entonces el mensaje en su memoria de usuario.",
+ "An NFC tag and its user memory": "Una etiqueta NFC y su memoria de usuario",
+ "The NDEF message: {message} bytes, {used} with its TLVs": "El mensaje NDEF: {message} bytes, {used} con sus TLV",
+ "No URI for an NFC tag yet: complete step 1.": "Aún no hay URI para una etiqueta NFC: complete el paso 1.",
+ "Capability container (Type 5)": "Capability container (Tipo 5)",
+ "Lock control TLV, as delivered": "TLV de control de bloqueo, de fábrica",
+ "TLVs": "TLV",
+ "NDEF message": "Mensaje NDEF",
+ "An NFC tag carries the URI as an NDEF URI record, written by a phone or an NFC writer; step 4 writes it.": "Una etiqueta NFC lleva el URI como un registro URI NDEF, grabado por un teléfono o un grabador NFC; el paso 4 lo graba."
 }

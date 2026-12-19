@@ -1,0 +1,50 @@
+{
+ "_comment": "Common NFC chips for a GS1 Digital Link URI and their user memory in bytes, each from its maker's document named in source (backlog 8.13 b). presetBytes: TLVs the chip is delivered with before its NDEF TLV.",
+ "chips": [
+  {
+   "id": "nxp-ntag213",
+   "maker": "NXP",
+   "name": "NTAG213",
+   "type": 2,
+   "userBytes": 144,
+   "presetBytes": 5,
+   "source": "NXP, NTAG213/215/216 product data sheet, Rev. 3.2, 2 June 2015, section 2.1 and table 5 (a lock control TLV in pages 04h and 05h at delivery)"
+  },
+  {
+   "id": "nxp-ntag215",
+   "maker": "NXP",
+   "name": "NTAG215",
+   "type": 2,
+   "userBytes": 504,
+   "presetBytes": 0,
+   "source": "NXP, NTAG213/215/216 product data sheet, Rev. 3.2, 2 June 2015, section 2.1 and table 6"
+  },
+  {
+   "id": "nxp-ntag216",
+   "maker": "NXP",
+   "name": "NTAG216",
+   "type": 2,
+   "userBytes": 888,
+   "presetBytes": 0,
+   "source": "NXP, NTAG213/215/216 product data sheet, Rev. 3.2, 2 June 2015, section 2.1 and table 7"
+  },
+  {
+   "id": "nxp-icode-slix",
+   "maker": "NXP",
+   "name": "ICODE SLIX",
+   "type": 5,
+   "userBytes": 112,
+   "presetBytes": 0,
+   "source": "NXP, ICODE SLIX product data sheet SL2S2002_SL2S2102, Rev. 3.4, 10 August 2017, section 9.2 (28 blocks of 4 bytes)"
+  },
+  {
+   "id": "nxp-icode-slix2",
+   "maker": "NXP",
+   "name": "ICODE SLIX2",
+   "type": 5,
+   "userBytes": 316,
+   "presetBytes": 0,
+   "source": "NXP, ICODE SLIX2 product data sheet SL2S2602, Rev. 4.2, 1 December 2021, section 2.2 (80 blocks of 4 bytes, the last kept for the counter)"
+  }
+ ]
+}

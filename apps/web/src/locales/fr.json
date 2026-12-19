@@ -1555,5 +1555,20 @@
  "From the maker's data sheet:": "D'après la fiche technique du fabricant :",
  "Choose the chip of the tags you will buy: the drawing then shows its EPC memory and its user memory.": "Choisissez la puce des étiquettes que vous achèterez : le dessin montre alors sa mémoire EPC et sa mémoire utilisateur.",
  "Chips that hold it: {chips}.": "Puces qui le contiennent : {chips}.",
- "No chip listed here holds it.": "Aucune puce de cette liste ne le contient."
+ "No chip listed here holds it.": "Aucune puce de cette liste ne le contient.",
+ "Kind of tag": "Type d'étiquette",
+ "UHF (RAIN RFID)": "UHF (RAIN RFID)",
+ "Read metres away by an RFID reader; it holds the EPC.": "Lue à plusieurs mètres par un lecteur RFID ; elle contient l'EPC.",
+ "Read by touching a phone; it holds the GS1 Digital Link URI as an NDEF message, not an EPC.": "Lue en approchant un téléphone ; elle contient l'URI GS1 Digital Link en message NDEF, pas un EPC.",
+ "Any NFC tag (sized by the message)": "Toute étiquette NFC (à la taille du message)",
+ "{name}: NFC Forum Type {type}, {bytes} bytes of user memory": "{name} : NFC Forum Type {type}, {bytes} octets de mémoire utilisateur",
+ "Choose the chip of the tags you will buy: the drawing then shows the message in its user memory.": "Choisissez la puce des étiquettes que vous achèterez : le dessin montre alors le message dans sa mémoire utilisateur.",
+ "An NFC tag and its user memory": "Une étiquette NFC et sa mémoire utilisateur",
+ "The NDEF message: {message} bytes, {used} with its TLVs": "Le message NDEF : {message} octets, {used} avec ses TLV",
+ "No URI for an NFC tag yet: complete step 1.": "Pas encore d'URI pour une étiquette NFC : complétez l'étape 1.",
+ "Capability container (Type 5)": "Capability container (Type 5)",
+ "Lock control TLV, as delivered": "TLV de contrôle du verrouillage, d'usine",
+ "TLVs": "TLV",
+ "NDEF message": "Message NDEF",
+ "An NFC tag carries the URI as an NDEF URI record, written by a phone or an NFC writer; step 4 writes it.": "Une étiquette NFC porte l'URI en enregistrement URI NDEF, écrit par un téléphone ou un encodeur NFC ; l'étape 4 l'écrit."
 }

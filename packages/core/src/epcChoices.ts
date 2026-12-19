@@ -29,11 +29,13 @@ export interface EpcChoices {
   /** The StoredPC's user memory indicator and hazardous material attribute bit, as the RFID Studio's step 3 sets them. */
   umi: boolean;
   hazmat: boolean;
-  /** The UHF chip the tag will have, by its id in `UHF_CHIPS` (backlog 8.13 a); "" for any Gen2 tag. */
+  /** The kind of tag of the RFID Studio's step 3 (backlog 8.13 b): a UHF (RAIN RFID, Gen2) tag or an NFC tag. */
+  tag: "uhf" | "nfc";
+  /** The tag's chip, by its id in `UHF_CHIPS` or `NFC_CHIPS` (backlog 8.13 a and b); "" or a chip of the other kind: any tag. */
   chip: string;
 }
 
-export const EPC_CHOICES: EpcChoices = { form: "classic", prefix: null, scheme: "", filter: null, date: "", withData: false, umi: false, hazmat: false, chip: "" };
+export const EPC_CHOICES: EpcChoices = { form: "classic", prefix: null, scheme: "", filter: null, date: "", withData: false, umi: false, hazmat: false, tag: "uhf", chip: "" };
 
 export interface EpcInput {
   id: Identification;

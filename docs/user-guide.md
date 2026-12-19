@@ -885,7 +885,14 @@ and a company prefix of 7 digits, so its EPC shows at once; the Label Studio's e
    (a serial, or +AIDC data after an EPC+): a GINC, a GSIN or a GMN, an IMEI or a MUDI are the Label Studio's.
 2. **How is it encoded?** The scheme (Classic, by name or automatic, EPC+ or EPC++), the company prefix's length or GS1's table, a DSGTIN's
    date, the filter and +AIDC data, as in the card above.
-3. **The tag's memory**: the tag drawn with its EPC bank as a bar as long as the scheme chosen takes, a tick at each
+3. **The tag's memory**: first the **Kind of tag**, *UHF (RAIN RFID)*, read metres away by a reader and holding the
+   EPC, or *NFC*, read by touching a phone and holding the GS1 Digital Link URI as an NDEF message. For *NFC* the
+   drawing is an NFC tag with its user memory as a bar of bytes: the NDEF message (blue) with its TLVs (orange: the
+   message's type and length before it, the terminator after), on an ICODE the capability container first (grey), on
+   an NTAG213 the lock control TLV it is delivered with (light blue); its **chip** (NXP NTAG213, 215 or 216, ICODE
+   SLIX or SLIX2, from NXP's data sheets) gives the memory, the rest hatched, and a message too long for it is
+   refused with the chips that hold it. The URI measured is the one chosen in step 4, which then shows only the NFC
+   tag's writing; the bank, the control bits, the blocks and the RFID printer below are UHF's. For *UHF*: the tag drawn with its EPC bank as a bar as long as the scheme chosen takes, a tick at each
    16-bit word: SGTIN-96's six words end at *96 bits*, SGTIN-198's thirteen at *208 bits* (its last ten bits zero);
    before there is an EPC the bar shows the most a tag holds (the dashed line at 464 bits for a tag with an XPC_W1
    word, 496 bits without one). **The tag's chip**, above the drawing, sizes it as the tag you will buy: *Any Gen2 tag*

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chipHolds, chipLayout, chipMisfit, chipName, chipsHolding, EPC_CHOICES, epcOf, epcSchemes, tagFor, UHF_CHIPS, uhfChip, type Identification } from "../src/index.ts";
+import { chipHolds, chipLayout, chipMisfit, chipName, chipsHolding, EPC_CHOICES, epcOf, epcSchemes, ndefLayout, ndefUriMessage, NFC_CHIPS, nfcChip, nfcMisfit, tagFor, UHF_CHIPS, uhfChip, type Identification } from "../src/index.ts";
 
 // The UHF chips of the RFID Studio's step 3 (backlog 8.13 a): each one's memory as its maker's document gives it, and
 // whether an EPC fits it.
@@ -75,5 +75,44 @@ describe("tagFor with a chip", async () => {
 describe("the chips' memory", () => {
   it("is whole 16-bit words, so that an EPC fits by its bits alone", () => {
     for (const c of UHF_CHIPS) for (const bits of [c.epcBits, c.epcMaxBits ?? c.epcBits, c.userBits]) expect(bits % 16).toBe(0);
+  });
+});
+
+describe("NFC_CHIPS, ndefLayout and nfcMisfit (8.13 b)", () => {
+  const nfc = (id: string) => nfcChip(id)!;
+
+  it("gives each chip's tag type and user memory as NXP's data sheets do", () => {
+    expect(Object.fromEntries(NFC_CHIPS.map((c) => [c.name, [c.type, c.userBytes, c.presetBytes]]))).toEqual({
+      // NTAG213/215/216 Rev. 3.2, section 2.1 (144, 504 or 888 bytes) and table 5 (NTAG213's lock control TLV 01 03 A0 0C 34)
+      NTAG213: [2, 144, 5], NTAG215: [2, 504, 0], NTAG216: [2, 888, 0],
+      // ICODE SLIX Rev. 3.4 section 9.2 (28 blocks of 4 bytes); ICODE SLIX2 Rev. 4.2 section 2.2 (80 blocks, the last the counter's)
+      "ICODE SLIX": [5, 112, 0], "ICODE SLIX2": [5, 316, 0],
+    });
+    for (const c of NFC_CHIPS) expect(c.source).toMatch(/^NXP, .*Rev\. [\d.]+, .*(section|table)/);
+    expect(new Set(NFC_CHIPS.map((c) => c.id)).size).toBe(NFC_CHIPS.length);
+    expect(nfcChip("")).toBeUndefined();
+  });
+
+  it("lays an NDEF message out as the tag holds it: CC on a Type 5, the preset TLVs, the message TLV, the terminator", () => {
+    expect(ndefLayout(30)).toEqual({ cc: 0, preset: 0, tlv: 2, message: 30, terminator: 1, used: 33, memory: null });
+    expect(ndefLayout(30, nfc("nxp-ntag213"))).toMatchObject({ cc: 0, preset: 5, tlv: 2, used: 38, memory: 144 });
+    expect(ndefLayout(30, nfc("nxp-icode-slix"))).toMatchObject({ cc: 4, preset: 0, tlv: 2, used: 37, memory: 112 });
+    // from 255 bytes the TLV's length takes 3 bytes (FFh and two)
+    expect(ndefLayout(254).tlv).toBe(2);
+    expect(ndefLayout(255).tlv).toBe(4);
+  });
+
+  it("measures a GS1 Digital Link URI's message and says when a chip cannot hold it", () => {
+    const uri = "https://id.gs1.org/01/09506000134376/21/6789";
+    const bytes = ndefUriMessage(uri).length;
+    // a short record: its header, type length, payload length, type U and the prefix code, then the URI after https://
+    expect(bytes).toBe(5 + uri.length - "https://".length);
+    expect(nfcMisfit(nfc("nxp-ntag213"), bytes)).toBeNull();
+    // NTAG213: 144 bytes less its 5 preset, 2 of TLV and 1 terminator leave 136 for the message
+    expect(nfcMisfit(nfc("nxp-ntag213"), 136)).toBeNull();
+    expect(nfcMisfit(nfc("nxp-ntag213"), 137)).toBe("The NDEF message takes 145 bytes: more than the NXP NTAG213's 144 bytes of user memory.");
+    // ICODE SLIX: 112 less the CC's 4, 2 of TLV and 1 terminator leave 105
+    expect(nfcMisfit(nfc("nxp-icode-slix"), 105)).toBeNull();
+    expect(nfcMisfit(nfc("nxp-icode-slix"), 106)).not.toBeNull();
   });
 });

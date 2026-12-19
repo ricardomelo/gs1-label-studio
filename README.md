@@ -1055,7 +1055,10 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   not written until a printer test proves it). a done 19 December 2026 (mock-up A of two): step 3's *The tag's chip*,
   thirteen common UHF chips with their EPC and user memory from their makers' data sheets, cited; the bar the chip's
   EPC memory with what is left free hatched and its user memory below; an EPC the chip cannot hold refused with the
-  chips that hold it, a bulk row left out with the reason.*
+  chips that hold it, a bulk row left out with the reason. b done 19 December 2026: step 3's *Kind of tag*, UHF or
+  NFC; NFC draws the NDEF message of step 4's URI with its TLVs in the user memory of an NXP NTAG213, 215, 216, ICODE
+  SLIX or SLIX2 (NXP's data sheets, cited), a message too long refused with the chips that hold it, and step 4 shows
+  only the NFC tag's writing. c (the reserved bank and locking) left for a later session.*
 - 8.14 The EPC's scheme chosen (M): today the studio takes SGTIN-96 when the serial fits (digits, up to 2^38) and
   SGTIN-198 otherwise, and likewise for the other keys (SSCC-96, SGLN-96 or -195, GRAI-96 or -170, GIAI-96 or -202…);
   a person may want SGTIN-198, or EPC+ and EPC++ by name. The scheme becomes a choice, a scheme that cannot hold the

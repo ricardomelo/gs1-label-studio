@@ -1,4 +1,4 @@
-import { bankFor, chipLayout, chipMisfit, chipName, chipsHolding, compareReadBack, UHF_CHIPS, uhfChip, type UhfChip, encoderCsv, epcBits, EPC_MEMORY_LIMITS, tagFor, type ReadDifference, zplRfidCommands, zplRfidLabel, zplRfidLabels, zplWithRfid, type EpcBank, type GcpTable, type RfidTagRow, type RfidWriteFrom } from "@gs1-label-studio/core";
+import { bankFor, chipLayout, chipMisfit, chipName, chipsHolding, compareReadBack, ndefLayout, ndefUriMessage, NFC_CHIPS, nfcChip, nfcMisfit, UHF_CHIPS, uhfChip, type NfcChip, type UhfChip, encoderCsv, epcBits, EPC_MEMORY_LIMITS, tagFor, type ReadDifference, zplRfidCommands, zplRfidLabel, zplRfidLabels, zplWithRfid, type EpcBank, type GcpTable, type RfidTagRow, type RfidWriteFrom } from "@gs1-label-studio/core";
 import { useState, type ReactNode } from "react";
 import { Segmented } from "./Segmented.tsx";
 import { EpcControls, EpcFacts, nfcChoices, type EpcChoices, type useEpc } from "./EpcSection.tsx";
@@ -132,6 +132,67 @@ function ChipChoice({ chip, onChip, bits }: { chip: string; onChip: (id: string)
   );
 }
 
+/** Step 3's NFC chip (backlog 8.13 b): any NFC tag, or an NXP chip with its tag type and user memory. */
+function NfcChipChoice({ chip, onChip, bytes }: { chip: string; onChip: (id: string) => void; bytes: number | null }) {
+  const chosen = nfcChip(chip);
+  const misfit = chosen && bytes !== null ? nfcMisfit(chosen, bytes) : null;
+  const holding = misfit && bytes !== null ? NFC_CHIPS.filter((c) => !nfcMisfit(c, bytes)).map((c) => `${c.maker} ${c.name}`) : [];
+  return (
+    <div className="chip-choice">
+      <label htmlFor="rfid-nfc-chip">{t("The tag's chip")}</label>
+      <select id="rfid-nfc-chip" value={chosen ? chip : ""} onChange={(e) => onChip(e.target.value)}>
+        <option value="">{t("Any NFC tag (sized by the message)")}</option>
+        <optgroup label="NXP">
+          {NFC_CHIPS.map((c) => (
+            <option key={c.id} value={c.id}>{t("{name}: NFC Forum Type {type}, {bytes} bytes of user memory", { name: `${c.maker} ${c.name}`, type: c.type, bytes: c.userBytes })}</option>
+          ))}
+        </optgroup>
+      </select>
+      <p className="hint small">
+        {chosen ? <>{t("From the maker's data sheet:")} <cite>{chosen.source}</cite></> : t("Choose the chip of the tags you will buy: the drawing then shows the message in its user memory.")}
+      </p>
+      {misfit && (
+        <p className="error" role="alert">
+          {tm(misfit)}{" "}
+          {holding.length ? t("Chips that hold it: {chips}.", { chips: holding.join(", ") }) : t("No chip listed here holds it.")}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** An NFC tag drawn (backlog 8.13 b): its coil and chip, the user memory as a bar of bytes, the NDEF message in it. */
+function NfcPicture({ bytes, chip }: { bytes: number; chip: NfcChip | undefined }) {
+  const layout = ndefLayout(bytes, chip);
+  const total = Math.max(layout.memory ?? layout.used, layout.used);
+  const x = (at: number) => 10 + (at / total) * 300;
+  const parts: [string, number][] = [["cc", layout.cc], ["preset", layout.preset], ["tlv", layout.tlv], ["message", layout.message], ["tlv", layout.terminator]];
+  let at = 0;
+  return (
+    <svg className="tag-picture nfc-picture" viewBox="0 0 320 150" role="img" aria-label={t("An NFC tag and its user memory")}>
+      <defs>
+        <pattern id="tag-free" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="6" height="6" className="free-ground" />
+          <line x1="0" y1="0" x2="0" y2="6" className="free-line" />
+        </pattern>
+      </defs>
+      <rect x="110" y="6" width="100" height="76" rx="8" className="inlay" />
+      {[0, 7, 14].map((d) => <rect key={d} x={118 + d} y={14 + d} width={84 - 2 * d} height={60 - 2 * d} rx="4" className="coil" />)}
+      <rect x="150" y="36" width="20" height="16" rx="2" className="chip" />
+      {parts.map(([kind, n], i) => {
+        const from = at;
+        at += n;
+        return n ? <rect key={i} x={x(from)} y="98" width={x(at) - x(from)} height="18" className={`mem ndef-${kind}`} /> : null;
+      })}
+      {layout.memory !== null && layout.memory > layout.used && <rect x={x(layout.used)} y="98" width={x(layout.memory) - x(layout.used)} height="18" className="mem free" data-testid="nfc-free" />}
+      <rect x={x(0)} y="98" width={x(total) - x(0)} height="18" className="mem frame" />
+      <text x={x(0)} y="92" className="small" data-testid="nfc-used">{t("The NDEF message: {message} bytes, {used} with its TLVs", { message: layout.message, used: layout.used })}</text>
+      <text x={x(0)} y="134" className="small">0</text>
+      <text x={x(total)} y="134" className="small" textAnchor="end" data-testid="nfc-memory">{t("{n} bytes", { n: layout.memory ?? layout.used })}</text>
+    </svg>
+  );
+}
+
 function Copy({ text }: { text: string }) {
   return (
     <button type="button" className="link" onClick={() => void navigator.clipboard?.writeText(text)}>
@@ -154,6 +215,11 @@ export function RfidTagCard({ epc, choices, onChoices, uri, download, more, chil
 }) {
   const own = epcOf(epc);
   const bank = bankOf(epc, choices);
+  const nfc = choices.tag === "nfc";
+  const [nfcIndex, setNfcIndex] = useState(0);
+  const nfcList = nfcChoices(epc, uri);
+  const nfcUri = nfcList[Math.min(nfcIndex, nfcList.length - 1)]?.[1];
+  const ndefBytes = nfcUri ? ndefUriMessage(nfcUri).length : null;
   const names = FIELD_NAMES();
   const tagUri = epc.result.epc?.tagUri;
   const controlled = tagUri && bank?.controls ? tagUri.replace(/^urn:epc:tag:/, `urn:epc:tag:${bank.controls}:`) : tagUri;
@@ -164,6 +230,31 @@ export function RfidTagCard({ epc, choices, onChoices, uri, download, more, chil
           <span className="n">3</span> {t("The tag's memory")}
         </h2>
         <div data-pane="label" data-beside="">
+          <Segmented<"uhf" | "nfc">
+            id="rfid-kind"
+            label={t("Kind of tag")}
+            value={choices.tag}
+            options={[
+              { value: "uhf", text: t("UHF (RAIN RFID)"), detail: t("Read metres away by an RFID reader; it holds the EPC.") },
+              { value: "nfc", text: "NFC", detail: t("Read by touching a phone; it holds the GS1 Digital Link URI as an NDEF message, not an EPC.") },
+            ]}
+            onChange={(tag) => onChoices({ ...choices, tag })}
+          />
+          {nfc ? (
+            <>
+              <NfcChipChoice chip={choices.chip} onChip={(chip) => onChoices({ ...choices, chip })} bytes={ndefBytes} />
+              {ndefBytes !== null ? <NfcPicture bytes={ndefBytes} chip={nfcChip(choices.chip)} /> : <p className="hint">{t("No URI for an NFC tag yet: complete step 1.")}</p>}
+              {ndefBytes !== null && (
+                <p className="legend small">
+                  {ndefLayout(ndefBytes, nfcChip(choices.chip)).cc > 0 && <><span className="key ndef-cc" /> {t("Capability container (Type 5)")} </>}
+                  {ndefLayout(ndefBytes, nfcChip(choices.chip)).preset > 0 && <><span className="key ndef-preset" /> {t("Lock control TLV, as delivered")} </>}
+                  <span className="key ndef-tlv" /> {t("TLVs")} <span className="key ndef-message" /> {t("NDEF message")}
+                </p>
+              )}
+              <p className="hint">{t("An NFC tag carries the URI as an NDEF URI record, written by a phone or an NFC writer; step 4 writes it.")}</p>
+            </>
+          ) : (
+          <>
           <ChipChoice chip={choices.chip} onChip={(chip) => onChoices({ ...choices, chip })} bits={bank?.bits ?? null} />
           <TagPicture bank={bank} chip={uhfChip(choices.chip)} />
           {own && !bank && (
@@ -201,12 +292,18 @@ export function RfidTagCard({ epc, choices, onChoices, uri, download, more, chil
             </>
           )}
           <EpcBlocks epc={epc} />
+          </>
+          )}
           <EpcFacts epc={epc} />
         </div>
         <div className="rfid-write" data-pane="export" data-beside="">
         <h2 id="write-title">
           <span className="n">4</span> {t("Writing and reading back")}
         </h2>
+        {nfc ? (
+          <NfcWriter choices={nfcList} download={download} chosen={nfcIndex} onChosen={setNfcIndex} />
+        ) : (
+        <>
         <p className="hint">
           {t("A browser cannot write or read a UHF RFID tag: an RFID printer or an encoder writes what is below, and a reader's output can be pasted in step 1.")}
         </p>
@@ -233,7 +330,8 @@ export function RfidTagCard({ epc, choices, onChoices, uri, download, more, chil
         )}
         {children}
         {bank && <ReadBack bank={bank} />}
-        <NfcWriter choices={nfcChoices(epc, uri)} download={download} />
+        </>
+        )}
         </div>
       </div>
       <div className="extras" data-pane="more">

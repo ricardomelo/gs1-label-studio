@@ -11,12 +11,17 @@ interface Props {
   /** The URIs that can go on the tag: [label, uri]. */
   choices: [string, string][];
   download: (name: string, content: Uint8Array<ArrayBuffer>, type: string) => void;
+  /** The choice made, when the page keeps it (the RFID Studio's step 3 measures the message chosen). */
+  chosen?: number;
+  onChosen?: (index: number) => void;
 }
 
 type Status = { kind: "idle" | "busy" | "ok" | "error"; text: string };
 
-export function NfcWriter({ choices, download }: Props) {
-  const [chosen, setChosen] = useState(0);
+export function NfcWriter({ choices, download, chosen: kept, onChosen }: Props) {
+  const [own, setOwn] = useState(0);
+  const chosen = kept ?? own;
+  const setChosen = onChosen ?? setOwn;
   const [status, setStatus] = useState<Status>({ kind: "idle", text: "" });
   const available = nfcAvailable();
   const uri = choices[Math.min(chosen, choices.length - 1)]?.[1];

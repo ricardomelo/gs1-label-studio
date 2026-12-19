@@ -105,6 +105,44 @@ test("the tag's chip sizes the picture: its EPC memory left free, its user memor
   await expect(page.getByTestId("chip-user")).toHaveCount(0);
 });
 
+test("an NFC tag: the NDEF message in the chip's user memory, step 4 writing it, an ICODE SLIX too small for a long URI (8.13 b)", async ({ page }) => {
+  await page.goto("/#/rfid");
+  await show(page, "Tag");
+  await page.locator("#rfid-kind").getByRole("radio", { name: "NFC" }).click();
+  // the UHF tag's bank, control bits and blocks are UHF's
+  await expect(page.getByRole("list", { name: "The EPC memory bank, word by word" })).toHaveCount(0);
+  await expect(page.locator(".pc-bits")).toHaveCount(0);
+  const uri = "https://id.gs1.org/01/09506000134376/21/6789";
+  const message = 5 + uri.length - "https://".length; // a short URI record, https:// as its prefix code
+  await expect(page.getByTestId("nfc-used")).toHaveText(`The NDEF message: ${message} bytes, ${message + 3} with its TLVs`);
+  await expect(page.getByTestId("nfc-memory")).toHaveText(`${message + 3} bytes`);
+  // an NTAG213: 144 bytes, its lock control TLV first; an ICODE SLIX: its capability container first
+  await page.selectOption("#rfid-nfc-chip", "nxp-ntag213");
+  await expect(page.getByTestId("nfc-used")).toHaveText(`The NDEF message: ${message} bytes, ${message + 8} with its TLVs`);
+  await expect(page.getByTestId("nfc-memory")).toHaveText("144 bytes");
+  await expect(page.getByTestId("nfc-free")).toHaveCount(1);
+  await page.selectOption("#rfid-nfc-chip", "nxp-icode-slix");
+  await expect(page.getByTestId("nfc-used")).toHaveText(`The NDEF message: ${message} bytes, ${message + 7} with its TLVs`);
+  await expect(page.locator(".chip-choice .error")).toHaveCount(0);
+  // step 4 writes the NFC tag; the RFID printer is UHF's
+  await show(page, "Write");
+  await expect(page.getByRole("button", { name: "NDEF file" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "RFID printer (ZPL)" })).toHaveCount(0);
+  // a URI of about 120 characters fits an NTAG213's 136 bytes of message, not an ICODE SLIX's 105
+  await show(page, "Data");
+  await page.fill("#paste", `(01)09506000134376(22)${"C".repeat(20)}(10)${"B".repeat(20)}(21)${"A".repeat(20)}(17)271231`);
+  await page.press("#paste", "Enter");
+  await show(page, "Tag");
+  await page.selectOption("#rfid-nfc-chip", "nxp-ntag213");
+  await expect(page.locator(".chip-choice .error")).toHaveCount(0);
+  await page.selectOption("#rfid-nfc-chip", "nxp-icode-slix");
+  await expect(page.locator(".chip-choice .error")).toContainText("The NDEF message takes");
+  await expect(page.locator(".chip-choice .error")).toContainText("Chips that hold it: NXP NTAG213, NXP NTAG215, NXP NTAG216, NXP ICODE SLIX2.");
+  // back to UHF: the chip is any Gen2 tag again
+  await page.locator("#rfid-kind").getByRole("radio", { name: "UHF (RAIN RFID)" }).click();
+  await expect(page.locator("#rfid-chip")).toHaveValue("");
+});
+
 test("the classic scheme chosen by name: SGTIN-198 for a serial SGTIN-96 holds, SGTIN-96 refused with the reason (8.14)", async ({ page }) => {
   await page.goto("/#/rfid");
   await show(page, "Encoding");

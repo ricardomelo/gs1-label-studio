@@ -878,6 +878,11 @@ a.studio:focus-visible { outline: 2px solid var(--focus, #1a73e8); outline-offse
 .tag-picture .mem.free { fill: url(#tag-free); }
 .tag-picture .free-ground { fill: var(--card); }
 .tag-picture .free-line { stroke: var(--line); stroke-width: 2; }
+.tag-picture .coil { fill: none; stroke: #b07a1f; stroke-width: 3; }
+.tag-picture .mem.ndef-cc, .legend .key.ndef-cc { fill: #8a94a6; background: #8a94a6; }
+.tag-picture .mem.ndef-preset, .legend .key.ndef-preset { fill: #c9d3e6; background: #c9d3e6; }
+.tag-picture .mem.ndef-tlv, .legend .key.ndef-tlv { fill: #f26334; background: #f26334; }
+.tag-picture .mem.ndef-message, .legend .key.ndef-message { fill: var(--navy); background: var(--navy); }
 .chip-choice { margin: 4px 0 8px; }
 .chip-choice label { display: block; font-weight: 600; }
 .chip-choice select { width: 100%; max-width: 520px; }

@@ -780,5 +780,6 @@
  "{scheme} is not an EPC scheme of this key; its schemes are {schemes}.": "{scheme} não é um esquema EPC desta chave; os esquemas dela são {schemes}.",
  "{scheme} cannot hold these values: its serial component is digits only, without a leading zero, and no larger than its bits allow. {other} holds them.": "{scheme} não comporta estes valores: a parte serial dele só aceita dígitos, sem zero à esquerda, e não maior do que os bits dele permitem. {other} comporta.",
  "{scheme} cannot hold these values (too long, or with characters it cannot carry).": "{scheme} não comporta estes valores (longos demais, ou com caracteres que ele não aceita).",
- "An EPC of {bits} bits does not fit the {name}'s {limit} bits of EPC memory.": "Um EPC de {bits} bits não cabe nos {limit} bits de memória EPC do {name}."
+ "An EPC of {bits} bits does not fit the {name}'s {limit} bits of EPC memory.": "Um EPC de {bits} bits não cabe nos {limit} bits de memória EPC do {name}.",
+ "The NDEF message takes {used} bytes: more than the {name}'s {memory} bytes of user memory.": "A mensagem NDEF ocupa {used} bytes: mais que os {memory} bytes de memória do usuário do {name}."
 }

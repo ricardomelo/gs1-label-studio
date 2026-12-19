@@ -1555,5 +1555,20 @@
  "From the maker's data sheet:": "Da ficha técnica do fabricante:",
  "Choose the chip of the tags you will buy: the drawing then shows its EPC memory and its user memory.": "Escolha o chip das tags que vai comprar: o desenho mostra então a memória EPC e a memória do usuário dele.",
  "Chips that hold it: {chips}.": "Chips que o comportam: {chips}.",
- "No chip listed here holds it.": "Nenhum chip desta lista o comporta."
+ "No chip listed here holds it.": "Nenhum chip desta lista o comporta.",
+ "Kind of tag": "Tipo de tag",
+ "UHF (RAIN RFID)": "UHF (RAIN RFID)",
+ "Read metres away by an RFID reader; it holds the EPC.": "Lida a metros por um leitor RFID; guarda o EPC.",
+ "Read by touching a phone; it holds the GS1 Digital Link URI as an NDEF message, not an EPC.": "Lida encostando um celular; guarda o URI GS1 Digital Link como mensagem NDEF, não um EPC.",
+ "Any NFC tag (sized by the message)": "Qualquer tag NFC (do tamanho da mensagem)",
+ "{name}: NFC Forum Type {type}, {bytes} bytes of user memory": "{name}: NFC Forum Tipo {type}, {bytes} bytes de memória do usuário",
+ "Choose the chip of the tags you will buy: the drawing then shows the message in its user memory.": "Escolha o chip das tags que vai comprar: o desenho mostra então a mensagem na memória do usuário dele.",
+ "An NFC tag and its user memory": "Uma tag NFC e sua memória do usuário",
+ "The NDEF message: {message} bytes, {used} with its TLVs": "A mensagem NDEF: {message} bytes, {used} com seus TLVs",
+ "No URI for an NFC tag yet: complete step 1.": "Ainda não há URI para uma tag NFC: complete o passo 1.",
+ "Capability container (Type 5)": "Capability container (Tipo 5)",
+ "Lock control TLV, as delivered": "TLV de controle de bloqueio, de fábrica",
+ "TLVs": "TLVs",
+ "NDEF message": "Mensagem NDEF",
+ "An NFC tag carries the URI as an NDEF URI record, written by a phone or an NFC writer; step 4 writes it.": "Uma tag NFC leva o URI como um registro URI NDEF, gravado por um celular ou um gravador NFC; o passo 4 o grava."
 }

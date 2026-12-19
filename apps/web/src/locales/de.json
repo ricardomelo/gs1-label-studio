@@ -1555,5 +1555,20 @@
  "From the maker's data sheet:": "Aus dem Datenblatt des Herstellers:",
  "Choose the chip of the tags you will buy: the drawing then shows its EPC memory and its user memory.": "Wählen Sie den Chip der Tags, die Sie kaufen: Die Zeichnung zeigt dann seinen EPC-Speicher und seinen Benutzerspeicher.",
  "Chips that hold it: {chips}.": "Chips, die ihn aufnehmen: {chips}.",
- "No chip listed here holds it.": "Kein hier aufgeführter Chip nimmt ihn auf."
+ "No chip listed here holds it.": "Kein hier aufgeführter Chip nimmt ihn auf.",
+ "Kind of tag": "Art des Tags",
+ "UHF (RAIN RFID)": "UHF (RAIN RFID)",
+ "Read metres away by an RFID reader; it holds the EPC.": "Aus Metern Entfernung von einem RFID-Lesegerät gelesen; er enthält den EPC.",
+ "Read by touching a phone; it holds the GS1 Digital Link URI as an NDEF message, not an EPC.": "Durch Antippen mit einem Telefon gelesen; er enthält die GS1 Digital Link URI als NDEF-Nachricht, keinen EPC.",
+ "Any NFC tag (sized by the message)": "Beliebiger NFC-Tag (so groß wie die Nachricht)",
+ "{name}: NFC Forum Type {type}, {bytes} bytes of user memory": "{name}: NFC Forum Typ {type}, {bytes} Byte Benutzerspeicher",
+ "Choose the chip of the tags you will buy: the drawing then shows the message in its user memory.": "Wählen Sie den Chip der Tags, die Sie kaufen: Die Zeichnung zeigt dann die Nachricht in seinem Benutzerspeicher.",
+ "An NFC tag and its user memory": "Ein NFC-Tag und sein Benutzerspeicher",
+ "The NDEF message: {message} bytes, {used} with its TLVs": "Die NDEF-Nachricht: {message} Byte, {used} mit ihren TLVs",
+ "No URI for an NFC tag yet: complete step 1.": "Noch keine URI für einen NFC-Tag: Schritt 1 vervollständigen.",
+ "Capability container (Type 5)": "Capability Container (Typ 5)",
+ "Lock control TLV, as delivered": "Lock-Control-TLV, ab Werk",
+ "TLVs": "TLVs",
+ "NDEF message": "NDEF-Nachricht",
+ "An NFC tag carries the URI as an NDEF URI record, written by a phone or an NFC writer; step 4 writes it.": "Ein NFC-Tag trägt die URI als NDEF-URI-Datensatz, geschrieben von einem Telefon oder einem NFC-Schreibgerät; Schritt 4 schreibt ihn."
 }
