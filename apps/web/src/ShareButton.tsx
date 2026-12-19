@@ -6,7 +6,10 @@ import { allowPersonal, mailAddress, messageText, personalAsked, saveFile, share
 // offers the device's share sheet; a device without one, or whose sheet does not take the file, gets a menu of
 // WhatsApp, E-mail, Copy the text, Copy the link and Download, as the split buttons' menus look (a sheet from the bottom
 // on a phone). What is shared is prepared as the pointer comes near, so that the sheet opens within the tap's time. A
-// share that includes a serial number or a person's number asks once a visit, as the exports do.
+// share that includes a serial number or a person's number asks once a visit, as the exports do. A report (backlog 8.6,
+// the owner, 23 November 2026: the PDF report is what Share gives everywhere; mock-up A of two): on a computer, where a
+// share sheet offers apps rather than the file, the tap saves the report and the menu then offers the other ways; a
+// phone's sheet takes the PDF as before.
 
 interface Props {
   /** Builds what is shared: the text, the link (null when none fits) and the file. */
@@ -16,10 +19,16 @@ interface Props {
   disabled?: boolean;
   /** The button's text; "Share" by default. */
   text?: string;
+  /** What it shares is a report: on a computer the tap saves its file first (backlog 8.6). */
+  report?: boolean;
 }
 
-export function ShareButton({ prepare, personal = false, disabled, text }: Props) {
+/** A computer: a mouse or touchpad that hovers, where a downloaded file is what a person keeps and sends on. */
+export const onComputer = () => typeof window !== "undefined" && window.matchMedia?.("(hover: hover) and (pointer: fine)").matches === true;
+
+export function ShareButton({ prepare, personal = false, disabled, text, report = false }: Props) {
   const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [content, setContent] = useState<ShareContent | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -54,6 +63,13 @@ export function ShareButton({ prepare, personal = false, disabled, text }: Props
   const go = async () => {
     const shared = await ready();
     setContent(shared);
+    if (report && shared.file && onComputer()) {
+      await saveFile(shared.file);
+      setSaved(shared.file.name);
+      setOpen(true);
+      return;
+    }
+    setSaved(null);
     if (await shareSheet(shared)) return;
     setOpen(true);
   };
@@ -122,6 +138,11 @@ export function ShareButton({ prepare, personal = false, disabled, text }: Props
       )}
       {open && content && (
         <div className="split-menu share-menu" role="menu" id={id} aria-label={t("Share…")} ref={menu} onKeyDown={onMenuKey}>
+          {saved && (
+            <p className="split-detail share-saved" role="status">
+              {t("Saved: {name}", { name: saved })}
+            </p>
+          )}
           <div className="split-heading" aria-hidden="true">
             {t("Send it by")}
           </div>
@@ -134,13 +155,13 @@ export function ShareButton({ prepare, personal = false, disabled, text }: Props
             role="menuitem"
             tabIndex={-1}
             onClick={() => {
-              if (content.file) void saveFile(content.file);
+              if (content.file && !saved) void saveFile(content.file);
               window.location.href = mailAddress(content);
               close(true);
             }}
           >
             <span className="split-text">{t("E-mail")}</span>
-            <span className="split-detail">{content.file ? t("the file is saved first: attach it to the message") : t("the text and the link")}</span>
+            <span className="split-detail">{saved ? t("attach the saved file to the message") : content.file ? t("the file is saved first: attach it to the message") : t("the text and the link")}</span>
           </button>
           <button type="button" role="menuitem" tabIndex={-1} onClick={() => { copy(messageText(content), t("Text copied")); close(true); }}>
             <span className="split-text">{t("Copy the text")}</span>
@@ -151,7 +172,7 @@ export function ShareButton({ prepare, personal = false, disabled, text }: Props
               <span className="split-detail">{t("whoever opens it sees the same; the data travels in the link")}</span>
             </button>
           )}
-          {content.file && (
+          {content.file && !saved && (
             <button type="button" role="menuitem" tabIndex={-1} onClick={() => { void saveFile(content.file!); close(true); }}>
               <span className="split-text">{t("Download {name}", { name: content.file.name })}</span>
             </button>

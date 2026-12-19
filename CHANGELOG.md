@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Web: on a computer the Check Studio's Share saves the PDF report and then offers the other ways to send it
+  (backlog 8.6).
+- CI: the workflows' actions on Node 24 (backlog 8.17).
 ## 1.1.0 — 2026-12-19
 
 - Web, core: a barcode on a label of one's own takes every option of the barcode alone (its text with the key's line

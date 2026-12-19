@@ -130,7 +130,7 @@ input[aria-invalid="true"] { border-color: var(--error); }
 .split-menu [role="menuitem"]:hover, .split-menu [role="menuitem"]:focus-visible { background: var(--soft); outline: none; }
 .share-ask { padding: 10px 14px; max-width: min(360px, 92vw); }
 .share-ask p { margin: 0 0 8px; }
-.share-note { padding: 6px 14px 2px; margin: 0; }
+.share-note, .share-saved { padding: 6px 14px 2px; margin: 0; }
 .share-done { margin-left: 8px; align-self: center; }
 .downloads .share .share-button { flex: 1; }
 .pictogram-mark { display: inline-block; border: 1.5px solid currentColor; font-size: 11px; font-weight: 600; line-height: 16px; letter-spacing: 0.02em; white-space: nowrap; }

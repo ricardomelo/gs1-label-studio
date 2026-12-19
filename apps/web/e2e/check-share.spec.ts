@@ -14,9 +14,14 @@ interface Kept {
   opened: string[];
 }
 
-/** The page's share sheet (or none), clipboard and window.open replaced by fakes that keep what they are given. */
-async function fakes(page: Page, sheet: boolean) {
-  await page.addInitScript((withSheet) => {
+/**
+ * The page's share sheet (or none), clipboard and window.open replaced by fakes that keep what they are given; a phone
+ * or a tablet unless `computer` (backlog 8.6: a computer's tap saves a report first), whatever pointer the project has.
+ */
+async function fakes(page: Page, sheet: boolean, computer = false) {
+  await page.addInitScript(([withSheet, onComputer]) => {
+    const media = window.matchMedia.bind(window);
+    window.matchMedia = (query: string) => query === "(hover: hover) and (pointer: fine)" ? ({ ...media(query), matches: onComputer, media: query } as MediaQueryList) : media(query);
     const kept = { shared: [] as unknown[], copied: [] as string[], opened: [] as string[] };
     (window as unknown as { kept: typeof kept }).kept = kept;
     delete (Navigator.prototype as { share?: unknown }).share;
@@ -34,7 +39,7 @@ async function fakes(page: Page, sheet: boolean) {
       kept.opened.push(String(url));
       return null;
     };
-  }, sheet);
+  }, [sheet, computer] as const);
 }
 const kept = (page: Page) => page.evaluate(() => (window as unknown as { kept: Kept }).kept);
 
@@ -97,6 +102,25 @@ test("with a share sheet: the PDF and the text go together; the link, opened els
   await expect(result(other).locator(".verdict")).toHaveText(verdict!);
   expect(await result(other).locator(".finding").evaluateAll((list) => list.map((f) => f.getAttribute("data-code")))).toEqual(codes);
   await other.context().close();
+});
+
+// Backlog 8.6 (the owner, 23 November 2026; mock-up A of two): on a computer the report is what Share gives: the tap
+// saves the PDF, even where a share sheet exists, and the menu then offers the other ways to send it, without Download.
+test("on a computer, Share saves the PDF report and then offers the other ways to send it", async ({ page }) => {
+  await fakes(page, true, true);
+  await checked(page);
+  const [download] = await Promise.all([page.waitForEvent("download"), result(page).getByRole("button", { name: "Share…" }).click()]);
+  expect(download.suggestedFilename()).toBe("check-report.pdf");
+  const menu = result(page).getByRole("menu", { name: "Share…" });
+  await expect(menu.getByRole("status")).toHaveText("Saved: check-report.pdf");
+  await expect(menu.getByRole("menuitem")).toHaveText([/^WhatsApp/, /^E-mail/, /^Copy the text/, /^Copy the link/]);
+  expect((await kept(page)).shared).toHaveLength(0);
+  // E-mail: the file already saved is not saved again
+  let again = false;
+  page.on("download", () => (again = true));
+  await menu.getByRole("menuitem", { name: /^E-mail/ }).click().catch(() => undefined);
+  await page.waitForTimeout(500);
+  expect(again).toBe(false);
 });
 
 test("a link cut on its way is refused with a message", async ({ page }) => {

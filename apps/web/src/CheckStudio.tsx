@@ -744,7 +744,7 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
         savePdf(itemReport(membersOn(), group, kind, releases), "item-report.pdf");
       }}
       share={group && (
-        <ShareButton
+        <ShareButton report
           personal={membersOn().some((m) => isPersonal({ ais: m.result.elements.map((e) => e.ai) }))}
           prepare={async () => ({
             title: t("Item report"),
@@ -889,7 +889,7 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
           <button type="button" className="btn" onClick={() => savePdf(readingReport(reading, result, environment ?? null, releases), "check-report.pdf")}>
             {t("Report (PDF)")}
           </button>
-          <ShareButton
+          <ShareButton report
             personal={isPersonal({ ais: result.elements.map((e) => e.ai) })}
             prepare={async () => {
               const link = studioLink("check", "r", await readingParam(reading, environment ?? null));

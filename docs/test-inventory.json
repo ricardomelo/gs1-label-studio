@@ -11943,6 +11943,15 @@
      ]
     },
     {
+     "name": "on a computer, Share saves the PDF report and then offers the other ways to send it",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
      "name": "a link cut on its way is refused with a message",
      "status": "listed",
      "projects": [

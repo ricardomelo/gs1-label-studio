@@ -176,15 +176,16 @@ another studio. The installed app, which has no browser buttons, shows its own b
     number or a person's number, the studio asks once before it exports them. The reports are in the language of the
     page; the files' columns stay in English.
 13. **Share.** **Share…** sits beside **Report (PDF)**, beside **Item report (PDF)** and in the history's row. On a
-    phone (and in browsers that have one) it opens the device's share sheet with the PDF and a text that is enough on
-    its own: the verdict, what the code says, each fault in one line with its code, the element string. Elsewhere it
-    offers a menu: **WhatsApp** (the text and the link; the file is sent from the phone), **E-mail** (the PDF is saved
+    phone or a tablet it opens the device's share sheet with the PDF and a text that is enough on its own: the verdict,
+    what the code says, each fault in one line with its code, the element string. On a computer it saves the PDF
+    report at once (*Saved: check-report.pdf*) and then offers the other ways to send it; on a phone without a share
+    sheet it offers a menu: **WhatsApp** (the text and the link; the file is sent from the phone), **E-mail** (the PDF is saved
     first: attach it to the message), **Copy the text**, **Copy the link** and **Download**. The link of one reading
     carries the code itself in the part of the address after `#`, which the web server never sees; whoever opens it
     sees the same result, checked again. When the data would make a link longer than 2,000 characters there is no
     link, only the file. A share that includes a serial number or a person's number asks once.
 
-![Share without a share sheet: the menu under the button](images/guide/check-share.png)
+![Share on a computer: the report saved, the menu under the button](images/guide/check-share.png)
 
 14. **Size estimates from a picture.** Under a picture, **Size estimates** shows each symbol's clear margins in modules
     and a linear symbol's bar height at once. For the X-dimension (the width of the narrowest bar or module), measure

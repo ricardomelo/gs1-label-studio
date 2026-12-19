@@ -105,14 +105,15 @@ test("the Check Studio: the history, a session and four readings", async ({ page
   await shot(history, "check-history");
 });
 
-test("the Check Studio's Share without a share sheet: the menu", async ({ page }) => {
+test("the Check Studio's Share on a computer: the report saved, then the menu", async ({ page }) => {
+  // A computer saves the report first (backlog 8.6), whether or not the browser has a share sheet
   await page.addInitScript(() => {
     delete (Navigator.prototype as { share?: unknown }).share;
     delete (Navigator.prototype as { canShare?: unknown }).canShare;
   });
   await page.goto(`/#/check?s=]d1&d=${encodeURIComponent("0109506000134352172712311" + "0ABC123")}`);
   const result = page.getByRole("main", { name: "Check Studio" }).locator(".check-result");
-  await result.getByRole("button", { name: "Share…" }).click();
+  await Promise.all([page.waitForEvent("download"), result.getByRole("button", { name: "Share…" }).click()]);
   await expect(result.getByRole("menu")).toBeVisible();
   await page.evaluate(() => document.querySelector(".check-report")?.scrollIntoView({ block: "center" }));
   await shot(page, "check-share");

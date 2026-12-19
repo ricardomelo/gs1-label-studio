@@ -1001,7 +1001,11 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   guide and the test plan.
 - 8.6 The Check Studio's Share as a PDF report (S): 7.1 l's Share already hands the PDF to a phone's share sheet where
   the browser has one; the point is that the report should be what Share gives everywhere — downloaded on a computer,
-  the share sheet on a phone (e-mail, WhatsApp, Google Drive, OneDrive…). Check what the owner's device showed first.
+  the share sheet on a phone (e-mail, WhatsApp, Google Drive, OneDrive…). Check what the owner's device showed first. — *done
+  19 December 2026: a computer's browser (Chrome and Edge on Windows and macOS have a share sheet) offered apps rather
+  than the file, so on a computer Share now saves the report at once and its menu then offers the other ways to send
+  it, without Download; a phone's or tablet's sheet takes the PDF as before. Mock-up A as a Playwright screenshot in
+  Portuguese, B described only (Download first in the menu); A taken under the owner's rule.*
 - 8.7 Several codes of one item, easier to find (S to M): the Check Studio already checks the codes of one item
   together (7.1 i: an EAN-13 on the back and the QR code on the front, an EAN-13 and a GS1 DataMatrix, a DataMatrix and
   an RFID tag), with a fault when their GTINs or serial numbers differ, and a picture can hold up to 16 codes. That the

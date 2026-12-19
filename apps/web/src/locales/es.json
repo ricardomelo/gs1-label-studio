@@ -1512,5 +1512,7 @@
  "Forward": "Adelante",
  "Getting around": "Navegación",
  "RFID / NFC": "RFID / NFC",
- "version {v}": "versión {v}"
+ "version {v}": "versión {v}",
+ "Saved: {name}": "Guardado: {name}",
+ "attach the saved file to the message": "adjunte el archivo guardado al mensaje"
 }

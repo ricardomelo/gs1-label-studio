@@ -154,7 +154,7 @@ export function HistoryList({ entries, sessions, kept, off, onOff, session, onSe
           {EXPORTS.map((e) => (
             <button key={e.kind} type="button" className="btn" disabled={!listed.length} onClick={() => run(e.kind)}>{t(e.text)}</button>
           ))}
-          <ShareButton
+          <ShareButton report
             disabled={!listed.length}
             personal={listed.some(isPersonal)}
             prepare={() => onShare(listed, filtered ? `${title} (${t("filtered")})` : title)}
