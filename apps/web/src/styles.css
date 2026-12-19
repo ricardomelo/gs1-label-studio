@@ -609,6 +609,8 @@ header.top .assistant-open { margin-left: 8px; background: #fff; color: #002c6c;
   header.top { flex-wrap: wrap; row-gap: 8px; }
   /* Start over at the right of the name, on every tab (the owner, 14 November 2026) */
   header.top .brand { flex: 1 1 calc(100% - 54px); }
+  /* With the installed app's buttons (8.1), the name keeps their row beside them */
+  header.top:has(.app-nav) .brand { flex-basis: calc(100% - 54px - 130px); }
   header.top .start-over.round { flex: none; margin-left: 0; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; padding: 0; }
   header.top .start-over.round:active { background: rgba(255, 255, 255, 0.15); }
   header.top .mode { margin-left: 0; flex: 1 1 auto; }
@@ -668,7 +670,15 @@ header.top .assistant-open { margin-left: 8px; background: #fff; color: #002c6c;
 /* The start page and the studios' addresses (backlog 7.1 e, mock-up A): the editor stays in the page, hidden, while
    another studio is shown, so that what was typed survives; in the header only the name and the language. */
 .app:not([data-studio="label"]):not([data-studio="barcode"]):not([data-studio="rfid"]) > :not(header):not(.start):not(.check):not(.update-ready) { display: none !important; }
-.app:not([data-studio="label"]):not([data-studio="barcode"]):not([data-studio="rfid"]) .top > :not(.brand):not(.lang):not(.tagline) { display: none !important; }
+.app:not([data-studio="label"]):not([data-studio="barcode"]):not([data-studio="rfid"]) .top > :not(.brand):not(.lang):not(.tagline):not(.app-nav) { display: none !important; }
+/* Back, Forward and All studios in an installed app (backlog 8.1, mock-up A of two), before the name */
+header.top .app-nav { display: inline-flex; gap: 6px; align-self: center; }
+header.top .app-nav button, header.top .app-nav a { width: 34px; height: 32px; display: inline-grid; place-items: center; padding: 0; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 8px; background: transparent; color: #fff; cursor: pointer; }
+header.top .app-nav :is(button, a):hover:not(:disabled), header.top .app-nav :is(button, a):focus-visible { background: rgba(255, 255, 255, 0.15); }
+header.top .app-nav button:disabled { opacity: 0.4; cursor: default; }
+header.top .app-nav a[aria-current="page"] { background: rgba(255, 255, 255, 0.2); }
+/* The installed app already stays offline on the device: its tagline gives way, so the header keeps one row */
+header.top:has(.app-nav) .tagline { display: none; }
 .brand h1 a { color: inherit; text-decoration: none; }
 .brand h1 a:hover { text-decoration: underline; }
 .start { max-width: 960px; margin: 24px auto; padding: 0 16px; }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Web: the installed app has Back, Forward and All studios before the name, as it has no browser buttons (backlog 8.1).
 - Web: on a label of one's own, step 2 says how its table stands on each barcode of the page, whose symbol is
   changed in the designer, instead of offering a choice the page ignored (backlog 8.3).
 

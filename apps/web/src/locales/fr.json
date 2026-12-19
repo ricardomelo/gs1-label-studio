@@ -1508,5 +1508,7 @@
  "Table {n} also accepts": "La table {n} accepte aussi",
  "With the GTIN alone (the rest of the data is left out): {symbols}.": "Avec le GTIN seul (le reste des données est laissé de côté) : {symbols}.",
  "Only in addition to a symbol that carries the GTIN: {symbols}.": "Seulement en complément d'un symbole qui porte le GTIN : {symbols}.",
- "On a label of one's own each barcode has its own symbol: select it on the label and choose its symbol in its properties.": "Sur une étiquette à moi, chaque code a son propre symbole : sélectionnez-le sur l'étiquette et choisissez son symbole dans ses propriétés."
+ "On a label of one's own each barcode has its own symbol: select it on the label and choose its symbol in its properties.": "Sur une étiquette à moi, chaque code a son propre symbole : sélectionnez-le sur l'étiquette et choisissez son symbole dans ses propriétés.",
+ "Forward": "Suivant",
+ "Getting around": "Navigation"
 }

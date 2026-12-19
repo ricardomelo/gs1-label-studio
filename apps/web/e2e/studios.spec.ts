@@ -55,6 +55,46 @@ test("back and forward move between studios, and what was typed survives the vis
   await expect(page.locator("#paste")).toHaveValue("(01)09506000134352(10)LOT42");
 });
 
+test("an installed app has Back, Forward and All studios before the name; a browser's tab does not", async ({ page }) => {
+  // Backlog 8.1 (the owner, 23 November 2026: an installed app has no browser buttons; mock-up A of two)
+  await page.goto("/#/label");
+  await expect(page.locator(".preview .symbol svg")).toBeAttached();
+  await expect(page.getByRole("navigation", { name: "Getting around" })).toHaveCount(0);
+  // As the installed app: the page in display-mode standalone
+  await page.addInitScript(() => {
+    const real = window.matchMedia.bind(window);
+    window.matchMedia = (query: string) => (/display-mode:\s*standalone/.test(query) ? ({ ...real(query), matches: true, media: query } as MediaQueryList) : real(query));
+  });
+  await page.reload();
+  const nav = page.getByRole("navigation", { name: "Getting around" });
+  await expect(nav).toBeVisible();
+  const box = await nav.boundingBox();
+  const name = await page.getByRole("link", { name: "GS1 Label Studio" }).boundingBox();
+  expect(box!.x).toBeLessThan(name!.x); // before the name
+  await expect(page.locator("header.top .tagline")).toBeHidden(); // the installed app's header keeps one row
+  await page.fill("#paste", "(01)09506000134352(10)LOT42");
+  await nav.getByRole("link", { name: "All studios" }).click();
+  await expect(studios(page)).toBeVisible();
+  await expect(nav).toBeVisible(); // on the start page too
+  await expect(nav.getByRole("link", { name: "All studios" })).toHaveAttribute("aria-current", "page");
+  await studios(page).getByRole("link", { name: /^Check Studio/ }).click();
+  await expect(page).toHaveURL(/#\/check$/);
+  await expect(nav).toBeVisible(); // and in the Check Studio, whose header shows only the name and the language
+  await nav.getByRole("button", { name: "Back" }).click();
+  await expect(studios(page)).toBeVisible();
+  await nav.getByRole("button", { name: "Back" }).click();
+  await expect(page).toHaveURL(/#\/label$/);
+  await expect(page.locator("#paste")).toHaveValue("(01)09506000134352(10)LOT42");
+  await expect(nav.getByRole("link", { name: "All studios" })).not.toHaveAttribute("aria-current", "page");
+  await nav.getByRole("button", { name: "Forward" }).click();
+  await expect(studios(page)).toBeVisible();
+  await nav.getByRole("button", { name: "Forward" }).click();
+  await expect(page).toHaveURL(/#\/check$/);
+  // At the end of the history Forward has nowhere to go: shown as such where the browser says so (Navigation API)
+  if (await page.evaluate(() => "navigation" in window)) await expect(nav.getByRole("button", { name: "Forward" })).toBeDisabled();
+  await expect(nav.getByRole("button", { name: "Back" })).toBeEnabled();
+});
+
 test("the installed application offers each studio as a shortcut", async ({ page, baseURL }) => {
   const manifest = await (await page.request.get(`${baseURL}/manifest.webmanifest`)).json();
   expect(manifest.shortcuts.map((s: { name: string; url: string }) => [s.name, s.url])).toEqual([

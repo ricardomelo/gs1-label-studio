@@ -958,7 +958,10 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
 - 8.1 Getting back (S): a button back to the start page, and a pair of back and forward buttons. An installed app (on
   a computer or a phone) has no browser buttons, so a person can be stuck on a page and close the app to get out. The
   studios' places are already in the address after `#` (`#/label`, `#/check?…`), so the buttons are the browser's
-  history; on a phone, Android's back gesture already works, an iPhone's installed app has none.
+  history; on a phone, Android's back gesture already works, an iPhone's installed app has none. — *done 19 December
+  2026: mock-ups A and B as Playwright screenshots in Portuguese; A taken under the owner's rule (only in the installed
+  app, ‹ › ⌂ before the name; B showed them in a browser's tab too, beside the browser's own). Back and Forward are the
+  history; All studios the start page; the tagline gives way in the installed app so the header keeps its row.*
 - 8.2 Each studio starts where its people start (S to M): the Label Studio opens directly on a label of one's own,
   that choice first and on top, and no longer offers "one barcode only"; the Barcode Studio no longer offers to make a
   label (that is the Label Studio's); the RFID Studio starts with a GTIN and a serial number (8.15); the Barcode Studio

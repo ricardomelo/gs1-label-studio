@@ -128,6 +128,7 @@ import { elementName } from "./Designer.tsx";
 import { hriFormatOf } from "./HriFormatFields.tsx";
 import { LabelCard, type FileKind, type LabelSettings, type LabelView } from "./LabelCard.tsx";
 import { pageSymbols } from "./pageSymbols.ts";
+import { AppNav } from "./AppNav.tsx";
 import { chosen, ScanCard, type Choice } from "./ScanCard.tsx";
 import { choicePictures } from "./choicePictures.ts";
 import { aiText, aiTitle, BULK_TEXTS, GUIDE_TEXTS, KEY_TEXTS } from "./texts.ts";
@@ -1077,6 +1078,8 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
   return (
     <div className="app" data-tab={tab} data-studio={route.studio}>
       <header className="top">
+        {/* Back, Forward and All studios in an installed app, which has no browser buttons (backlog 8.1) */}
+        <AppNav atStart={route.studio === "start"} />
         {/* The version under the name (backlog 6.1, mock-up A of two), linking to About, which says more */}
         <span className="brand">
           <h1>

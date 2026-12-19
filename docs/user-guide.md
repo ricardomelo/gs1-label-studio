@@ -77,7 +77,8 @@ The address of the tool opens on its studios. **Label Studio** opens the editor 
 below); **RFID Studio** gives an RFID tag its own steps (see [the RFID Studio](#the-rfid-studio-the-tags-memory-and-writing-it)). Each studio has its own address, to bookmark or to open from the
 installed application's shortcuts: `#/label`, `#/barcode`, `#/check`, `#/rfid`. The name in the header always leads back to the
 studios; the browser's Back and Forward move between them, and what you typed in the editor is kept while you look at
-another studio.
+another studio. The installed app, which has no browser buttons, shows its own before the name: **‹** (Back), **›**
+(Forward) and **⌂** (All studios); Back or Forward is greyed out where there is nowhere to go, in browsers that say so.
 
 ### The Check Studio: is a code right?
 

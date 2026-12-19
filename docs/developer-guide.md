@@ -227,6 +227,7 @@ Each module, in the order of the flow above.
 | `src/TabBar.tsx` | The destinations' bar: at the bottom on a phone, a rail on a tablet held horizontally, hidden on a computer; a dot where something needs attention |
 | `src/routes.ts` | The studios' addresses (backlog 7.1 e): `parseRoute`, `routeHash`, `useRoute`; `#/` the start page, `#/label` and `#/barcode` the editor, `#/rfid` and `#/check` to come; an anchor without the slash stays in the editor |
 | `src/StartPage.tsx` | The start page offering the studios as cards (mock-up A of two), the ones to come named and marked, and a studio's page while it is coming |
+| `src/AppNav.tsx` | Back, Forward and All studios before the name in an installed app only (`isInstalled()`; backlog 8.1): `history.back()` and `history.forward()` over the studios' addresses, disabled where the Navigation API's `canGoBack` and `canGoForward` say so, followed on `currententrychange` and `hashchange` |
 | `src/install.ts`, `src/InstallApp.tsx` | Installing as an app: `beforeinstallprompt` caught as soon as the page loads (main.tsx imports it), `install()`, the state (installed, ready, iOS, the browser's menu); the button under More |
 | `src/About.tsx` | About, at the foot of the page: the repository, the licence, the manuals, the version (`__BUILD__`, the commit the build was made from, set in `vite.config.ts`), the software it is made with |
 | `src/IdentifyCard.tsx` | Step 1: paste box, key, the list of qualifiers and attributes (`AiCombo`), other keys, parameters |
@@ -392,7 +393,7 @@ that say what is true; together they are the [inventory of features](test-invent
 | `editor` | the editor in a browser, desktop, phone and tablet (Playwright) | 119 |
 | `layouts` | the computer's, the phone's and the tablet's layouts, installing the app, About (Playwright) | 10 |
 | `routes` | the studios' addresses: the start page, each studio, a shared link's query, the editor's anchors (apps/web/test) | 4 |
-| `studios` | the start page and the studios' addresses in a browser: one tap to the editor, the keyboard, back and forward, what was typed kept, the shortcuts (Playwright) | 4 |
+| `studios` | the start page and the studios' addresses in a browser: one tap to the editor, the keyboard, back and forward, what was typed kept, the shortcuts (Playwright) | 5 |
 | `check-result` | the Check Studio's result in a browser: the worked example's verdict, cards and expert panels, the place re-running the checks, Make it right, Portuguese, the Identify card's link (Playwright) | 5 |
 | `check-camera` | the Check Studio's camera and pictures in a browser: the camera first on a touch screen, a code read and the camera stopped, hidden and shown, left; torch and zoom; refused and missing; a picture of three symbols outlined and numbered; no barcode and fault A9; pasted and dropped (Playwright, a canvas stream as the camera) | 9 |
 | `check-scan` | the Check Studio's scanner, NFC tags and EPCs in a browser: a scan with ]d2 and a separator, a scan without identifier and AIM ID, Ctrl+] by hand, a lost separator told as the scanner's, another keyboard layout, an NFC tag's records and I3, no Web NFC and an .ndef file, a pasted SGTIN-96 (Playwright, a stand-in NDEFReader) | 8 |

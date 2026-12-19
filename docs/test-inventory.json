@@ -13218,6 +13218,15 @@
      ]
     },
     {
+     "name": "an installed app has Back, Forward and All studios before the name; a browser's tab does not",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
      "name": "the installed application offers each studio as a shortcut",
      "status": "listed",
      "projects": [
