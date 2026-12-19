@@ -865,7 +865,9 @@ opens this section and brings it into view.
 ### The RFID Studio: the tag's memory and writing it
 
 The start page's **RFID Studio** (or *Open in the RFID Studio* in the card above) gives the tag its own steps. Step 1
-is the editor's: what is typed in one studio is there in the other, and so are the scheme and filter chosen.
+is the editor's: what is typed in one studio is there in the other, and so are the scheme and filter chosen. Until
+something is typed, the RFID Studio shows its own example, a GTIN with a serial number (09506000134376, serial 6789)
+and a company prefix of 7 digits, so its EPC shows at once; the Label Studio's example has a batch and a date instead.
 
 ![The RFID Studio: step 1, the encoding, the tag's memory word by word](images/guide/rfid-studio.png)
 

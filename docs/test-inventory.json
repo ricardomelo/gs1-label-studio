@@ -13225,6 +13225,15 @@
       "phone",
       "tablet"
      ]
+    },
+    {
+     "name": "the RFID Studio starts on a GTIN with a serial number and gives its EPC at once; the label keeps its own example",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
     }
    ],
    "area": "The editor in the browser (Playwright, desktop, phone and tablet)"

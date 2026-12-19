@@ -157,6 +157,11 @@ const PNG_RESOLUTIONS = [300, 600, 1200]; // besides the PNG at the label's size
 const ASSISTANT_SEEN = stored("gs1-label-studio.assistant-seen");
 
 const START: Identification = { key: "01", value: "09506000134376", qualifiers: { "10": "B42" }, attributes: [["17", "271231"]] };
+/**
+ * The RFID Studio's example: a GTIN with a serial number, which an SGTIN carries (a batch and a date do not identify one
+ * tag). The owner, 19 December 2026: the label's example gave no EPC. Each studio shows its own while it is untouched.
+ */
+const RFID_START: Identification = { key: "01", value: "09506000134376", qualifiers: { "21": "6789" }, attributes: [] };
 
 // A print file is text, or bytes when EPL2 sends an image (GW): then not text, so that nothing changes its bytes
 const printFileType = (file: string | Uint8Array) => (typeof file === "string" ? "text/plain" : "application/octet-stream");
@@ -223,6 +228,16 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
   const [gcp, setGcp] = useState<GcpTable | null>(null);
   // The EPC's choices, shared by the editor's card and the RFID Studio (ADR 0008).
   const [epcChoices, setEpcChoices] = useState<EpcChoices>(EPC_CHOICES);
+  // Each studio's example while it is untouched: a GTIN with a serial number in the RFID Studio, the label's elsewhere.
+  // The example's company prefix (9506000) is 7 digits: chosen so that its EPC shows without GS1's length table.
+  useEffect(() => {
+    // The examples themselves, not data equal to them: anything typed, pasted or opened is a new object, and stays
+    const next = rfid && id === START ? RFID_START : !rfid && id === RFID_START ? START : null;
+    if (!next) return;
+    setId(next);
+    setOpened((n) => n + 1);
+    if (next === RFID_START && !gcp) setEpcChoices((c) => (c.prefix === null ? { ...c, prefix: 7 } : c));
+  }, [rfid]); // eslint-disable-line react-hooks/exhaustive-deps
   // The printer the ZPL files are for (backlog 3.1): its profile, and the module's whole dots chosen (null: the nearest
   // within the table's range).
   const [profiles, setProfiles] = useState<PrinterProfile[]>(keptProfiles);

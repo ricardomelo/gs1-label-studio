@@ -174,3 +174,14 @@ test("in bulk, every row's tag: a CSV for an encoder, ZPL a tag a label, and eac
   expect(readFileSync((await (await reasons).path())!, "utf8").split("\r\n")[1]).toMatch(/^2,,,,,,.*\(21\)/);
   expect(readFileSync((await (await reasons).path())!, "utf8")).not.toMatch(/precisa|número/);
 });
+
+test("the RFID Studio starts on a GTIN with a serial number and gives its EPC at once; the label keeps its own example", async ({ page }) => {
+  // The owner, 19 December 2026: the label's example (a batch and a date) gave no EPC
+  await page.goto("/#/rfid");
+  await show(page, "Tag");
+  await expect(page.locator(".rfid-tag")).toContainText("urn:epc:tag:sgtin-96:1.9506000.013437.6789");
+  await show(page, "Encoding");
+  await expect(page.locator("#rfid-prefix")).toHaveValue("7");
+  await page.goto("/#/label");
+  await expect(page.getByText("(01)09506000134376(10)B42(17)271231").first()).toBeAttached();
+});
