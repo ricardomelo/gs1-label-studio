@@ -1510,5 +1510,6 @@
  "Only in addition to a symbol that carries the GTIN: {symbols}.": "Só em adição a um símbolo que leve o GTIN: {symbols}.",
  "On a label of one's own each barcode has its own symbol: select it on the label and choose its symbol in its properties.": "Numa etiqueta própria cada código tem o seu símbolo: selecione-o na etiqueta e escolha o símbolo nas propriedades.",
  "Forward": "Avançar",
- "Getting around": "Navegação"
+ "Getting around": "Navegação",
+ "RFID / NFC": "RFID / NFC"
 }

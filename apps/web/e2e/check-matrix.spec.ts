@@ -89,7 +89,7 @@ test("the project's example 5.3 built by the camera then a tag shows J7 on the d
   await page.waitForTimeout(1500);
   await expect(group(page).locator(".group-members li")).toHaveCount(1);
   // The tag: an SGTIN-96 of another GTIN, typed as an RFID reader gives it, joins on a press
-  await studio(page).getByRole("button", { name: "Tag", exact: true }).click();
+  await studio(page).getByRole("button", { name: "RFID / NFC", exact: true }).click();
   await studio(page).getByLabel(/Paste the EPC/).fill("30364433400d1f00000001a1");
   await studio(page).getByRole("button", { name: "Add this code to the item" }).click();
   await expect(group(page).locator(".group-members li")).toHaveCount(2);

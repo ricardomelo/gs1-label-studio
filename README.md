@@ -1010,7 +1010,9 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   ZXing kept for the symbology identifier and bytes the GS1 checks need; a crop around the code found; several scales;
   the camera at a higher resolution with continuous focus and the torch.
 - 8.10 *RFID* instead of *Tag* (S): the Check Studio's way in named *Tag* reads as a paper label; *RFID* (and NFC, which
-  it also reads) with an icon of an RFID tag.
+  it also reads) with an icon of an RFID tag. — *done 19 December 2026: mock-ups A (RFID) and B (RFID / NFC) as
+  Playwright screenshots in Portuguese, where Tag was Etiqueta, a label; B taken under the owner's rule, naming both
+  kinds of tag the way reads, with an RFID inlay's icon (its antenna's coil around the chip).*
 - 8.11 Verified by GS1 (S): a button that opens Verified by GS1 with the GTIN already in the address, as the resolver's
   item page does (its address to be taken from the resolver's code). A link out, not a check (ADR 0007).
 - 8.12 Pictures in the history and the report (M; changes ADR 0007, which keeps no pictures): the picture of each code

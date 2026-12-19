@@ -85,7 +85,7 @@ another studio. The installed app, which has no browser buttons, shows its own b
 ![The Check Studio with the worked example: the verdict, what the code says and three cards](images/guide/check.png)
 
 1. Open **Check Studio** on the start page (or `#/check`). Under **Read a code**, four buttons choose how the code
-   comes in: **Camera**, **Picture**, **Tag** and **Type or paste**. A phone or a tablet opens on the camera, a
+   comes in: **Camera**, **Picture**, **RFID / NFC** (with an RFID tag's icon) and **Type or paste**. A phone or a tablet opens on the camera, a
    computer on the text.
 2. With **Camera**, press **Start the camera** and allow it when the browser asks; point it at the code, which is read
    by itself, with a tone and a vibration where the phone allows. The result opens below and the camera pauses;
@@ -101,7 +101,7 @@ another studio. The installed app, which has no browser buttons, shows its own b
 
 ![A picture of three symbols: each outlined, numbered and coloured by its verdict, the second chosen](images/guide/check-picture.png)
 
-4. With **Tag**, read an NFC tag or an RFID tag's EPC. On an Android phone with Chrome, press **Read an NFC tag** and
+4. With **RFID / NFC**, read an NFC tag or an RFID tag's EPC. On an Android phone with Chrome, press **Read an NFC tag** and
    hold the tag to the back of the phone: every record on it is listed, and its link is checked (a link that is not
    the tag's first record, or not https, is reported). Other browsers cannot read NFC tags; the screen says so: on an
    iPhone, hold the tag near the top of the phone, which opens its link, and paste that link under **Type or paste**;

@@ -92,7 +92,10 @@ test("an NFC tag held to the phone: its records listed, a link not first is faul
     };
   });
   await page.goto("/#/check");
-  await way(page, "Tag").click();
+  // The way in named for both kinds of tag, with an RFID inlay's icon, never "Tag" (a paper label to some; 8.10)
+  await expect(way(page, "Tag")).toHaveCount(0);
+  await expect(way(page, "RFID / NFC").locator("svg.rfid-icon")).toBeVisible();
+  await way(page, "RFID / NFC").click();
   await studio(page).getByRole("button", { name: "Read an NFC tag" }).click();
   const list = studio(page).locator(".tag-records");
   await expect(list).toContainText("The tag holds 2 records:");
@@ -106,7 +109,7 @@ test("an NFC tag held to the phone: its records listed, a link not first is faul
 test("without Web NFC the screen says what works instead, shows no dead button, and opens an .ndef file", async ({ page }) => {
   await page.addInitScript(() => delete (window as unknown as { NDEFReader?: unknown }).NDEFReader);
   await page.goto("/#/check");
-  await way(page, "Tag").click();
+  await way(page, "RFID / NFC").click();
   await expect(studio(page).locator(".tag-absent")).toContainText("only Chrome on Android can");
   await expect(studio(page).getByRole("button", { name: "Read an NFC tag" })).toHaveCount(0);
   // An NDEF message of one URI record, as an NFC app saves it: https:// abbreviated as code 4
@@ -119,7 +122,7 @@ test("without Web NFC the screen says what works instead, shows no dead button, 
 
 test("a pasted SGTIN-96 shows its GTIN and serial, and its GS1 Digital Link URI in the expert view", async ({ page }) => {
   await page.goto("/#/check");
-  await way(page, "Tag").click();
+  await way(page, "RFID / NFC").click();
   await studio(page).getByLabel(/Paste the EPC/).fill("3034257BF7194E4000001A85");
   const says = studio(page).locator(".says");
   await expect(says).toContainText("80614141123458");

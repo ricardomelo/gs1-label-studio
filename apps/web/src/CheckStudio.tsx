@@ -3,7 +3,7 @@ import {
   bytesToHex, check, checkGroup, measureSymbol, epcSchemes, fault, formatDate, readingFromDecoder, readingFromText, SYNTAX_ENGINE, type CheckContext, type CheckResult,
   type Finding, type EpcScheme, type GroupKind, type GroupResult, type Reading, type SyntaxEngine, type Verdict,
 } from "@gs1-label-studio/core";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Camera } from "./Camera.tsx";
 import { decodeImage, mayHaveComposite, picturePixels, readingsOf } from "./camera.ts";
 import { guessKind, memberName, sameReading, type Member } from "./group.ts";
@@ -78,10 +78,21 @@ const PLACES: readonly { value: Place; text: string }[] = [
 ];
 /** The ways a code comes in: the camera, a picture (7.1 g), an NFC or RFID tag (7.1 h), typed or pasted text. */
 type Way = "camera" | "picture" | "tag" | "type";
-const WAYS: readonly { value: Way; icon: string; text: string }[] = [
+/** An RFID tag's inlay: its antenna's coil around the chip (backlog 8.10). */
+const RFID_ICON = (
+  <svg className="rfid-icon" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
+    <rect x="2" y="5" width="20" height="14" rx="2" />
+    <rect x="5" y="8" width="14" height="8" rx="1" />
+    <rect x="8" y="10.5" width="8" height="3" rx="0.5" />
+    <rect x="11" y="11" width="2" height="2" fill="currentColor" stroke="none" />
+  </svg>
+);
+// The way in for RFID and NFC tags is named for both (backlog 8.10, mock-up B of two; the owner, 23 November 2026:
+// "Tag", in Portuguese "Etiqueta", read as a paper label; A said RFID alone)
+const WAYS: readonly { value: Way; icon: ReactNode; text: string }[] = [
   { value: "camera", icon: "📷", text: en("Camera") },
   { value: "picture", icon: "🖼", text: en("Picture") },
-  { value: "tag", icon: "📶", text: en("Tag") },
+  { value: "tag", icon: RFID_ICON, text: en("RFID / NFC") },
   { value: "type", icon: "⌨", text: en("Type or paste") },
 ];
 /** On a touch screen the studio opens on the camera (the project's Q3); with a mouse, on the text a scanner types. */

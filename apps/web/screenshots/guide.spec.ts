@@ -76,7 +76,7 @@ test("the Check Studio: the codes of one item, the matrix and a group fault", as
   await studio.getByRole("textbox", { name: /Paste or type it/ }).fill("]E09506000134352");
   await studio.getByRole("button", { name: "Add this code to the item" }).click();
   await studio.locator(".check-group").getByRole("button", { name: "Add another code from this item" }).click();
-  await studio.getByRole("button", { name: "Tag", exact: true }).click();
+  await studio.getByRole("button", { name: "RFID / NFC", exact: true }).click();
   await studio.getByLabel(/Paste the EPC/).fill("30364433400d1ec0000001a1");
   await studio.getByRole("button", { name: "Add this code to the item" }).click();
   await expect(studio.locator('.check-group .finding[data-code="J7"]')).toBeVisible();
