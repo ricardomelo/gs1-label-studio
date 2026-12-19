@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Proposed** (21 November 2026); the recommended options taken under the owner's rule, open to change |
+| Status | **Proposed** (21 November 2026); the recommended options taken under the owner's rule, open to change; amended 19 December 2026 (section 5: a release at each delivery) |
 | Decided by | backlog 0.4 (*release process, as in the resolver's project*: the owner, 29 October 2026), set up at the first release; every other open item waits for the owner's hardware (3.8, 3.9) or is left as it is (6.8) |
 
 ## 1. Context — what exists
@@ -104,3 +104,19 @@ The recommended options are taken, under the owner's rule (open to change).
   built as the workflow builds them and served on one origin: develop's names, storage and worker, both offline each
   as itself), `packages/core/test/release.test.ts` (the release script and the repository at one version),
   `packages/cli/test/cli.test.ts` (`--version`).
+
+## 5. Amendment — a release at each delivery (19 December 2026)
+
+The owner (19 December 2026, in Portuguese): everything can always go to `main`, so that the app already installed on
+the phone (the stable site's) receives the updates. Options weighed under the owner's rule:
+
+| | Option | For | Against |
+|---|---|---|---|
+| **A** (recommended) | **A release at each delivery**: once a delivered item's commits are green in CI on `develop`, `scripts/release.mjs` cuts a version, `main` is fast-forwarded and `release.yml` tags it | the installed app updates; the header's version, the CHANGELOG and `gs1ls`'s archive still say what each version holds; nothing in the workflows changes | a release a delivery: more versions, each a few minutes of CI |
+| B | `main` fast-forwarded to `develop` at each push, with no release | the quickest | the stable site would show work in progress under the last release's number; a version would no longer name what it holds |
+| C | The owner installs the develop site's app (*GS1LS develop*) on the phone | nothing to change | a second app, with its own history and settings; not what was asked |
+
+A is taken. Decision 1 now reads: `main` holds the last release and moves at each delivery, as a release, by a
+fast-forward to `develop` once CI is green there; a delivery that is only documents or indicators needs none. The
+version follows decision 3's rule: a fix alone raises the last number, new options or screens the middle one.
+`develop` stays the place where work lands and its site the place to see it first.

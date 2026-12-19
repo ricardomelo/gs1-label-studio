@@ -6,7 +6,7 @@ How GS1 Label Studio is released ([ADR 0010](adr/0010-releases-and-two-sites.md)
 
 | Branch | What it holds | Published at |
 |---|---|---|
-| `main` | the last release; it moves only at a release | <https://ricardomelo.github.io/gs1-label-studio/> |
+| `main` | the last release; it moves at each delivery, as a release | <https://ricardomelo.github.io/gs1-label-studio/> |
 | `develop` | the work in progress, for the owner's tests | <https://ricardomelo.github.io/gs1-label-studio/develop/> |
 
 - Work lands on `develop` (a session's branch is pushed to `develop` by a fast-forward once `pnpm check` passes).
@@ -20,7 +20,9 @@ How GS1 Label Studio is released ([ADR 0010](adr/0010-releases-and-two-sites.md)
 
 ## Making a release
 
-When the owner says the work on `develop` is ready. Replace `1.1.0` with the release's version: a fix alone raises the
+At each delivery (the owner, 19 December 2026; ADR 0010 section 5): once a delivered item's commits are green in CI
+on `develop`, so that the app installed from the stable site updates. A delivery of documents or indicators alone
+needs none. Replace `1.1.0` with the release's version: a fix alone raises the
 last number (1.0.1), new features the middle one (1.1.0), a change that breaks what users or integrators rely on (a
 saved work file that no longer opens, a `gs1ls` option removed) the first (2.0.0).
 

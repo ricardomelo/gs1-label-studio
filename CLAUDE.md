@@ -21,9 +21,10 @@ this public repository.
 ## Commits and delivery
 
 - Since the first release (1.0.0, 21 November 2026; backlog 0.4, ADR 0010) `main` holds the last release, published at
-  the site's root, and `develop` the work in progress, published under `/develop/`. `main` moves only at a release,
-  when the owner says so (`docs/release-process.md`: `node scripts/release.mjs X.Y.Z`, `main` fast-forwarded to
-  `develop`, the tag `vX.Y.Z`). Fetch and rebase before pushing; pushed commits are never rewritten, tags never moved.
+  the site's root, and `develop` the work in progress, published under `/develop/`. `main` moves at each delivery,
+  as a release, so that the installed app updates (the owner, 19 December 2026; ADR 0010 section 5): once the
+  delivered item is green in CI on `develop`, `docs/release-process.md` (`node scripts/release.mjs X.Y.Z`, `main`
+  fast-forwarded to `develop`, the tag `vX.Y.Z` by `release.yml`). Fetch and rebase before pushing; pushed commits are never rewritten, tags never moved.
 - A cloud session may be given a branch of its own: its work goes to `develop` by a fast-forward push once `pnpm check`
   passes, so that CI runs and the develop site shows it (the owner, 29 October 2026; `main` until the first release).
 - One topic per commit, with a message that explains why, and an area prefix (`core:`, `web:`, `cli:`, `docs:`, `ci:`,
