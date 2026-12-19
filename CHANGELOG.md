@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 1.3.0 — 2026-12-19
+
+- Web: *Start over* is named *Example*, and *Clear* beside it empties the data entered and keeps the label, the
+  printer and the language; on a phone two round icons, a light bulb and an eraser (the owner, 19 December 2026;
+  backlog 8.18).
+- Web: the RFID Studio starts on its own example, a GTIN with a serial number and a 7-digit company prefix, so its
+  EPC shows at once (the owner, 19 December 2026).
+- Web: after a code read alone, the Check Studio offers another code of the same item in a box right under the
+  verdict (backlog 8.7).
+
 ## 1.2.0 — 2026-12-19
 
 - Web: the RFID Studio's tag picture draws the memory the scheme chosen takes (96 bits for SGTIN-96, 208 for
