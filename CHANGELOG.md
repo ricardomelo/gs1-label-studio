@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Web, core: Send to printer sends several labels at once: **Labels** up to 1,000, and **Each label** the same, with the
+  next serial number (21) or with the next SSCC (00), each label checked again and drawn again; the number the next
+  series starts from is kept in the browser, with the warning that another computer may repeat numbers
+  (`seriesPrintFile`; backlog 8.21).
+
 ## 1.14.0 — 2026-12-20
 
 - Web, core, CLI: the Check Studio reads a label printer's file: **Print file** takes a ZPL file or its text, reads
