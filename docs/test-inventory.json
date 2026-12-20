@@ -1572,6 +1572,10 @@
      "status": "passed"
     },
     {
+     "name": "group J: several carriers on one item › 8.7: a logistic label's GS1-128 symbols consolidated into one set of element strings, checked as a whole",
+     "status": "passed"
+    },
+    {
      "name": "group J: several carriers on one item › J10: a symbol that is not a GS1 one on the pack",
      "status": "passed"
     }
@@ -10224,6 +10228,10 @@
      "status": "passed"
     },
     {
+     "name": "the report of a logistic label's item (8.7) › has its GS1-128 symbols' data consolidated, with the set's verdict, after the matrix",
+     "status": "passed"
+    },
+    {
      "name": "the report of an item › has the matrix with the differing cells in bold, the group's faults and each code",
      "status": "passed"
     },
@@ -12227,6 +12235,15 @@
     },
     {
      "name": "two GTINs that differ in the indicator only ask whether one is the box's code, and a scanner's code joins by itself",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "a logistic label's GS1-128 symbols, read one after another, consolidated into one set checked together (8.7)",
      "status": "listed",
      "projects": [
       "desktop",

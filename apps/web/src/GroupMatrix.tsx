@@ -1,4 +1,4 @@
-import type { CheckResult, GroupKind, GroupResult, Verdict } from "@gs1-label-studio/core";
+import type { CheckResult, Consolidated, GroupKind, GroupResult, Verdict } from "@gs1-label-studio/core";
 import { useState, type ReactNode } from "react";
 import { SIMPLE_TEXTS } from "./checkTexts.ts";
 import { columnsText, GROUP_KINDS, groupDetailLines, memberName, type Member } from "./group.ts";
@@ -36,9 +36,13 @@ interface Props {
   /** The item's Share button (7.1 l). */
   share?: ReactNode;
   verdictBox: (verdict: Verdict) => ReactNode;
+  /** A GS1 Logistic Label's GS1-128 symbols as one set, checked (backlog 8.7); null when there is none. */
+  consolidated?: (Consolidated & { result: CheckResult }) | null;
+  /** Shows the consolidated set's own result below. */
+  onConsolidated?: () => void;
 }
 
-export function GroupMatrix({ members, results, group, kind, onKind, selected, onSelect, onToggle, onRemove, awaiting, onAdd, onClose, onReport, share, verdictBox }: Props) {
+export function GroupMatrix({ members, results, group, kind, onKind, selected, onSelect, onToggle, onRemove, awaiting, onAdd, onClose, onReport, share, verdictBox, consolidated, onConsolidated }: Props) {
   // The ticked members, as the matrix's columns: column c is member on[c]
   const on = members.flatMap((m, i) => (m.on ? [i] : []));
   const [split, setSplit] = useState<boolean | null>(null);
@@ -124,6 +128,24 @@ export function GroupMatrix({ members, results, group, kind, onKind, selected, o
             </table>
           </div>
           {group.matrix.some((r) => r.differs) && <p className="hint">{t("Marked: the codes that carry this detail do not agree, character for character.")}</p>}
+          {consolidated && (
+            <div className="check-consolidated" role="group" aria-labelledby="check-consolidated-title">
+              <h3 id="check-consolidated-title">{t("The label's data, consolidated")}</h3>
+              <p className="hint">{t("The element strings of its GS1-128 symbols ({codes}), read one after another, as one set: checked together.", { codes: columnsText(consolidated.columns) })}</p>
+              <ul className="consolidated-lines mono" aria-label={t("The element strings, as one set")}>
+                {consolidated.lines.map((line) => <li key={line}>{line}</li>)}
+              </ul>
+              {consolidated.conflicts.length > 0 && (
+                <p className="hint">{t("Carried with different values: {ais}; the first code's value is kept here.", { ais: consolidated.conflicts.map((ai) => `(${ai})`).join(", ") })}</p>
+              )}
+              <div className="check-row">
+                <span className="group-verdict" data-verdict={consolidated.result.verdict}>
+                  {VERDICT_ICONS[consolidated.result.verdict]} {t(VERDICT_WORDS[consolidated.result.verdict])}
+                </span>
+                <button type="button" className="btn" onClick={onConsolidated}>{t("Its result")}</button>
+              </div>
+            </div>
+          )}
           {group.findings.some((f) => f.severity !== "not-assessed") && (
             <>
               <h3 id="check-group-wrong">{t("What is wrong with the group")} ({group.findings.filter((f) => f.severity !== "not-assessed").length})</h3>

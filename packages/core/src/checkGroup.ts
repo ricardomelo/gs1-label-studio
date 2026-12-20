@@ -4,6 +4,7 @@ import { isPointOfSaleLinear, isTwoD, symbolsOf } from "./checkContext.ts";
 import { aiEntry } from "./dictionary.ts";
 import { distanceBetween } from "./estimate.ts";
 import { fault, SEVERITY_RANK, type Severity } from "./faults.ts";
+import { hasPredefinedLength } from "./elementString.ts";
 import { isKey } from "./identify.ts";
 import type { Reading } from "./reading.ts";
 import { SPEC_SYMBOL_NAMES } from "./specifications.ts";
@@ -234,4 +235,47 @@ export function checkGroup(members: readonly GroupMember[], kind: GroupKind, con
   const asFindings = findings.map((f) => ({ code: f.code, severity: f.severity, ranges: [], ai: f.ai, sections: f.sections, engineMessage: null }));
   const elements = members.reduce((sum, { result }) => sum + result.elements.length, 0);
   return { verdict: verdictOf([...asFindings, ...open], elements), columns, matrix, findings, resolved, notChecked: [...notChecked] };
+}
+
+/** A GS1 Logistic Label's GS1-128 symbols as one set of element strings (backlog 8.7), and what went into it. */
+export interface Consolidated {
+  /** The element strings as one reading, to be checked as a whole: no symbol, so no symbology identifier. */
+  reading: Reading;
+  /** Each element string once, as `(ai)value`, in the reading's order. */
+  lines: string[];
+  /** The members whose GS1-128 symbols it was made from, in the group's order. */
+  columns: number[];
+  /** AIs carried with different values by two symbols: the first value read is kept (J9 names the clash). */
+  conflicts: string[];
+}
+
+/**
+ * The element strings of a GS1 Logistic Label's GS1-128 symbols, read one after another, consolidated into one set
+ * (backlog 8.7; General Specifications 6.6: a logistic label splits its data over several GS1-128 symbols): each
+ * element string once, the first value kept where two symbols differ, those of a predefined length first (so that the
+ * set needs no separator after them, as the check's B11 asks), each part in the order read. Null with fewer than two
+ * GS1-128 symbols.
+ */
+export function consolidateGs1128(members: readonly GroupMember[]): Consolidated | null {
+  const columns = members.flatMap((m, i) => (m.reading.symbologyIdentifier === "]C1" && m.result.elements.length ? [i] : []));
+  if (columns.length < 2) return null;
+  const kept = new Map<string, string>();
+  const conflicts = new Set<string>();
+  for (const i of columns) {
+    for (const e of members[i]!.result.elements) {
+      const before = kept.get(e.ai);
+      if (before === undefined) kept.set(e.ai, e.value);
+      else if (before !== e.value) conflicts.add(e.ai);
+    }
+  }
+  const all = [...kept];
+  const ordered = [...all.filter(([ai]) => hasPredefinedLength(ai)), ...all.filter(([ai]) => !hasPredefinedLength(ai))];
+  const text = ordered.map(([ai, value], i) => ai + value + (i < ordered.length - 1 && !hasPredefinedLength(ai) ? "\u001d" : "")).join("");
+  const first = members[columns[0]!]!.reading;
+  const reading: Reading = {
+    at: first.at, source: first.source, carrier: "barcode", symbologyIdentifier: null, format: null,
+    bytes: new TextEncoder().encode(text), text, eci: false, ecLevel: null, version: null, mirrored: false, inverted: false,
+    position: null, image: null, nfc: null, identifierAssumed: true,
+  };
+  return { reading, lines: ordered.map(([ai, value]) => `(${ai})${value}`), columns, conflicts: [...conflicts] };
 }

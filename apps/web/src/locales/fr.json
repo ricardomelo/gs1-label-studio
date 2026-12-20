@@ -1619,5 +1619,11 @@
  "2.0 mm (default)": "2,0 mm (par défaut)",
  "3.0 mm": "3,0 mm",
  "The GS1 Digital Link URI printed near its symbol, so that a person can type it. It is not the human readable text, which stays the element strings (General Specifications 4.14, rule 3). Long URIs are broken after a / ? & = or #.": "L’URI GS1 Digital Link imprimée près de son symbole, pour qu’une personne puisse la saisir. Ce n’est pas le texte en clair, qui reste les chaînes d’éléments (Spécifications générales 4.14, règle 3). Une URI longue est coupée après / ? & = ou #.",
- "The URI's characters' height: 2 mm by default, smaller than the human readable text.": "La hauteur des caractères de l’URI : 2 mm par défaut, plus petite que le texte en clair."
+ "The URI's characters' height: 2 mm by default, smaller than the human readable text.": "La hauteur des caractères de l’URI : 2 mm par défaut, plus petite que le texte en clair.",
+ "Carried with different values: {ais}; the first code's value is kept here.": "Portés avec des valeurs différentes : {ais} ; la valeur du premier code est gardée ici.",
+ "Its result": "Son résultat",
+ "The element strings of its GS1-128 symbols ({codes}), read one after another, as one set: checked together.": "Les chaînes d’éléments de ses symboles GS1-128 ({codes}), lus l’un après l’autre, en un seul ensemble : vérifiées ensemble.",
+ "The element strings, as one set": "Les chaînes d’éléments, en un seul ensemble",
+ "The label's data, consolidated from its GS1-128 symbols ({codes}).": "Les données de l’étiquette, consolidées à partir de ses symboles GS1-128 ({codes}).",
+ "The label's data, consolidated": "Les données de l’étiquette, consolidées"
 }

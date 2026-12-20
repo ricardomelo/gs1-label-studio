@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Web, core: in the Check Studio, a logistic label's GS1-128 symbols read one after another are consolidated into one
+  set of element strings, checked as a whole, with its verdict and full result, and in the item's report
+  (`consolidateGs1128`; backlog 8.7).
+
 ## 1.10.0 — 2026-12-20
 
 - Web, core: a QR code or Data Matrix with a GS1 Digital Link URI can print the URI as text below or above the label,

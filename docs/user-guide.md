@@ -154,6 +154,10 @@ another studio. The installed app, which has no browser buttons, shows its own b
     card per group fault, such as different GTINs, an RFID tag whose serial number differs from the barcode's, or a
     case's 2D symbol missing the GS1-128's data. When two GTINs differ only in their first digit, the studio asks whether
     one is the box's code and the other the product's: then they are different items, to be checked one at a time.
+    On a logistic label, read its GS1-128 symbols one after another: **The label's data, consolidated** lists their
+    element strings as one set, each once, with that set's verdict, checked as if the label were one code (an
+    attribute in one symbol finds its SSCC in another); **Its result** shows the whole check below, and the item's
+    report has it.
     **Its own result** shows one code's result below; **Check codes one at a time** ends the group.
 
 ![The codes of one item: a GS1 DataMatrix, its EAN-13 and an RFID tag, the serial numbers marked where they differ](images/guide/check-group.png)

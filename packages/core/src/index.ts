@@ -370,7 +370,7 @@ export { check, verdictOf, type CheckContext, type CheckedElement, type CheckRes
 export { CONTEXT_CODES, contextRules, isPointOfSaleLinear, isTwoD, symbolsOf } from "./checkContext.ts";
 export { checkTag, type TagEpc, type TagOutcome } from "./checkTag.ts";
 export {
-  checkGroup, type GroupColumn, type GroupFinding, type GroupKind, type GroupMember, type GroupResult, type MatrixRow,
+  checkGroup, consolidateGs1128, type Consolidated, type GroupColumn, type GroupFinding, type GroupKind, type GroupMember, type GroupResult, type MatrixRow,
 } from "./checkGroup.ts";
 export { leafOfEnvironment, rowsFor } from "./guide.ts";
 export { ENGINE_LINTER_FAULTS, ENGINE_MESSAGE_FAULTS, ENGINE_UNMAPPED, engineMessageId, faultOfEngineMessage } from "./engineFaults.ts";

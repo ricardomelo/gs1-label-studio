@@ -139,7 +139,13 @@ to put it right.
    each code's value on its own line (mock-up B of two under the owner's rule; A, the same table with the AIs' column
    fixed and the rest scrolling sideways, cut a GTIN in two on a phone 412 pixels wide). J1 between GTINs that differ
    only in the indicator asks the project's question; *Yes* says they are different items and offers to check them one
-   at a time.
+   at a time. *Amended 20 December 2026 (backlog 8.7's consolidation):* for a logistic label with two or more GS1-128
+   symbols, `consolidateGs1128()` joins their element strings, read one after another, into one set: each once, the
+   first value kept where two differ (J9 names the clash), those of a predefined length first so that no separator is
+   needed after them, each part in the order read; it is a reading with no symbology identifier, as it is no symbol,
+   checked as a whole by `check()`. The group shows it under the matrix in a box, *The label's data, consolidated*,
+   with the set's verdict and *Its result*, which shows its full result below; the item's report has it after the
+   matrix (mock-up A of two; B, a column of its own in the matrix, read as if it were another code).
 16. **The history is kept on the device, with the bytes, and checked again under the current release** (7.1 j, the
    project's Q7 and Q9 under the owner's rule). The application's IndexedDB database goes to version 2, adding the
    stores `readings` and `sessions`; the upgrade leaves version 1's store, and the GCP table in it, as it was (one

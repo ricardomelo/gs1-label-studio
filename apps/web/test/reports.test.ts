@@ -1,4 +1,4 @@
-import { check, checkGroup, readingFromText, reportPdf, surveyCounts, SyntaxEngine, type CheckedRecord, type ReportBlock, type ReportDocument } from "@gs1-label-studio/core";
+import { check, checkGroup, consolidateGs1128, readingFromText, reportPdf, surveyCounts, SyntaxEngine, type CheckedRecord, type ReportBlock, type ReportDocument } from "@gs1-label-studio/core";
 import { beforeAll, describe, expect, it } from "vitest";
 import { itemReport, readingReport, sessionReport, verdictWord } from "../src/reports.ts";
 
@@ -50,6 +50,20 @@ describe("the report of one reading with its pictures (8.12 c)", () => {
     expect(at).toBeLessThan(kinds.indexOf("For experts"));
     expect(doc.blocks[at + 1]).toEqual({ kind: "pictures", pictures: [{ jpeg, caption: "The picture it was read in" }] });
     expect(readingReport(reading, result, null, releases).blocks.some((b) => b.kind === "pictures" || (b.kind === "heading" && b.text === "Pictures of the item"))).toBe(false);
+  });
+});
+
+describe("the report of a logistic label's item (8.7)", () => {
+  it("has its GS1-128 symbols' data consolidated, with the set's verdict, after the matrix", () => {
+    const members = ["]C100106141411234567897", "]C102095060001343763724", "]C11527123110ABC"].map(text).map((reading) => ({ reading, result: check(engine, reading, {}) }));
+    const group = checkGroup(members, "logistic-label", {});
+    const one = consolidateGs1128(members)!;
+    const doc = itemReport(members, group, "logistic-label", releases, new Date(), { ...one, result: check(engine, one.reading, {}) });
+    const words = all(doc);
+    expect(words).toContain("The label's data, consolidated\nThe element strings of its GS1-128 symbols (Codes 1, 2 and 3), read one after another, as one set: checked together.");
+    expect(words).toContain("(00)106141411234567897 (02)09506000134376 (15)271231 (37)24 (10)ABC");
+    expect(words.indexOf("The label's data, consolidated")).toBeLessThan(words.indexOf("Each code"));
+    expect(all(itemReport(members, group, "logistic-label", releases))).not.toContain("consolidated");
   });
 });
 

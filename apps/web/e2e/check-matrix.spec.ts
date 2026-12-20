@@ -130,3 +130,35 @@ test("two GTINs that differ in the indicator only ask whether one is the box's c
   await j1.getByRole("button", { name: "Check codes one at a time" }).click();
   await expect(group(page)).toHaveCount(0);
 });
+
+test("a logistic label's GS1-128 symbols, read one after another, consolidated into one set checked together (8.7)", async ({ page }) => {
+  await page.goto("/#/check");
+  await studio(page).getByRole("button", { name: "Type or paste", exact: true }).click();
+  const field = studio(page).getByRole("textbox", { name: /Paste or type it/ });
+  await field.fill("]C100106141411234567897");
+  await studio(page).getByRole("button", { name: "Add another code from this item" }).click();
+  // Each next symbol from a scanner in keyboard mode, which joins by itself
+  for (const [n, code] of [[2, "]C102095060001343763724"], [3, "]C11527123110ABC"]] as const) {
+    await field.focus();
+    await page.keyboard.type(code, { delay: 5 });
+    await page.keyboard.press("Enter");
+    await expect(group(page).locator(".group-members li")).toHaveCount(n);
+    if (n === 2) await group(page).getByRole("button", { name: "Add another code from this item" }).click();
+  }
+  // An SSCC in GS1-128: a logistic label, guessed
+  await expect(group(page).getByRole("button", { name: "A logistic label" })).toHaveAttribute("aria-pressed", "true");
+  const box = group(page).getByRole("group", { name: "The label's data, consolidated" });
+  await expect(box).toContainText("Codes 1, 2 and 3");
+  await expect(box.getByRole("list", { name: "The element strings, as one set" }).locator("li")).toHaveText([
+    "(00)106141411234567897", "(02)09506000134376", "(15)271231", "(37)24", "(10)ABC",
+  ]);
+  await expect(box.locator(".group-verdict")).toHaveAttribute("data-verdict", "follows");
+  // Its result: the whole set, checked as one, below
+  await box.getByRole("button", { name: "Its result" }).click();
+  const result = studio(page).locator(".check-result");
+  await expect(result).toContainText("The label's data, consolidated from its GS1-128 symbols (Codes 1, 2 and 3).");
+  await expect(result.locator(".says dt")).toHaveCount(5);
+  // Not for a consumer pack, nor for one GS1-128 alone
+  await group(page).getByRole("button", { name: "A consumer pack" }).click();
+  await expect(box).toHaveCount(0);
+});

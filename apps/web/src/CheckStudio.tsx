@@ -1,12 +1,12 @@
 import {
-  findingsCsv, parseReadingsJson, readingFromParam, readingParam, readingsCsv, readingsJson, reportPdf, surveyCounts, zipArchive, type CheckedRecord, type ReportDocument,
+  consolidateGs1128, findingsCsv, parseReadingsJson, readingFromParam, readingParam, readingsCsv, readingsJson, reportPdf, surveyCounts, zipArchive, type CheckedRecord, type ReportDocument,
   bytesToHex, check, checkGroup, measureSymbol, epcSchemes, fault, formatDate, readingFromDecoder, readingFromText, SYNTAX_ENGINE, type CheckContext, type CheckResult,
   type Finding, type EpcScheme, type GroupKind, type GroupResult, type Reading, type SyntaxEngine, type Verdict,
 } from "@gs1-label-studio/core";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Camera } from "./Camera.tsx";
 import { decodeImage, mayHaveComposite, picturePixels, readingsOf } from "./camera.ts";
-import { guessKind, memberName, sameReading, type Member } from "./group.ts";
+import { columnsText, guessKind, memberName, sameReading, type Member } from "./group.ts";
 import { GroupMatrix } from "./GroupMatrix.tsx";
 import {
   addEntry, addSession, deleteAll, deleteEntries, entryOf, historyOff, isPersonal, loadHistory, putEntries, sameAsLast, setHistoryOff, type HistoryEntry, type HistorySession,
@@ -566,6 +566,13 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
     />
   );
   const kind = chosenKind ?? guessKind(members.filter((m) => m.on).map((m) => m.reading));
+  // A GS1 Logistic Label's GS1-128 symbols, read one after another, as one set checked together (backlog 8.7)
+  const consolidation = useMemo(() => {
+    if (!engine || kind !== "logistic-label") return null;
+    const on = members.flatMap((m, i) => (m.on && memberResults[i] ? [{ reading: m.reading, result: memberResults[i]! }] : []));
+    const one = consolidateGs1128(on);
+    return one ? { ...one, result: check(engine, one.reading, { environment: environment ?? null, epcSchemes: schemes }) } : null;
+  }, [engine, kind, members, memberResults, environment, schemes]);
   const membersOn = () => members.flatMap((m, i) => (m.on && memberResults[i] ? [{ reading: m.reading, result: memberResults[i]! }] : []));
   const group = useMemo<GroupResult | null>(() => {
     const on = members.flatMap((m, i) => (m.on && memberResults[i] ? [{ reading: m.reading, result: memberResults[i]! }] : []));
@@ -787,7 +794,15 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
       onClose={closeGroup}
       onReport={() => {
         if (!group) return;
-        savePdf(itemReport(membersOn(), group, kind, releases), "item-report.pdf");
+        savePdf(itemReport(membersOn(), group, kind, releases, new Date(), consolidation), "item-report.pdf");
+      }}
+      consolidated={consolidation}
+      onConsolidated={() => {
+        if (!consolidation) return;
+        setSelected(null);
+        setOpened(consolidation.reading);
+        setLinkPlace(null);
+        setTimeout(() => resultRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
       }}
       share={group && (
         <ShareButton report
@@ -796,7 +811,7 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
             title: t("Item report"),
             text: itemShareText(membersOn(), group, kind),
             link: null,
-            file: await pdfFile(itemReport(membersOn(), group, kind, releases), "item-report.pdf"),
+            file: await pdfFile(itemReport(membersOn(), group, kind, releases, new Date(), consolidation), "item-report.pdf"),
           })}
         />
       )}
@@ -858,7 +873,9 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
   // The code shown: a member of the group, a code read to join it, or a code alone
   const memberShown = selected !== null && members[selected] ? selected : members.findIndex((m) => sameReading(m.reading, reading));
   const groupLine =
-    opened && reading === opened && selected === null ? (
+    opened && reading === opened && selected === null && consolidation && sameReading(consolidation.reading, opened) ? (
+      <p className="hint">{t("The label's data, consolidated from its GS1-128 symbols ({codes}).", { codes: columnsText(consolidation.columns) })}</p>
+    ) : opened && reading === opened && selected === null ? (
       <p className="hint">{t("A reading from the history, read on {date}, checked again now.", { date: new Date(opened.at).toLocaleString(lang) })}</p>
     ) : memberShown >= 0 ? (
       <p className="hint">{t("The result of one code of this item: {name}.", { name: memberName(reading, undefined) })}</p>

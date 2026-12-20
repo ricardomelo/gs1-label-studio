@@ -1015,7 +1015,10 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   box, Does this item have another code?, right under the verdict (in the Simple and the Expert view), saying what is
   compared. Mock-ups A (under the verdict) and B (at the end of the result, above Report and Share) as Playwright
   screenshots in Portuguese; A taken under the owner's rule, seen without scrolling past the findings. The button keeps
-  its name, as in the item's card. The GS1-128 consolidation stays for after January.*
+  its name, as in the item's card. The GS1-128 consolidation stays for after January. Consolidation done 20 December
+  2026 (the owner's choice; mock-up A of two, a box under the matrix; B, a column of its own): a logistic label's
+  GS1-128 symbols' element strings as one set, each once, checked as a whole, with its verdict, its result and a
+  place in the item's report.*
 - 8.8 The reading's source (S; a suspected bug): a code read by the camera on a computer shows *pasted or typed* as its
   source in the Expert view. The source should say camera, picture, tag, scanner or typed text as it came in; find where
   the camera's reading loses it. — *assessed 19 December 2026, not reproduced: on 1.0.0 and develop a camera's reading

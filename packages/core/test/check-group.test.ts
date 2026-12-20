@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import {
-  check, checkDigit, checkGroup, encodeEpc, encodeEpcPlus, epcSchemes, guidance, leafOfEnvironment, ndefUriMessage, parseGcpTable,
+  check, checkDigit, checkGroup, consolidateGs1128, encodeEpc, encodeEpcPlus, epcSchemes, guidance, leafOfEnvironment, ndefUriMessage, parseGcpTable,
   readingFromEpc, readingFromNdef, readingFromText, SPEC_SYMBOL_NAMES, SyntaxEngine, type CheckContext, type CheckResult, type EpcScheme,
   type GroupKind, type Reading,
 } from "../src/index.ts";
@@ -199,6 +199,36 @@ describe("group J: several carriers on one item", () => {
     expect(groupCodes(split)).toEqual(["J9 error 0 (02)"]);
     expect(split.findings[0]!.details).toEqual({ reason: "missing", ai: "00" });
     expect(split.resolved.map((r) => `${r.column} ${r.code}`)).toEqual(["0 E1", "1 C9"]);
+  });
+
+  it("8.7: a logistic label's GS1-128 symbols consolidated into one set of element strings, checked as a whole", () => {
+    const members = (readings: Reading[]) => readings.map((reading) => ({ reading, result: run(reading) }));
+    // The project's example 5.3's label: the SSCC, then the content's GTIN, count and batch, then the date and weight
+    const label = members([
+      scanned("]C100106141411234567897"),
+      scanned(`]C102${GTIN}3724${GS}10ABCDEFGHIJ`),
+      scanned("]C1152712313102001250"),
+      scanned(`]E0${GTIN.slice(1)}`), // a linear symbol beside them: not a GS1-128, left out
+    ]);
+    const one = consolidateGs1128(label)!;
+    expect(one.columns).toEqual([0, 1, 2]);
+    // Each once, those of a predefined length first, then the others, each part in the order read
+    expect(one.lines).toEqual([`(00)106141411234567897`, `(02)${GTIN}`, "(15)271231", "(3102)001250", "(37)24", "(10)ABCDEFGHIJ"]);
+    expect(one.reading.text).toBe(`00106141411234567897` + `02${GTIN}` + "15271231" + "3102001250" + `3724${GS}` + "10ABCDEFGHIJ");
+    expect([one.reading.symbologyIdentifier, one.reading.carrier, one.reading.position, one.conflicts]).toEqual([null, "barcode", null, []]);
+    // Checked as a whole by the engine: the associations its symbols answer only together hold, and nothing else is said
+    const result = run(one.reading);
+    expect(result.verdict).toBe("follows");
+    expect(result.findings.filter((f) => f.severity !== "not-assessed").map((f) => f.code)).toEqual([]);
+    expect(result.elements.map((e) => e.ai)).toEqual(["00", "02", "15", "3102", "37", "10"]);
+    // Alone, the second symbol lacks its SSCC (E1): the set does not
+    expect(run(label[1]!.reading).findings.some((f) => f.code === "E1")).toBe(true);
+    // The same element string twice is kept once; two values of one AI keep the first and are named
+    const twice = consolidateGs1128(members([scanned("]C100106141411234567897"), scanned(`]C100106141411234567897${GS}10A`), scanned("]C110B")]))!;
+    expect(twice.lines).toEqual(["(00)106141411234567897", "(10)A"]);
+    expect(twice.conflicts).toEqual(["10"]);
+    // Fewer than two GS1-128 symbols: nothing to consolidate
+    expect(consolidateGs1128(members([scanned("]C100106141411234567897"), scanned(`]E0${GTIN.slice(1)}`)]))).toBeNull();
   });
 
   it("J10: a symbol that is not a GS1 one on the pack", () => {

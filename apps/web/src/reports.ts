@@ -148,7 +148,8 @@ export interface ReportMember {
 }
 
 /** The report of one item (section 7.3): the matrix of section 5.3, the group's findings, each code's summary. */
-export function itemReport(members: readonly ReportMember[], group: GroupResult, kind: GroupKind, releases: Releases, now = new Date()): ReportDocument {
+export function itemReport(members: readonly ReportMember[], group: GroupResult, kind: GroupKind, releases: Releases, now = new Date(),
+  consolidated: { lines: readonly string[]; columns: readonly number[]; result: CheckResult } | null = null): ReportDocument {
   const kindText = t(GROUP_KINDS.find((k) => k.value === kind)?.text ?? kind);
   const names = members.map((m, i) => `${i + 1} ${memberName(m.reading, group.columns[i])}`);
   const blocks: ReportBlock[] = [
@@ -164,6 +165,16 @@ export function itemReport(members: readonly ReportMember[], group: GroupResult,
     },
   ];
   if (group.matrix.some((r) => r.differs)) blocks.push({ kind: "paragraph", style: "small", text: t("In bold: the codes that carry this detail do not agree, character for character.") });
+  // A GS1 Logistic Label's GS1-128 symbols as one set (backlog 8.7)
+  if (consolidated) {
+    const judged = consolidated.result.findings.filter((f) => f.severity !== "not-assessed");
+    blocks.push(
+      { kind: "heading", text: t("The label's data, consolidated") },
+      { kind: "paragraph", text: t("The element strings of its GS1-128 symbols ({codes}), read one after another, as one set: checked together.", { codes: columnsText(consolidated.columns) }) },
+      { kind: "paragraph", style: "mono", text: consolidated.lines.join(" ") },
+      { kind: "pairs", rows: [[t("Verdict"), t(VERDICTS[consolidated.result.verdict].word)], ...(judged.length ? [[t("Faults"), [...new Set(judged.map((f) => f.code))].join(" ")] as const] : [])] },
+    );
+  }
   if (group.findings.length) {
     blocks.push({ kind: "heading", text: `${t("What is wrong with the item")} (${group.findings.length})` });
     group.findings.forEach((f, i) => {
