@@ -1052,7 +1052,9 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   of the item added by hand; c, the pictures in the PDF report and the exports. a done 19 December 2026 (mock-up A of
   two; ADR 0007 decision 16 amended): **Keep the pictures**, off by default; a code read by the camera or in a
   picture kept with it, reduced to 1024 px as a JPEG (about 100 KB), shown small beside the reading, deleted with it;
-  **Delete the pictures** for those kept before. b and c left for a later session.*
+  **Delete the pictures** for those kept before. b done 20 December 2026 (mock-up A of two): **Pictures of the item**
+  under a result, the picture it was read in and pictures added by hand with **Add a picture of the item**, each kept
+  under [the reading's id, its number] and deleted on its own or with the reading. c left for a later session.*
 - 8.13 The RFID Studio by kind of tag (L; an assessment amending ADR 0008): UHF and NFC apart, each with its own
   information and requirements. UHF (Gen2): the banks a person writes — EPC, user memory, and the reserved bank's kill
   and access passwords with locking — and each bank's size from the chip chosen (common chips: 96 or 128 bits of EPC,

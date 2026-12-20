@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Web: a Check Studio result shows *Pictures of the item*: the picture the code was read in and, while *Keep the
+  pictures* is on, pictures of the item added by hand, kept with the reading on the device (backlog 8.12 b).
+
 ## 1.8.0 — 2026-12-19
 
 - Web: the Check Studio's result offers *Look it up in Verified by GS1* beside a GTIN or a GLN, with the key already

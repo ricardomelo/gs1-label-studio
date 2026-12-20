@@ -1,5 +1,5 @@
 {
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "skipped": 1,
  "programs": [
   {
@@ -9082,6 +9082,14 @@
     {
      "name": "keptSize › keeps a small picture as it is, and never makes a side of zero",
      "status": "passed"
+    },
+    {
+     "name": "pictureKey and nextAdded › keeps the picture read in under the reading's id, a picture added under [id, number]",
+     "status": "passed"
+    },
+    {
+     "name": "pictureKey and nextAdded › numbers a picture added one past the highest, so a number deleted is not used again",
+     "status": "passed"
     }
    ],
    "area": "The Check Studio: a code read to be checked"
@@ -12082,6 +12090,24 @@
     },
     {
      "name": "pictures are kept only when chosen, shown beside their reading and deleted with it (8.12 a)",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "the opened result shows its pictures, and pictures of the item are added and deleted by hand (8.12 b)",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "a reading deleted on its own takes the pictures added to it (8.12 b)",
      "status": "listed",
      "projects": [
       "desktop",

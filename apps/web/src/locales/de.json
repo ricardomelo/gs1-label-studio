@@ -1603,5 +1603,10 @@
  "Delete the pictures": "Bilder löschen",
  "The picture it was read in": "Das Bild, in dem er gelesen wurde",
  "The Check Studio keeps the codes you check (what they carry, the verdict and where they are scanned) on this device only, in the browser's storage, without pictures unless you turn on Keep the pictures; nothing is sent anywhere. History off stops it, and Delete all removes everything, in the Check Studio's History.": "Das Prüf-Studio speichert die geprüften Codes (ihren Inhalt, das Urteil und den Ort des Scannens) nur auf diesem Gerät, im Speicher des Browsers, ohne Bilder, außer Sie schalten Bilder behalten ein; nichts wird gesendet. Verlauf aus beendet das, und Alles löschen entfernt alles, im Verlauf des Prüf-Studios.",
- "Look it up in Verified by GS1": "In Verified by GS1 nachschlagen"
+ "Look it up in Verified by GS1": "In Verified by GS1 nachschlagen",
+ "Pictures of the item": "Fotos des Artikels",
+ "Picture {n} of the item": "Foto {n} des Artikels",
+ "Delete picture {n}": "Foto {n} löschen",
+ "Add a picture of the item": "Foto des Artikels hinzufügen",
+ "Its label, its pack, where it was found: kept reduced on this device with the reading.": "Sein Etikett, seine Verpackung, wo er gefunden wurde: verkleinert auf diesem Gerät mit der Lesung gespeichert."
 }

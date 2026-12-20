@@ -13,7 +13,8 @@ import {
 } from "./history.ts";
 import { HistoryList, type ExportKind } from "./HistoryList.tsx";
 import { verifiedByGs1 } from "./verified.ts";
-import { deletePictures, keepPictures, savePicture, setKeepPictures, shrink, shrinkFile } from "./pictures.ts";
+import { deleteAdded, deletePictures, keepPictures, nextAdded, savePicture, setKeepPictures, shrink, shrinkFile } from "./pictures.ts";
+import { ItemPictures } from "./ItemPictures.tsx";
 import { download } from "./download.ts";
 import { itemReport, itemShareText, readingName, readingReport, readingShareText, sessionReport, sessionShareText } from "./reports.ts";
 import { studioLink, type ShareContent } from "./share.ts";
@@ -524,9 +525,9 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
         setPictures(on);
       }}
       onDeletePictures={() => {
-        const withPicture = entries.filter((e) => e.picture);
+        const withPicture = entries.filter((e) => e.picture || e.added?.length);
         void deletePictures();
-        const cleared = withPicture.map(({ picture: _, ...e }) => e);
+        const cleared = withPicture.map(({ picture: _, added: __, ...e }) => e);
         void putEntries(cleared.filter((e) => e.id > 0));
         setEntries((list) => list.map((e) => cleared.find((c) => c.id === e.id) ?? e));
       }}
@@ -799,6 +800,36 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
     );
   }
 
+  // The history's entry of the reading shown, for its pictures (8.12 b): the very reading kept, else the newest of
+  // the same code (read again, it is not kept twice)
+  const shownEntry =
+    entries.find((e) => e.reading === reading) ??
+    entries.filter((e) => e.reading && sameReading(e.reading, reading)).reduce<HistoryEntry | undefined>((a, e) => (a && a.id > e.id ? a : e), undefined);
+  /** Changes an entry kept, on the device and on the screen. */
+  const changeEntry = (entry: HistoryEntry) => {
+    if (entry.id > 0) void putEntries([entry]);
+    setEntries((list) => list.map((e) => (e.id === entry.id ? entry : e)));
+  };
+  const itemPictures = shownEntry && !off && (
+    <ItemPictures
+      entry={shownEntry}
+      keep={pictures}
+      onAdd={(file) =>
+        void (async () => {
+          const blob = await shrinkFile(file);
+          const n = nextAdded(shownEntry.added);
+          if (blob && (await savePicture(shownEntry.id, blob, n))) changeEntry({ ...shownEntry, added: [...(shownEntry.added ?? []), n] });
+        })()
+      }
+      onDelete={(n) => {
+        void deleteAdded(shownEntry.id, n);
+        const rest = (shownEntry.added ?? []).filter((a) => a !== n);
+        const { added: _, ...without } = shownEntry;
+        changeEntry(rest.length ? { ...shownEntry, added: rest } : without);
+      }}
+    />
+  );
+
   const today = new Date(reading.at);
   const judged = result.findings.filter((f) => f.severity !== "not-assessed");
   const notAssessed = [...result.findings.filter((f) => f.severity === "not-assessed").map((f) => f.code), ...result.notChecked];
@@ -928,6 +959,7 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
         />
         {groupLine}
         {view === "simple" ? simple : <>{another}<Expert result={result} reading={reading} environment={environment} /></>}
+        {itemPictures}
         <div className="check-row check-report">
           <button type="button" className="btn" onClick={() => savePdf(readingReport(reading, result, environment ?? null, releases), "check-report.pdf")}>
             {t("Report (PDF)")}

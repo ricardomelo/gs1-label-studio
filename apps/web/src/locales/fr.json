@@ -1603,5 +1603,10 @@
  "Delete the pictures": "Supprimer les photos",
  "The picture it was read in": "La photo où il a été lu",
  "The Check Studio keeps the codes you check (what they carry, the verdict and where they are scanned) on this device only, in the browser's storage, without pictures unless you turn on Keep the pictures; nothing is sent anywhere. History off stops it, and Delete all removes everything, in the Check Studio's History.": "Le Studio de vérification conserve les codes que vous vérifiez (ce qu'ils portent, le verdict et le lieu de lecture) sur cet appareil seulement, dans le stockage du navigateur, sans photos sauf si vous activez Garder les photos ; rien n'est envoyé. Historique désactivé l'arrête, et Tout supprimer efface tout, dans l'Historique du Studio de vérification.",
- "Look it up in Verified by GS1": "Le rechercher dans Verified by GS1"
+ "Look it up in Verified by GS1": "Le rechercher dans Verified by GS1",
+ "Pictures of the item": "Photos de l’article",
+ "Picture {n} of the item": "Photo {n} de l’article",
+ "Delete picture {n}": "Supprimer la photo {n}",
+ "Add a picture of the item": "Ajouter une photo de l’article",
+ "Its label, its pack, where it was found: kept reduced on this device with the reading.": "Son étiquette, son emballage, l’endroit où il a été trouvé : gardée réduite sur cet appareil avec la lecture."
 }

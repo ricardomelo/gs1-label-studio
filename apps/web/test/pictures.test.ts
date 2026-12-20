@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keptSize, PICTURE_SIDE } from "../src/pictures.ts";
+import { keptSize, nextAdded, pictureKey, PICTURE_SIDE } from "../src/pictures.ts";
 
 // The pictures of the codes checked (backlog 8.12 a): kept reduced, their longest side 1024 pixels, the shape kept.
 
@@ -14,5 +14,21 @@ describe("keptSize", () => {
     expect(keptSize(640, 480)).toEqual({ width: 640, height: 480 });
     expect(keptSize(1024, 1024)).toEqual({ width: 1024, height: 1024 });
     expect(keptSize(100_000, 10)).toEqual({ width: 1024, height: 1 });
+  });
+});
+
+// The pictures of the item added by hand (8.12 b): each under [the reading's id, its number], never a number reused.
+
+describe("pictureKey and nextAdded", () => {
+  it("keeps the picture read in under the reading's id, a picture added under [id, number]", () => {
+    expect(pictureKey(7)).toBe(7);
+    expect(pictureKey(7, 2)).toEqual([7, 2]);
+  });
+
+  it("numbers a picture added one past the highest, so a number deleted is not used again", () => {
+    expect(nextAdded(undefined)).toBe(1);
+    expect(nextAdded([])).toBe(1);
+    expect(nextAdded([2, 3])).toBe(4);
+    expect(nextAdded([5, 1])).toBe(6);
   });
 });

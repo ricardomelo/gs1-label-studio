@@ -4,7 +4,8 @@ import { stored } from "./channel.ts";
 // The pictures of the codes checked (backlog 8.12 a; ADR 0007 decision 16, amended): kept only when the person says
 // so (the owner, 18 December 2026: a setting decides; off by default, as a picture may show more than the code), on
 // this device, in the application's IndexedDB database (version 3 adds the store pictures, keyed by the reading's id),
-// reduced so that a thousand of them stay near 100 MB, and deleted with their reading.
+// reduced so that a thousand of them stay near 100 MB, and deleted with their reading. The pictures of the item a
+// person adds by hand to a reading (8.12 b) are kept the same way, each under the key [the reading's id, its number].
 
 /** The longest side a picture is kept at, in pixels: a code's modules still show, a label's text may not. */
 export const PICTURE_SIDE = 1024;
@@ -73,31 +74,57 @@ async function run<T>(mode: IDBTransactionMode, act: (store: IDBObjectStore) => 
   }
 }
 
-/** Keeps the picture of the reading kept under this id; false when the browser keeps nothing. */
-export async function savePicture(id: number, picture: Blob): Promise<boolean> {
+/**
+ * Where a picture is kept: the picture a reading was read in under its id; a picture of the item added by hand to it
+ * (8.12 b) under [its id, its number], so that every picture of a reading lies between [id] and [id, Infinity].
+ */
+export function pictureKey(id: number, added?: number): number | number[] {
+  return added === undefined ? id : [id, added];
+}
+
+/** The number of the next picture added to a reading: one past the highest, so a number deleted is never reused. */
+export function nextAdded(added: readonly number[] | undefined): number {
+  return Math.max(0, ...(added ?? [])) + 1;
+}
+
+/** Keeps the picture of the reading kept under this id (or a picture added to it); false when the browser keeps nothing. */
+export async function savePicture(id: number, picture: Blob, added?: number): Promise<boolean> {
   try {
-    await run("readwrite", (s) => s.put(picture, id));
+    await run("readwrite", (s) => s.put(picture, pictureKey(id, added)));
     return true;
   } catch {
     return false;
   }
 }
 
-/** The picture of the reading kept under this id, if one was kept. */
-export async function loadPicture(id: number): Promise<Blob | null> {
+/** The picture of the reading kept under this id (or the picture added to it under this number), if one was kept. */
+export async function loadPicture(id: number, added?: number): Promise<Blob | null> {
   try {
-    return ((await run("readonly", (s) => s.get(id))) as Blob | undefined) ?? null;
+    return ((await run("readonly", (s) => s.get(pictureKey(id, added)))) as Blob | undefined) ?? null;
   } catch {
     return null;
   }
 }
 
-/** Deletes the pictures of these readings; with no ids, every picture. */
+/** Deletes one picture added to a reading by hand (8.12 b). */
+export async function deleteAdded(id: number, added: number): Promise<boolean> {
+  try {
+    await run("readwrite", (s) => s.delete(pictureKey(id, added)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Deletes the pictures of these readings, those added by hand with them; with no ids, every picture. */
 export async function deletePictures(ids?: readonly number[]): Promise<boolean> {
   try {
     await run("readwrite", (s) => {
       if (!ids) return s.clear();
-      for (const id of ids) s.delete(id);
+      for (const id of ids) {
+        s.delete(id);
+        s.delete(IDBKeyRange.bound([id], [id, Infinity]));
+      }
     });
     return true;
   } catch {

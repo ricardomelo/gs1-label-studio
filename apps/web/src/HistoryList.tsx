@@ -76,6 +76,8 @@ export function HistoryList({ entries, sessions, kept, off, onOff, session, onSe
   const [asking, setAsking] = useState<ExportKind | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const listed = filterHistory(entries, filter);
+  // The pictures kept, those read in and those added to the readings by hand (8.12 b)
+  const keptPictures = entries.reduce((n, e) => n + (e.picture ? 1 : 0) + (e.added?.length ?? 0), 0);
   const old = overLimit(entries);
   const current = sessions.find((s) => s.id === session);
   const time = new Intl.DateTimeFormat(locale(), { dateStyle: "short", timeStyle: "short" });
@@ -232,9 +234,9 @@ export function HistoryList({ entries, sessions, kept, off, onOff, session, onSe
       {pictures && !off && (
         <p className="hint small">{t("Each picture is kept reduced (about 100 KB) with its reading, and deleted with it. A picture may show more than the code: a label's text, a patient's name.")}</p>
       )}
-      {!pictures && entries.some((e) => e.picture) && (
+      {!pictures && keptPictures > 0 && (
         <p className="hint small">
-          {t("{n} pictures kept from before.", { n: String(entries.filter((e) => e.picture).length) })}{" "}
+          {t("{n} pictures kept from before.", { n: String(keptPictures) })}{" "}
           <button type="button" className="link" onClick={onDeletePictures}>{t("Delete the pictures")}</button>
         </p>
       )}

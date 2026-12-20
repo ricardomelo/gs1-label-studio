@@ -168,7 +168,10 @@ another studio. The installed app, which has no browser buttons, shows its own b
     session. **Keep the pictures** (off until you turn it on) keeps, with each code read by the camera or in a picture,
     the picture it was read in, reduced to about 100 KB and shown small beside the reading; deleting a reading deletes
     its picture. A picture may show more than the code (a label's text, a patient's name): once it is off again,
-    **Delete the pictures** removes those kept before, the readings staying. In a private window, or where the browser keeps nothing, the history lasts only for the visit and the
+    **Delete the pictures** removes those kept before, the readings staying. Under a result, **Pictures of the item**
+    shows the picture it was read in, larger (press it to see it whole), and, while Keep the pictures is on, **Add a
+    picture of the item** keeps more pictures of it with the reading (its label, its pack, where it was found), each
+    with its own **Delete**. In a private window, or where the browser keeps nothing, the history lasts only for the visit and the
     studio says so.
 
 ![The history: a session named, four readings, one with no barcode, one marked as carrying a serial number](images/guide/check-history.png)

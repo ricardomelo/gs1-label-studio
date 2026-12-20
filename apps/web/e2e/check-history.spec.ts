@@ -244,3 +244,110 @@ test("pictures are kept only when chosen, shown beside their reading and deleted
   await expect(items(page)).toHaveCount(0);
   await expect.poll(async () => (await picturesKept(page)).length).toBe(0);
 });
+
+/** Every key of the pictures store (8.12 b): a reading's id, or [its id, the number of a picture added to it]. */
+const pictureKeys = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<IDBValidKey[]>((resolve, reject) => {
+        const open = indexedDB.open("gs1-label-studio");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const keys = db.transaction("pictures", "readonly").objectStore("pictures").getAllKeys();
+          keys.onsuccess = () => {
+            db.close();
+            resolve(keys.result);
+          };
+        };
+      }),
+  );
+
+test("the opened result shows its pictures, and pictures of the item are added and deleted by hand (8.12 b)", async ({ page }) => {
+  await page.goto("/#/check");
+  const pics = () => studio(page).locator(".check-result .item-pictures");
+  const add = () => pics().getByLabel("Add a picture of the item");
+  // Pictures not kept: no section for a code without any
+  await scan(page, "]d20109506000134352");
+  await expect(items(page)).toHaveCount(1);
+  await expect(pics()).toHaveCount(0);
+  // Kept: a code read in a picture shows it in its result, and the item's pictures are added by hand
+  await history(page).getByRole("checkbox", { name: "Keep the pictures" }).check();
+  await readPicture(page, "ean13.svg");
+  await expect(items(page)).toHaveCount(2);
+  await expect(pics().getByRole("img", { name: "The picture it was read in" })).toBeVisible();
+  const fixture = (file: string) => new URL(`fixtures/${file}`, import.meta.url).pathname;
+  await add().setInputFiles(fixture("gs1-datamatrix.svg"));
+  await expect(pics().getByRole("img", { name: "Picture 1 of the item" })).toBeVisible();
+  await add().setInputFiles(fixture("ean13.svg"));
+  await expect(pics().getByRole("img", { name: "Picture 2 of the item" })).toBeVisible();
+  // Kept under [the reading's id, its number], beside the picture it was read in
+  await expect.poll(async () => (await pictureKeys(page)).length).toBe(3);
+  const keys = await pictureKeys(page);
+  const id = keys.find((k) => typeof k === "number") as number;
+  expect(keys).toEqual([id, [id, 1], [id, 2]]);
+  // A number deleted is not used again
+  await pics().getByRole("button", { name: "Delete picture 1" }).click();
+  await expect(pics().getByRole("img", { name: "Picture 1 of the item" })).toHaveCount(0);
+  await add().setInputFiles(fixture("gs1-datamatrix.svg"));
+  await expect(pics().getByRole("img", { name: "Picture 3 of the item" })).toBeVisible();
+  await expect.poll(() => pictureKeys(page)).toEqual([id, [id, 2], [id, 3]]);
+  // Opened from the history after a reload, the reading shows them all
+  await page.reload();
+  await items(page).nth(0).getByRole("button").click();
+  await expect(pics().locator("img")).toHaveCount(3);
+  await expect(pics().getByRole("img", { name: "Picture 2 of the item" })).toBeVisible();
+  // A code typed, kept without a picture, can have pictures added; turned off, nothing is added but they stay shown
+  await items(page).nth(1).getByRole("button").click();
+  await expect(pics().locator("img")).toHaveCount(0);
+  await add().setInputFiles(fixture("ean13.svg"));
+  await expect(pics().getByRole("img", { name: "Picture 1 of the item" })).toBeVisible();
+  await history(page).getByRole("checkbox", { name: "Keep the pictures" }).uncheck();
+  await expect(add()).toHaveCount(0);
+  await expect(pics().getByRole("img", { name: "Picture 1 of the item" })).toBeVisible();
+  await expect(history(page)).toContainText("4 pictures kept from before.");
+  // Deleting the pictures takes those added; deleting all takes every one
+  await history(page).getByRole("button", { name: "Delete the pictures" }).click();
+  await expect(pics()).toHaveCount(0);
+  await expect.poll(() => pictureKeys(page)).toEqual([]);
+  await history(page).getByRole("checkbox", { name: "Keep the pictures" }).check();
+  await add().setInputFiles(fixture("ean13.svg"));
+  await expect.poll(async () => (await pictureKeys(page)).length).toBe(1);
+  await history(page).getByRole("button", { name: "Delete all" }).click();
+  await history(page).getByRole("button", { name: "Yes, delete all" }).click();
+  await expect.poll(() => pictureKeys(page)).toEqual([]);
+});
+
+test("a reading deleted on its own takes the pictures added to it (8.12 b)", async ({ page }) => {
+  await page.goto("/#/check");
+  await history(page).getByRole("checkbox", { name: "Keep the pictures" }).check();
+  await readPicture(page, "ean13.svg");
+  const pics = studio(page).locator(".check-result .item-pictures");
+  await pics.getByLabel("Add a picture of the item").setInputFiles(new URL("fixtures/gs1-datamatrix.svg", import.meta.url).pathname);
+  await expect.poll(async () => (await pictureKeys(page)).length).toBe(2);
+  // Past the history's limit (5,000), the oldest reading, this one, is offered for deletion
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open("gs1-label-studio");
+        open.onsuccess = () => {
+          const db = open.result;
+          const t = db.transaction("readings", "readwrite");
+          const store = t.objectStore("readings");
+          const first = store.getAll();
+          first.onsuccess = () => {
+            const { id: _, picture: __, added: ___, ...entry } = first.result[0];
+            for (let i = 0; i < 5000; i++) store.add({ ...entry, reading: null, verdict: "no-barcode", at: new Date(Date.now() + i).toISOString() });
+          };
+          t.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          t.onerror = () => reject(t.error);
+        };
+      }),
+  );
+  await page.reload();
+  await history(page).getByRole("button", { name: "Delete the oldest" }).click();
+  await expect.poll(() => pictureKeys(page)).toEqual([]);
+});

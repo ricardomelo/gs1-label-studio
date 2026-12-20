@@ -39,6 +39,8 @@ export interface HistoryEntry {
   group?: string | null;
   /** A picture of it is kept under its id (8.12 a, pictures.ts); absent when none is. */
   picture?: boolean;
+  /** The pictures of the item added to it by hand, by number (8.12 b, pictures.ts); absent when none were. */
+  added?: number[];
 }
 
 export interface HistorySession {
