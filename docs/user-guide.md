@@ -828,7 +828,7 @@ strings, a GS1 QR Code; in DPL a GS1 DataMatrix). A ZPL template does not write 
 A thermal printer prints whole dots, so a module must be a whole number of dots or the symbol degrades. **Printer
 (ZPL, TSPL, EPL2, DPL, PPLA, PPLB)** sets the printer the print files are for, and its language:
 
-![Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB): the profile and the module's dots](images/guide/printer.png)
+![Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB): the profile, the module's dots and Send to printer](images/guide/printer.png)
 
 - **Printer profile**: *Any ZPL printer* at 152, 203, 300, 406 or 600 dpi, *Any TSPL printer*, *Any EPL2 printer*,
   *Any DPL printer*, *Any PPLA printer* and *Any PPLB printer* at 203 and 300 dpi, all 104 mm wide, or your own — **New
@@ -853,6 +853,23 @@ The section's download button — *Download ZPL (203 dpi)*, *TSPL (203 dpi)*, *E
 *PPLA (203 dpi)* or *PPLB (203 dpi)*, a `.zpl`, `.prn`, `.epl`, `.dpl`, `.ppla` or `.pplb` file — and the bulk print
 file use the same profile and dots. The ZPL template is offered with a ZPL profile. The Export bar's **Label printer…**
 opens this section and brings it into view.
+
+**Send to printer** sends the same file straight to the printer, without saving it first (the file is not changed: what
+prints is what *Download* saves):
+
+1. Choose the way. **USB**, for a printer on this computer's USB port, works in Chrome and Edge (on a computer or
+   Android); other browsers say they cannot reach it. **Network (gs1ls)**, for a printer on the network, needs `gs1ls
+   serve` running on this computer ([integrators' guide](integrators-guide.md)): give the **Printer's address** (its IP
+   address, such as `192.168.1.50`, with `:port` when it is not 9100) and, if it runs elsewhere than
+   `http://127.0.0.1:8080`, **gs1ls serve**'s.
+2. **Print the label** or **Print the test label**. By USB, the browser asks which printer the first time; later it
+   is used at once (**Another USB printer…** asks again). Expected: *✓ 1,234 bytes sent to Zebra Technologies ZTC
+   ZD421-203dpi ZPL.* (or to the network printer's address), and the label prints.
+3. If it fails, the reason is said: on Windows a USB printer's driver usually holds it (print through the network,
+   or give it the WinUSB driver); *gs1ls serve did not answer* means it is not running; a printer that *refused the
+   connection* has raw printing off or on another port.
+
+The way and the addresses are kept in this browser.
 
 ## 11. RFID and NFC (EPC), and NFC tags
 

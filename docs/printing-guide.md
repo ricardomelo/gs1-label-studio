@@ -115,6 +115,12 @@ the network takes it on its raw printing port, 9100 on almost every label printe
 If it says the printer *refused the connection*, raw printing is off or on another port; if it *did not answer*, the
 address is wrong or the printer is on another network.
 
+From the studio, the printer section's **Send to printer** does the same without a file in between: **USB** (Chrome
+or Edge; the browser asks which printer the first time) or **Network (gs1ls)** with `gs1ls serve` running on the same
+computer and the printer's address ([user guide, section 10](user-guide.md#10-printer-zpl-tspl-epl2-dpl-ppla-pplb)). On Windows a USB printer is usually held
+by its driver, which the browser cannot take over: use the network way, or give the printer the WinUSB driver (Zadig)
+if it is used only from the browser.
+
 ### RFID printers
 
 An RFID printer (a Zebra with an RFID encoder) writes a UHF tag while it prints the label. The RFID Studio's step 4

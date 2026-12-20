@@ -5,6 +5,8 @@
 - CLI: `gs1ls print <file|-> --printer host[:port]` and `gs1ls serve`'s `POST /v1/print?printer=…` send a print file
   as it is to a network printer's raw port (9100 unless named); the API answers the studio's pages with CORS headers
   and refuses printing to pages from other sites unless `--origin` names them (backlog 3.8 a, ADR 0011).
+- Web: Send to printer in the printer's section: Print the label and Print the test label send the file Download
+  saves, by USB in Chrome and Edge (WebUSB) or to a network printer through `gs1ls serve` (backlog 3.8 b).
 
 ## 1.12.0 — 2026-12-20
 

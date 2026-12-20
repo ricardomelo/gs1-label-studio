@@ -248,6 +248,7 @@ Each module, in the order of the flow above.
 | `src/GeneratePanel.tsx` | *Generate in bulk*: formats, name pattern, PDF, sheets, ZPL; its choices kept in localStorage |
 | `src/generate.worker.ts` | `generateBatch` in a Web Worker, with progress; Cancel ends the worker |
 | `src/PrinterSection.tsx` | Printer profiles, the module's dots, the test print |
+| `src/DirectPrint.tsx`, `src/directPrint.ts` | Send to printer (ADR 0011): the print file by USB through WebUSB or to a network printer through `gs1ls serve` |
 | `src/EpcSection.tsx`, `src/NfcWriter.tsx` | RFID and NFC: the EPC formats, the GCP table, writing an NFC tag through Web NFC or the NDEF file |
 | `src/SignSection.tsx` | The digital signature and credentials |
 | `src/keep.ts` | IndexedDB for the GCP table and the last work |
@@ -273,6 +274,7 @@ develop that changes what it keeps never touches the stable site's:
 | The bulk generation's choices | localStorage | set by `GeneratePanel.tsx` |
 | The designer's grid and rulers, on | localStorage | `gs1-label-studio.guides` |
 | Printer profiles of one's own | localStorage | set by `PrinterSection.tsx` |
+| Send to printer's way, the printer's address and gs1ls serve's | localStorage | set by `DirectPrint.tsx` |
 | GS1's GCP length table | IndexedDB `gs1-label-studio` / `kept` | `gcp` |
 | The last work (its work file), offered on the next visit; emptied by *Example* | IndexedDB `gs1-label-studio` / `kept` | `work` |
 | Every file of the application | Cache Storage | `gs1-label-studio <base path> <hash>`, one per site (`offline.ts`) |
@@ -410,10 +412,12 @@ that say what is true; together they are the [inventory of features](test-invent
 | `check-report` | the Check Studio's reports and files in a browser: one reading's report in two pages at most; readings.csv with one row per listed reading, filtered as the list is, and the session report counting the same; findings.csv; readings.json opened again after Delete all giving the same list, a file that is not one refused; an export with a serial number asking once; an item's report (Playwright, downloads) | 6 |
 | `check-estimate` | Size estimates in a browser: the margins at once, the X-dimension within its tolerance from one symbol's printed width typed with a comma, a grade named only in the sentence saying there is none, a wrong width refused; a size outside a shop's range a finding with its estimate and the table's grade (Playwright) | 2 |
 | `rfid-studio` | The RFID Studio in a browser: step 1's data encoded, the bank's words, the hazardous material bit changing the PC and its CRC, ZPL alone and joined to the label, from bit 20h; a reader's output compared; the editor's card sharing the scheme (Playwright) | 12 |
+| `direct-print` | Send to printer in a browser: by USB (WebUSB stood in for) the label's and the test label's print files as Download saves them, in another language too; without WebUSB the network chosen and USB said why; through the real gs1ls serve to a fake printer's raw port, the bytes Download saves, kept for the next visit; a refusing printer, gs1ls not running and no address said (Playwright) | 4 |
 | `channels` | Both sites built as `pages.yml` builds them and served on one origin: develop's title, theme colour, manifest, header and About, its own worker and storage, both offline each as itself (Playwright) | 1 |
 | `check-share` | Share in a browser: without a share sheet, the menu (WhatsApp with the text and the link, Copy the text, Download, Escape); with one, the PDF and the text together and the link opened in another browser giving the same verdict and faults; a link cut on its way refused; a serial asking once a visit; the editor's Share sending the PNG and a link that opens the same work (Playwright, fakes for the share sheet, the clipboard and window.open) | 6 |
 | `printlangs` | TSPL, EPL2 and DPL rendered by Labelize and read back; what they refuse | 130 |
 | `argox` | PPLA and PPLB as the DPL and EPL2 files Argox's manual allows, read back; what they refuse | 27 |
+| `directPrint` | Send to printer's ways (apps/web/test): a USB printer through WebUSB sent the file whole on its printer interface's bulk OUT endpoint, the one allowed before or the one picked, what goes wrong said (none chosen, held by another driver, no way in, bytes left); a network printer through gs1ls serve's POST /v1/print, gs1ls down, its refusal and a missing address said | 6 |
 
 The core's and the web application's unit tests run with `pnpm test` (Vitest); the browser tests with `pnpm --filter @gs1-label-studio/web e2e` after
 `pnpm build`, each on a desktop, a phone and a tablet held horizontally (a test about one layout skipped in the others).

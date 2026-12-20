@@ -1863,6 +1863,38 @@
    "area": "Symbols and the label's layout"
   },
   {
+   "program": "directPrint",
+   "file": "apps/web/test/directPrint.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "a USB printer › is sent the file whole on its printer interface's bulk OUT endpoint, then let go",
+     "status": "passed"
+    },
+    {
+     "name": "a USB printer › is the one the page was allowed before, unless another is asked for or there are several",
+     "status": "passed"
+    },
+    {
+     "name": "a USB printer › prefers the printer interface over another with a bulk OUT endpoint, and takes any when none is a printer's",
+     "status": "passed"
+    },
+    {
+     "name": "a USB printer › says why nothing was printed: none chosen, held by another driver, no way in, bytes left",
+     "status": "passed"
+    },
+    {
+     "name": "a network printer through gs1ls serve › is sent the file in the body of POST /v1/print, the printer in the query",
+     "status": "passed"
+    },
+    {
+     "name": "a network printer through gs1ls serve › says when gs1ls does not answer, what it refused, and what is missing",
+     "status": "passed"
+    }
+   ],
+   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
+  },
+  {
    "program": "docs",
    "file": "packages/core/test/docs.test.ts",
    "kind": "unit",
@@ -12599,6 +12631,50 @@
     },
     {
      "name": "the editor's Share sends the PNG and a link that opens the same work",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    }
+   ],
+   "area": "The editor in the browser (Playwright, desktop, phone and tablet)"
+  },
+  {
+   "program": "direct-print",
+   "file": "apps/web/e2e/direct-print.spec.ts",
+   "kind": "browser",
+   "tests": [
+    {
+     "name": "by USB, the printer picked is sent the label's and the test label's print files as Download saves them",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "without WebUSB, the USB way says why and the network is chosen first",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "through gs1ls serve › the printer at the address given is sent the label's print file as Download saves it",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "through gs1ls serve › a printer that refuses, gs1ls not running and no address are said",
      "status": "listed",
      "projects": [
       "desktop",

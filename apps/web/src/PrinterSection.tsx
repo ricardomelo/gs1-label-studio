@@ -3,6 +3,7 @@ import { GENERIC_PROFILES, languageOf, PRINTER_LANGUAGES, profileProblem, type M
 import { PRINTER_TEXTS } from "./texts.ts";
 import { formatNumber, t, tm } from "./i18n.ts";
 import { stored } from "./channel.ts";
+import { DirectPrint } from "./DirectPrint.tsx";
 
 // Printer profiles (backlog 3.1, mock-up A of two, 31 October 2026), above the EPC section: the printer the print files
 // are for — its language (ZPL, TSPL, EPL2, DPL, PPLA or PPLB; ADR 0002), resolution and print width —, the whole dots a module takes
@@ -46,9 +47,11 @@ interface Props {
   /** The print file in the profile's language, or a ZPL template; there is nothing to download yet without a label. */
   onDownload: (template: boolean) => void;
   canDownload: boolean;
+  /** The print file of the label or the test label as the Download buttons give it, for Send to printer (backlog 3.8 b). */
+  printFile: (kind: "label" | "test") => Uint8Array | null;
 }
 
-export function PrinterSection({ profiles, profile, onProfiles, onProfile, module, dots, onDots, range, widthProblem, onTestPrint, open, onOpen, onDownload, canDownload }: Props) {
+export function PrinterSection({ profiles, profile, onProfiles, onProfile, module, dots, onDots, range, widthProblem, onTestPrint, open, onOpen, onDownload, canDownload, printFile }: Props) {
   const [editing, setEditing] = useState<PrinterProfile | null>(null);
   const all = [...GENERIC_PROFILES, ...profiles];
   const own = profiles.some((p) => p.id === profile.id);
@@ -186,6 +189,7 @@ export function PrinterSection({ profiles, profile, onProfiles, onProfile, modul
         </button>
       </div>
       <p className="hint">{t(PRINTER_TEXTS.testPrint)}</p>
+      <DirectPrint file={printFile} canLabel={canDownload} canTest={Boolean(module) && !widthProblem} />
     </details>
   );
 }

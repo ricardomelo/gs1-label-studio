@@ -529,7 +529,10 @@ Engine's releases (0.6, 8 November), then the crop marks 1.5 had left for later,
   b. a done 20 December: `gs1ls print <file|-> --printer host[:port]` and `gs1ls serve`'s `POST /v1/print` send the
   print file as it is to the printer's raw port (9100), byte for byte the download's; a page may print through the API
   only from the studio's site, this machine or an `--origin` named (CORS and Chromium's private network preflight
-  answered); tested against a fake printer. b: the printer section's Send to printer, by USB or through `gs1ls serve`*
+  answered); tested against a fake printer. b done 20 December (mock-up A of two: a block in the printer's section,
+  USB or Network (gs1ls); B a split button Print now with a menu): Print the label and Print the test label send the
+  Download's bytes by WebUSB or through `gs1ls serve`, tested with WebUSB stood in for and the real `gs1ls serve` to a
+  fake printer; the physical printers are the owner's (3.9)*
 - 3.9 Compatibility matrix from tests on physical printers
 
 **Phase 4 — labels**

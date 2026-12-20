@@ -590,20 +590,42 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
 
   // The print file in the profile's language (ADR 0002): ZPL, TSPL, EPL2, DPL, PPLA or PPLB; templates in ZPL only
   const language = PRINTER_LANGUAGES[languageOf(profile)];
+  /** The label's print file as Download gives it (throws what the language or the printer refuses); null without a label. */
+  function labelPrintFile(template: boolean): { name: string; file: string | Uint8Array<ArrayBuffer> } | null {
+    const d = drawn();
+    if (!d) return null;
+    // What the language cannot write first, then whether the printer prints that wide
+    const file = template
+      ? zplTemplate(symbology, d.data, zplOptionsFor(d, design, settings.dpi, module?.chosen.dots)).zpl
+      : printFileFor(language.id, d, design, settings.dpi, module?.chosen.dots);
+    if (zplWidthProblem) throw new Error(zplWidthProblem);
+    // The ZPL carries the work in comments, so that Open… takes it back (backlog 4.3)
+    return {
+      name: `${name}${template ? "-template.zpl" : `.${language.extension}`}`,
+      file: !template && typeof file === "string" && language.id === "zpl" ? zplWithWork(file, currentWork()) : file,
+    };
+  }
   function downloadZpl(template: boolean) {
     try {
-      const d = drawn();
-      if (!d) return;
-      // What the language cannot write first, then whether the printer prints that wide
-      const file = template
-        ? zplTemplate(symbology, d.data, zplOptionsFor(d, design, settings.dpi, module?.chosen.dots)).zpl
-        : printFileFor(language.id, d, design, settings.dpi, module?.chosen.dots);
-      if (zplWidthProblem) throw new Error(zplWidthProblem);
-      // The ZPL carries the work in comments, so that Open… takes it back (backlog 4.3)
-      download(`${name}${template ? "-template.zpl" : `.${language.extension}`}`, !template && typeof file === "string" && language.id === "zpl" ? zplWithWork(file, currentWork()) : file, printFileType(file));
+      const out = labelPrintFile(template);
+      if (!out) return;
+      download(out.name, out.file, printFileType(out.file));
       setFileError(null);
     } catch (error) {
       setFileError(tm(errorText(error)));
+    }
+  }
+
+  /** Send to printer (backlog 3.8 b): the bytes Download would save, the label's or the test label's; null, with the reason said, when there are none. */
+  function directPrintFile(kind: "label" | "test"): Uint8Array | null {
+    try {
+      const out = kind === "label" ? labelPrintFile(false) : testPrintFile();
+      if (!out) return null;
+      setFileError(null);
+      return typeof out.file === "string" ? new TextEncoder().encode(out.file) : out.file;
+    } catch (error) {
+      setFileError(tm(errorText(error)));
+      return null;
     }
   }
 
@@ -633,20 +655,25 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
   }
 
   // A test label (backlog 3.1): the label with a 50 mm ruler and the settings below it.
-  function testPrint() {
+  function testPrintFile(): { name: string; file: string | Uint8Array<ArrayBuffer> } | null {
     const data = label.data;
+    const d = drawn();
+    if (!d || !data || !module) return null;
+    const notes = [
+      `Printer: ${profile.name}`,
+      `Module: ${module.chosen.dots} ${module.chosen.dots === 1 ? "dot" : "dots"}, X ${module.chosen.xMm.toFixed(3)} mm` +
+        (xRange ? ` (table range ${xRange[0].toFixed(3)} to ${xRange[1].toFixed(3)} mm)` : ""),
+      `${SYMBOLOGIES[symbology].name}: ${data.length > 60 ? `${data.slice(0, 57)}...` : data}`,
+      `GS1 Label Studio, ${new Date().toISOString().slice(0, 10)}`,
+    ];
+    const file = printFileFor(language.id, d, design, settings.dpi, module.chosen.dots, notes);
+    return { name: `${name}-test-${settings.dpi}dpi.${language.extension}`, file };
+  }
+  function testPrint() {
     try {
-      const d = drawn();
-      if (!d || !data || !module) return;
-      const notes = [
-        `Printer: ${profile.name}`,
-        `Module: ${module.chosen.dots} ${module.chosen.dots === 1 ? "dot" : "dots"}, X ${module.chosen.xMm.toFixed(3)} mm` +
-          (xRange ? ` (table range ${xRange[0].toFixed(3)} to ${xRange[1].toFixed(3)} mm)` : ""),
-        `${SYMBOLOGIES[symbology].name}: ${data.length > 60 ? `${data.slice(0, 57)}...` : data}`,
-        `GS1 Label Studio, ${new Date().toISOString().slice(0, 10)}`,
-      ];
-      const file = printFileFor(language.id, d, design, settings.dpi, module.chosen.dots, notes);
-      download(`${name}-test-${settings.dpi}dpi.${language.extension}`, file, printFileType(file));
+      const out = testPrintFile();
+      if (!out) return;
+      download(out.name, out.file, printFileType(out.file));
       setFileError(null);
     } catch (error) {
       setFileError(tm(errorText(error)));
@@ -1542,6 +1569,7 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
             onOpen={setPrinterOpen}
             onDownload={downloadZpl}
             canDownload={Boolean(view.svg)}
+            printFile={directPrintFile}
           />
           }
         >
