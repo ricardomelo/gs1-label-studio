@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.9.0 — 2026-12-20
+
 - Web: a Check Studio result shows *Pictures of the item*: the picture the code was read in and, while *Keep the
   pictures* is on, pictures of the item added by hand, kept with the reading on the device (backlog 8.12 b).
 - Web, core: a reading's PDF report shows its pictures after the result (the core embeds JPEGs as they are,
