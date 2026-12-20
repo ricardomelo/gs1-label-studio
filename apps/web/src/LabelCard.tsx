@@ -44,6 +44,8 @@ import {
   HRI_CHOICES,
   HRI_FORMAT_NAMES,
   HRI_HEIGHTS,
+  URI_TEXT_HEIGHTS,
+  URI_TEXT_NAMES,
   HRI_POSITION_NAMES,
   QR_MODE_NAMES,
   LINEAR_CHOICES,
@@ -78,6 +80,12 @@ export interface LabelSettings extends HriFormatSettings {
   /** Where the human readable text goes, and its height in mm (null: 2.2 mm) (backlog 1.16). */
   hriPosition: HriPosition;
   hriHeightMm: number | null;
+  /**
+   * The GS1 Digital Link URI printed as text that is not the human readable interpretation (backlog 8.16): none, below
+   * everything or above it, and its height in mm (null: 2 mm).
+   */
+  uriText: "none" | "below" | "above";
+  uriTextHeightMm: number | null;
   /** GS1-128 over several symbols (backlog 1.13): the element strings that start a symbol; null: as many as fit. */
   gs1128Starts: number[] | null;
   /** A QR code's encoding mode, automatic or one for the whole data, and the URI's domain in capitals (backlog 1.14). */
@@ -900,13 +908,40 @@ export function LabelCard({ studio = "rfid", byDefault, children, generate, prin
                 code's capitals there are each barcode's own */}
             <OptionGroup
               title={t("GS1 Digital Link URI")}
-              summary={summary(s.stem, view.isQr && !s.designer ? (s.qrUpperDomain ? t("In capitals") : t("As typed")) : null)}
+              summary={summary(s.stem, view.isQr && !s.designer ? (s.qrUpperDomain ? t("In capitals") : t("As typed")) : null,
+                s.uriText !== "none" && s.symbology.startsWith("dl-") && !s.designer ? t(URI_TEXT_NAMES[s.uriText]) : null)}
             >
               <div className="grid">
                 <div>
                   <OptionLabel htmlFor="opt-stem" name={t("Domain in the GS1 Digital Link URI")} help="stem" />
                   <input id="opt-stem" className="mono" value={s.stem} onChange={(e) => set("stem", e.target.value)} spellCheck={false} />
                 </div>
+                {view.twoD && s.symbology.startsWith("dl-") && !s.designer && s.logistic === "none" && (
+                  <>
+                    <div>
+                      <OptionLabel htmlFor="opt-uri-text" name={t("The URI as text")} help="uriText" />
+                      <select id="opt-uri-text" value={s.uriText} onChange={(e) => set("uriText", e.target.value as LabelSettings["uriText"])}>
+                        {Object.entries(URI_TEXT_NAMES).map(([value, text]) => (
+                          <option key={value} value={value}>
+                            {t(text)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    {s.uriText !== "none" && (
+                      <div>
+                        <OptionLabel htmlFor="opt-uri-height" name={t("The URI's text height")} help="uriTextHeight" />
+                        <select id="opt-uri-height" value={s.uriTextHeightMm ?? ""} onChange={(e) => set("uriTextHeightMm", e.target.value ? Number(e.target.value) : null)}>
+                          {URI_TEXT_HEIGHTS.map(([mm, text]) => (
+                            <option key={mm} value={mm === 2 ? "" : mm}>
+                              {t(text)}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                  </>
+                )}
                 {view.isQr && !s.designer && (
                   <Segmented
                     id="opt-qr-upper"

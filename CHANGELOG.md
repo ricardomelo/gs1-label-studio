@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Web, core: a QR code or Data Matrix with a GS1 Digital Link URI can print the URI as text below or above the label,
+  2 to 3 mm high, broken after / ? & = and # (General Specifications 4.14, rule 3: not the human readable text); in
+  the SVG, PDF, EPS, PNG and in ZPL, TSPL, DPL and PPLA (backlog 8.16).
+
 ## 1.9.0 — 2026-12-20
 
 - Web: a Check Studio result shows *Pictures of the item*: the picture the code was read in and, while *Keep the

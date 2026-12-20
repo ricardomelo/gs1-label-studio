@@ -426,6 +426,10 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
     ...(effective.gs1128Starts ? { gs1128Starts: effective.gs1128Starts } : {}),
     ...(effective.qrMode !== "auto" ? { qrMode: effective.qrMode } : {}),
     ...(effective.qrUpperDomain ? { qrUpperDomain: true } : {}),
+    // The GS1 Digital Link URI as text (backlog 8.16), on the label alone
+    ...(effective.uriText !== "none" && !logisticOn && !settings.designer
+      ? { uriText: { position: effective.uriText, ...(effective.uriTextHeightMm ? { heightMm: effective.uriTextHeightMm } : {}) } }
+      : {}),
     ...(logisticOn && settings.logistic !== "none"
       ? {
         logistic: {
@@ -437,7 +441,7 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
       : {}),
     // A label of one's own (backlog 4.2): its page, the environment and table sizing its barcodes
     ...(settings.designer && settings.page ? { page: settings.page } : {}),
-  }), [settings.designer, settings.page, symbology, effective.hri, effective.version, effective.error, environment, size, effective.linear, effective.linearSize, spec, table, effective.bearer, effective.reduction, gtinOnly, effective.hriPosition, effective.hriHeightMm, hriFormat, effective.gs1128Starts, effective.qrMode, effective.qrUpperDomain, logisticOn, settings.logistic, settings.logisticFrom, settings.logisticTo, settings.logisticTwoD, settings.logisticSecond]);
+  }), [settings.designer, settings.page, symbology, effective.hri, effective.version, effective.error, environment, size, effective.linear, effective.linearSize, spec, table, effective.bearer, effective.reduction, gtinOnly, effective.hriPosition, effective.hriHeightMm, hriFormat, effective.gs1128Starts, effective.qrMode, effective.qrUpperDomain, effective.uriText, effective.uriTextHeightMm, logisticOn, settings.logistic, settings.logisticFrom, settings.logisticTo, settings.logisticTwoD, settings.logisticSecond]);
 
   // What the files are drawn from: the label's options and layout (a symbol without a layout yet: the symbol alone).
   const label = useMemo((): {

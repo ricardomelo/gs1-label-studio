@@ -16,6 +16,7 @@ const CHOICES: Partial<Record<Key, readonly string[]>> = {
   linear: Object.keys(LINEAR_CHOICES),
   bearer: Object.keys(BEARER_CHOICES),
   hriPosition: HRI_POSITIONS,
+  uriText: ["none", "below", "above"],
   hriFormat: HRI_STYLES,
   hriTitles: ["en", ...Object.keys(SECOND_LANGUAGES)],
   qrMode: ["auto", ...QR_MODES],
@@ -24,7 +25,7 @@ const CHOICES: Partial<Record<Key, readonly string[]>> = {
   logisticSecond: ["none", ...Object.keys(SECOND_LANGUAGES)],
 };
 /** Settings that are a number or nothing (null), and the list of numbers that may be nothing too. */
-const NUMBER_OR_NULL: readonly Key[] = ["version", "linearSize", "hriHeightMm", "pngResolution"];
+const NUMBER_OR_NULL: readonly Key[] = ["version", "linearSize", "hriHeightMm", "uriTextHeightMm", "pngResolution"];
 const NOT_SAVED: readonly Key[] = ["page", "selected"];
 
 /** The GS1 Digital Link URI's domain when none is typed. */
@@ -34,7 +35,7 @@ export const DEFAULT_STEM = "https://id.gs1.org";
 export const START_SETTINGS: LabelSettings = {
   symbology: "dl-qrcode", environment: "", size: 100, hri: "full", version: null, error: "m", linear: "none",
   linearSize: null, hriAsText: false, dpi: 203, stem: DEFAULT_STEM, bearer: "frame", reduction: 0, cropMarks: false, pngResolution: null,
-  hriPosition: "below", hriHeightMm: null, hriFormat: "ai", hriPattern: START_PATTERN, hriTitles: "en", gs1128Starts: null, qrMode: "auto", qrUpperDomain: false,
+  hriPosition: "below", hriHeightMm: null, uriText: "none", uriTextHeightMm: null, hriFormat: "ai", hriPattern: START_PATTERN, hriTitles: "en", gs1128Starts: null, qrMode: "auto", qrUpperDomain: false,
   logistic: "none", logisticFrom: "", logisticTo: "", logisticTwoD: "none", logisticSecond: "none", designer: false, page: null, selected: null,
   template: null, expert: false,
 };

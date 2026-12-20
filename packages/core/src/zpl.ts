@@ -453,7 +453,7 @@ function fields(symbology: SymbologyId, data: string, options: ZplSymbolOptions,
       const uri = template
         ? value("URI", data, "the GS1 Digital Link URI; an underscore is written twice.", { _: "__" })
         : data.replace(/_/g, "__");
-      return { commands: [`${at}^BXN,${d},200,${matrixSize},6,_${fieldData(uri)}`], placeholders };
+      return { commands: [`${at}^BXN,${d},200,${matrixSize},6,_${fieldData(uri)}`, ...uriAround(x, y, geometry, d, options)], placeholders };
     }
     case "dl-qrcode": {
       // Model 2, the error correction level chosen, automatic data input. ^BQ's manual input (one mode for the data) is
@@ -465,7 +465,7 @@ function fields(symbology: SymbologyId, data: string, options: ZplSymbolOptions,
       // ^BQ prints the symbol as far below ^FO as the bar height ^BY last set, 10 dots by default (Labelary, 2 November
       // 2026: 10, 1, 50, 200 and 375 dots for those heights, at 203, 300 and 600 dpi): one dot here, taken off ^FO.
       const uri = value("URI", data, "the GS1 Digital Link URI.");
-      return { commands: [`^BY1,3.0,${QR_SHIFT}^FO${x},${Math.max(0, y - QR_SHIFT)}^BQN,2,${d}${fieldData(`${options.qrError ?? "M"}A,${uri}`)}`], placeholders };
+      return { commands: [`^BY1,3.0,${QR_SHIFT}^FO${x},${Math.max(0, y - QR_SHIFT)}^BQN,2,${d}${fieldData(`${options.qrError ?? "M"}A,${uri}`)}`, ...uriAround(x, y, geometry, d, options)], placeholders };
     }
     case "gs1-qrcode":
       throw new ZplUnsupportedError(
@@ -654,6 +654,12 @@ function textAround(lines: string[], x: number, top: number, bottom: number, wid
   options: ZplSymbolOptions, join: boolean, align: "C" | "L" = "C"): string[] {
   return textLines(lines, x, top, bottom, widthDots, gap, options, join, "ZPL")
     .map((line) => `^FO${line.x},${line.y}^A0N,${zplFontHeight(line.height)},${zplFontHeight(line.height)}^FB${line.width},1,0,${align}${fieldData(line.text)}`);
+}
+
+/** The GS1 Digital Link URI's lines around a 2D symbol (backlog 8.16), centred on it: none unless asked for. */
+function uriAround(x: number, y: number, geometry: SymbolGeometry, d: number, options: ZplSymbolOptions): string[] {
+  if (!options.uriText || geometry.kind !== "matrix") return [];
+  return textAround([], x, y, y + geometry.rows * d, geometry.cols * d, 2 * d, options, false);
 }
 
 /** The room text above a symbol takes in ZPL (backlog 1.16), at most one line an element string. */

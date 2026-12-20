@@ -344,7 +344,8 @@ function fields(symbology: SymbologyId, value: string, options: PrintSymbolOptio
       if (rows !== cols) throw new DplUnsupportedError("DPL's Data Matrix is square: a rectangular one is not offered.");
       // ECC 200 (hhh 200, i 0) at the layout's size, rows and columns given so that the printer draws the same symbol
       const m = multiplier(d, "module");
-      return [`1W1c${m}${m}000${place(frame, y + rows * d, x)}2000${pad(rows, 3)}${pad(cols, 3)}${data(value)}`];
+      return [`1W1c${m}${m}000${place(frame, y + rows * d, x)}2000${pad(rows, 3)}${pad(cols, 3)}${data(value)}`,
+        ...around(frame, [], x, y, y + rows * d, cols * d, 2 * d, options, false)]; // the URI's lines (8.16), when asked for
     }
     case "dl-qrcode": {
       if (options.qrMode) {
@@ -358,7 +359,8 @@ function fields(symbology: SymbologyId, value: string, options: PrintSymbolOptio
       const m = multiplier(units, "qr");
       const size = (geometry as { rows: number }).rows; // a QR code's, square
       // W1D, manual formatting: the error correction level, A (automatic input), the data, then two carriage returns
-      return [`1W1D${m}${m}000${place(frame, y + size * d, x)}${options.qrError ?? "M"}A,${data(value)}\r`];
+      return [`1W1D${m}${m}000${place(frame, y + size * d, x)}${options.qrError ?? "M"}A,${data(value)}\r`,
+        ...around(frame, [], x, y, y + size * d, size * d, 2 * d, options, false)]; // the URI's lines (8.16), when asked for
     }
     default:
       throw new DplUnsupportedError(`no DPL command for ${SYMBOLOGIES[symbology].name}`);

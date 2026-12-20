@@ -3,7 +3,7 @@ import { encode, widthInModules, type QrMode, type SymbolGeometry } from "./enco
 import type { HriFont } from "./hri.ts";
 import type { HriFormat } from "./hriFormat.ts";
 import { inUriOrder, type Identified } from "./identify.ts";
-import { labelSvg, layoutLabel, BEARER_FRAME_MM, type Bearer, type ErrorLevel, type HriPosition, type LabelOptions, type Layout } from "./layout.ts";
+import { labelSvg, layoutLabel, BEARER_FRAME_MM, URI_TEXT_MM, wrapUri, type Bearer, type ErrorLevel, type HriPosition, type LabelOptions, type Layout, type UriText } from "./layout.ts";
 import { symbolFor } from "./linear.ts";
 import type { SymbolSpecification } from "./specifications.ts";
 import { SYMBOLOGIES, type SymbologyId } from "./symbologies.ts";
@@ -18,7 +18,7 @@ import { fileName, zipArchive } from "./zip.ts";
 import { columnCell, designLabel, turnedRect, type DesignedLabel, type DesignPage } from "./design.ts";
 import { logisticLabel, logisticPage, type LogisticLabel, type LogisticSize, type LogisticTwoD, type SecondLanguage } from "./logistic.ts";
 import { pictureBitmap, redithered, resample } from "./picture.ts";
-import { joinPrintFiles, printFileBytes, PrinterUnsupportedError, type PrintFile, type PrintPage } from "./printers.ts";
+import { hriTextDots, joinPrintFiles, printFileBytes, uriTextDots, PrinterUnsupportedError, type PrintFile, type PrintPage } from "./printers.ts";
 import { eplLogisticLabel, eplPage } from "./epl.ts";
 import { tsplPage } from "./tspl.ts";
 import { dplPage } from "./dpl.ts";
@@ -56,6 +56,8 @@ export interface LabelDesign {
   hriFormat?: HriFormat;
   /** GS1-128 over several symbols: the element strings that start a symbol; as many as fit in each when not given. */
   gs1128Starts?: readonly number[];
+  /** The GS1 Digital Link URI as text that is not the human readable interpretation (backlog 8.16): none when not given. */
+  uriText?: UriText | null;
   /** A QR code's one encoding mode (backlog 1.14), and its URI's scheme and domain in capitals for alphanumeric mode. */
   qrMode?: QrMode;
   qrUpperDomain?: boolean;
@@ -140,6 +142,7 @@ export function labelFor(identified: Identified, design: LabelDesign, font: HriF
     ...(design.hriPosition && design.hriPosition !== "below" ? { hriPosition: design.hriPosition } : {}),
     ...(design.hriHeightMm ? { hriHeightMm: design.hriHeightMm } : {}),
     ...(design.hriFormat && design.hriFormat.style !== "ai" ? { hriFormat: design.hriFormat } : {}),
+    ...(design.uriText ? { uriText: design.uriText } : {}),
   };
   const layout = layoutLabel(options, font);
   return { data, options, layout, geometry: geometryOf(options, layout) };
@@ -295,7 +298,17 @@ export function zplOptionsFor(drawn: DrawnLabel, design: LabelDesign, dpi: numbe
     ...(design.hriFormat && design.hriFormat.style !== "ai" ? { hriFormat: design.hriFormat } : {}),
   };
   const lines = design.hri === "none" ? 0 : design.symbology === "gs1-datamatrix" ? Math.max(1, drawn.options.hriLines.length) : 1;
-  const above = zplTextAbove({ ...hri, dpi, dotsPerModule: d }, lines);
+  // The GS1 Digital Link URI's text (backlog 8.16), wrapped to the symbol's width as a printer's font about 0.6 of its
+  // height a character writes it, its room added below or above
+  const uriText = design.uriText && /^https?:\/\//i.test(drawn.data) && (design.symbology === "dl-qrcode" || design.symbology === "dl-datamatrix")
+    ? (() => {
+      const u = hriTextDots(dpi, design.uriText.heightMm ?? URI_TEXT_MM);
+      const width = (symbolWidth + 2 * quietZone) * d;
+      return { lines: wrapUri(drawn.data, (text) => text.length * u * 0.6 <= width), position: design.uriText.position, ...(design.uriText.heightMm ? { heightMm: design.uriText.heightMm } : {}) };
+    })()
+    : undefined;
+  const uriRoom = uriText ? uriTextDots({ uriText, dpi, dotsPerModule: d }) : 0;
+  const above = zplTextAbove({ ...hri, dpi, dotsPerModule: d }, lines) + (uriText?.position === "above" ? uriRoom : 0);
   const stackAbove = parts && design.hriPosition === "split" ? (parts.length - 1) * zplTextAbove({ ...hri, dpi, dotsPerModule: d }, 1) : 0;
   return {
     ...hri,
@@ -303,7 +316,8 @@ export function zplOptionsFor(drawn: DrawnLabel, design: LabelDesign, dpi: numbe
     x: quietZone * d + side, y: quietZone * d + t + above, dotsPerModule: d, barHeightDots, dpi,
     widthDots: (symbolWidth + 2 * quietZone) * d + 2 * side,
     heightDots: (parts ? (parts.length - 1) * gs1128StackDots({ barHeightDots, dotsPerModule: d, dpi, ...hri }) + stackAbove : 0) + above +
-      symbolHeight + 2 * quietZone * d + 2 * t + 6 * Math.round(((design.hriHeightMm ?? 2.2) / 25.4) * dpi),
+      symbolHeight + 2 * quietZone * d + 2 * t + 6 * Math.round(((design.hriHeightMm ?? 2.2) / 25.4) * dpi) + (uriText?.position === "below" ? uriRoom : 0),
+    ...(uriText ? { uriText } : {}),
     ...(bearer ? { bearer } : {}),
     ...(parts ? { parts } : {}),
     ...(design.symbology === "dl-qrcode" ? { qrError: design.error.toUpperCase() as "L" | "M" | "Q" | "H", ...(design.qrMode ? { qrMode: design.qrMode } : {}) } : {}),

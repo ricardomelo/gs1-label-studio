@@ -45,6 +45,10 @@ printer (PDF and label sheets), or on a thermal label printer (ZPL). How to make
   imposition software places it by them. Leave them off for a file placed in packaging artwork, which has its own.
 - **Text.** In the SVG the human readable text is glyph outlines by default (no font needed). *Text, editable* writes
   real text, which needs Liberation Sans (and OCR-B for EAN/UPC digits) where it is printed.
+- **The URI as text.** A GS1 Digital Link URI printed under or over the label (*The URI as text*, backlog 8.16) is
+  text for a person to type, not the human readable text: the element strings stay that. A printer language writes
+  it with its own font, the lines broken to the symbol's width as a font about 0.6 of its height a character would
+  take them; EPL2 and PPLB print no symbol that carries a URI.
 - **Quiet zones.** Keep the margins the label includes free of print; the label is laid out with them.
 - **Colours.** Dark bars on a light background; if the artwork changes the colours, check the contrast with the
   printer (General Specifications 5.12.3, the quality grade in each table).

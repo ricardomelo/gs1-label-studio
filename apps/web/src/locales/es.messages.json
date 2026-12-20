@@ -781,5 +781,6 @@
  "{scheme} cannot hold these values: its serial component is digits only, without a leading zero, and no larger than its bits allow. {other} holds them.": "{scheme} no puede contener estos valores: su componente de serie admite solo dígitos, sin cero a la izquierda, y no mayor de lo que permiten sus bits. {other} sí los contiene.",
  "{scheme} cannot hold these values (too long, or with characters it cannot carry).": "{scheme} no puede contener estos valores (demasiado largos, o con caracteres que no admite).",
  "An EPC of {bits} bits does not fit the {name}'s {limit} bits of EPC memory.": "Un EPC de {bits} bits no cabe en los {limit} bits de memoria EPC del {name}.",
- "The NDEF message takes {used} bytes: more than the {name}'s {memory} bytes of user memory.": "El mensaje NDEF ocupa {used} bytes: más que los {memory} bytes de memoria de usuario del {name}."
+ "The NDEF message takes {used} bytes: more than the {name}'s {memory} bytes of user memory.": "El mensaje NDEF ocupa {used} bytes: más que los {memory} bytes de memoria de usuario del {name}.",
+ "The URI's text is from {HRI_MIN_MM} mm high to {HRI_MAX_MM} mm.": "El texto de la URI mide de {HRI_MIN_MM} mm a {HRI_MAX_MM} mm de alto."
 }

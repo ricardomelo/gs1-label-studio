@@ -206,6 +206,15 @@ export const QR_MODE_NAMES = {
   byte: "Byte (any character)",
 } as const;
 
+/** The GS1 Digital Link URI as text (backlog 8.16; General Specifications 4.14, rule 3): not the human readable text. */
+export const URI_TEXT_NAMES: Record<"none" | "below" | "above", string> = {
+  none: "Not printed",
+  below: "Below everything",
+  above: "Above everything",
+};
+/** The URI's text heights: 2 mm by default, smaller than the human readable text. */
+export const URI_TEXT_HEIGHTS: [number, string][] = [[2, "2.0 mm (default)"], [2.5, "2.5 mm"], [3, "3.0 mm"]];
+
 export const HRI_HEIGHTS: [number, string][] = [
   [2, "2.0 mm (the minimum)"], [2.2, "2.2 mm (default)"], [2.5, "2.5 mm"], [3, "3.0 mm (GS1 Logistic Label)"], [3.5, "3.5 mm"],
   [4, "4.0 mm"], [5, "5.0 mm"],
@@ -244,6 +253,8 @@ export const OPTION_HELP = {
   hriTitles: "The language of the data titles. The General Specifications ask for English unless the trading partners agree on another.",
   hriPattern: "{title} is the data title, {ai} the AI's number and {value} the data. After a date's {value}, a format such as DD/MM/YYYY or DD MMM YYYY.",
   hriHeight: "The characters' height. The General Specifications ask for at least 2 mm; the GS1 Logistic Label uses 3 mm.",
+  uriText: "The GS1 Digital Link URI printed near its symbol, so that a person can type it. It is not the human readable text, which stays the element strings (General Specifications 4.14, rule 3). Long URIs are broken after a / ? & = or #.",
+  uriTextHeight: "The URI's characters' height: 2 mm by default, smaller than the human readable text.",
   bearer: "Bars around an ITF-14 stop a scanner from reading part of it as a shorter code. A frame also spreads a printing plate's pressure, so it is needed with plates.",
   version: "A QR code's size in modules. Automatic takes the smallest that holds the data; a fixed version keeps every label of a series the same size.",
   qrMode: "How the characters are packed into the symbol. Automatic mixes the modes for the smallest symbol; a single mode only where a reader or a test asks for it.",

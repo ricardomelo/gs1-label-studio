@@ -109,7 +109,22 @@ export interface LabelOptions {
   qrMode?: QrMode;
   /** The files' description of a label that is more than one symbol (a label of one's own, backlog 4.2). */
   description?: string;
+  /**
+   * The GS1 Digital Link URI a QR code or Data Matrix carries, printed as text that is not the human readable
+   * interpretation (backlog 8.16; General Specifications 4.14, rule 3): below everything or above it, wrapped after
+   * its / ? & = and # to the label's width, `heightMm` high (URI_TEXT_MM when not given). Ignored for other symbols.
+   */
+  uriText?: UriText | null;
 }
+
+/** Where the GS1 Digital Link URI's text goes, and its height in mm (backlog 8.16). */
+export interface UriText {
+  position: "below" | "above";
+  heightMm?: number;
+}
+
+/** The URI's text height when not given: General Specifications 4.14's 2 mm, smaller than the human readable text. */
+export const URI_TEXT_MM = 2;
 
 export interface LabelText {
   text: string;
@@ -224,8 +239,67 @@ function qrRects(matrix: boolean[][], x0: number, y0: number): [number, number, 
  * right with its own quiet zones, tops aligned.
  */
 export function layoutLabel(options: LabelOptions, font: HriFont): Layout {
-  const layout = layoutAtFullWidth(options, font);
+  const layout = withUriText(layoutAtFullWidth(options, font), options, font);
   return options.barWidthReduction ? reduceBars(layout, options.barWidthReduction) : layout;
+}
+
+/**
+ * A URI's text in lines no wider than `width`: broken after its / ? & = and #, a part still too wide broken where it
+ * fills the line, so that the URI reads on unchanged from line to line.
+ */
+export function wrapUri(uri: string, fits: (text: string) => boolean): string[] {
+  const parts = uri.split(/(?<=[/?&=#])/);
+  const lines: string[] = [];
+  let line = "";
+  for (const part of parts) {
+    if (fits(line + part)) {
+      line += part;
+      continue;
+    }
+    if (line) lines.push(line);
+    line = "";
+    for (const char of part) {
+      if (line && !fits(line + char)) {
+        lines.push(line);
+        line = "";
+      }
+      line += char;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/**
+ * The layout with the GS1 Digital Link URI it carries as text (backlog 8.16), below everything or above it, centred,
+ * wrapped to the label's width within its margins; a QR code or a Data Matrix with a GS1 Digital Link URI only.
+ */
+function withUriText(layout: Layout, options: LabelOptions, font: HriFont): Layout {
+  if (!options.uriText || !/^https?:\/\//i.test(options.data) || !["dl-qrcode", "dl-datamatrix"].includes(options.symbology)) return layout;
+  const mm = options.uriText.heightMm ?? URI_TEXT_MM;
+  if (!(mm >= HRI_MIN_MM && mm <= HRI_MAX_MM)) {
+    throw new RangeError(`The URI's text is from ${HRI_MIN_MM} mm high to ${HRI_MAX_MM} mm.`);
+  }
+  const textHeight = mm / layout.xMm;
+  const em = (textHeight * font.unitsPerEm) / font.capHeight;
+  const descent = (font.descent * em) / font.unitsPerEm;
+  const inner = layout.width - 2 * MARGIN;
+  const lines = wrapUri(options.data, (text) => font.textWidth(text, em) <= inner);
+  const block = textHeight + (lines.length - 1) * textHeight * LINE_SPACING + descent;
+  const above = options.uriText.position === "above";
+  // Above, the rest moves down by the block and a gap; below, the block starts a gap under the rest's foot (its margin off)
+  const shift = above ? block + TEXT_GAP : 0;
+  const top = above ? MARGIN : layout.height - MARGIN + TEXT_GAP;
+  const texts: LabelText[] = lines.map((text, index) => ({
+    text, x: (layout.width - font.textWidth(text, em)) / 2, baseline: top + textHeight + index * textHeight * LINE_SPACING, em, linear: false,
+  }));
+  return {
+    ...layout,
+    height: layout.height + block + TEXT_GAP,
+    rects: layout.rects.map(([x, y, w, h]) => [x, y + shift, w, h]),
+    texts: [...layout.texts.map((t) => ({ ...t, baseline: t.baseline + shift })), ...texts],
+    ...(layout.shapes ? { shapes: layout.shapes.map((shape) => shape.map(([x, y]): [number, number] => [x, y + shift])) } : {}),
+  };
 }
 
 /** The layout with its bars narrowed by `mm`, half on each side; refused where a bar would vanish. */

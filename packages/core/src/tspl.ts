@@ -273,7 +273,9 @@ function fields(symbology: SymbologyId, data: string, options: PrintSymbolOption
       if (options.qrMode) {
         throw new TsplUnsupportedError("TSPL is written with the QR code in the printer's automatic mode: one mode for the whole data is not offered yet.");
       }
-      return [`QRCODE ${x},${y},${options.qrError ?? "M"},${d},A,0,${quoted(data)}`];
+      return [`QRCODE ${x},${y},${options.qrError ?? "M"},${d},A,0,${quoted(data)}`,
+        // The GS1 Digital Link URI's lines (backlog 8.16), when asked for
+        ...around([], x, y, y + (geometry as { rows: number }).rows * d, (geometry as { cols: number }).cols * d, 2 * d, options, false)];
     default:
       throw new TsplUnsupportedError(`no TSPL command for ${SYMBOLOGIES[symbology].name}`);
   }

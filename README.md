@@ -1099,7 +1099,10 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   `Epc.blocks` from the TDT BINARY grammar and `keyParts`. An EPC+ is shown as before.*
 - 8.16 A GS1 Digital Link URI as non-HRI text (S to M): General Specifications 4.14, rule 3: the URI may be printed
   near its symbol as text that is not human readable interpretation; an option of the label's text (6.11), with its
-  size and place.
+  size and place. — *done 20 December 2026 (mock-up A of two: **The URI as text** in the GS1 Digital Link URI group;
+  B, in the Human readable text group, read as if the URI were the HRI): not printed, below everything or above it,
+  2 to 3 mm, broken after / ? & = and #; in the files and in ZPL, TSPL, DPL and PPLA; not yet on a label of one's
+  own or the GS1 Logistic Label.*
 - 8.17 The workflows' actions on Node 24 (S): GitHub warns that actions/deploy-pages@v4 and others built for Node 20
   are now forced onto Node 24; each action moved to its release for Node 24, CI and Pages run once to show it. — *done 19 December 2026:
   actions/checkout@v5 and actions/setup-node@v5 already ran on Node 24; actions/deploy-pages v4 → v5,

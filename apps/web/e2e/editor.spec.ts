@@ -1719,6 +1719,40 @@ test("the human readable text above, split, left or right, and higher; the symbo
   await expect(page.locator("#opt-hri-position")).toHaveCount(0);
 });
 
+// Item 8.16: the GS1 Digital Link URI as text that is not the human readable text (General Specifications 4.14, rule 3).
+test("the GS1 Digital Link URI printed as text below or above, its lines the URI whole; the symbol still reads", async ({ page }) => {
+  const caption = page.locator(".caption");
+  const size = async () => (/label ([\d.]+) × ([\d.]+) mm/.exec((await caption.textContent())!)!).slice(1).map(Number);
+  await expect(caption).toContainText("label ");
+  const [w0, h0] = await size();
+  await on(page, "label");
+  const uriLines = () => page.locator(".preview svg path[aria-label]").evaluateAll((paths) =>
+    paths.map((p) => p.getAttribute("aria-label")!).filter((label) => !label.startsWith("(")));
+  expect(await uriLines()).toEqual([]);
+  await (await option(page, "#opt-uri-text")).selectOption("below");
+  await expect.poll(async () => (await size())[1]).toBeGreaterThan(h0!);
+  expect((await size())[0]).toBe(w0);
+  const lines = await uriLines();
+  expect(lines.length).toBeGreaterThan(1);
+  expect(lines.join("")).toMatch(/^https:\/\/id\.gs1\.org\/01\/\d{14}/);
+  await page.getByRole("button", { name: "Scan test" }).click();
+  await expect(page.locator(".scan-result")).toContainText("✓ Read as intended", { timeout: 30_000 });
+  // Above, at 3 mm: taller still; the human readable text unchanged
+  await (await option(page, "#opt-uri-text")).selectOption("above");
+  await (await option(page, "#opt-uri-height")).selectOption("3");
+  await expect.poll(async () => (await size())[1]).toBeGreaterThan(h0! + 3);
+  expect((await uriLines()).join("")).toBe(lines.join(""));
+  await page.getByRole("button", { name: "Scan test" }).click();
+  await expect(page.locator(".scan-result")).toContainText("✓ Read as intended", { timeout: 30_000 });
+  // Not offered for a symbol that carries element strings
+  await on(page, "scan");
+  await page.getByRole("button", { name: "Choose a symbol yourself" }).click();
+  await on(page, "label");
+  await (await option(page, "#opt-symbol")).selectOption("gs1-datamatrix");
+  await expect(page.locator("#opt-uri-text")).toHaveCount(0);
+  expect(await uriLines()).toEqual([]);
+});
+
 // Item 1.13: GS1-128 over several symbols (General Specifications 5.4.4.3), split automatically or where the person chooses.
 test("GS1-128 beyond 48 data characters in several symbols, each read back; the person moves where one starts", async ({ page }) => {
   await page.fill("#paste", "(00)106141411234567897(02)09506000134376(37)24(10)ABCDEFGHIJ(15)271231(3102)001250");
@@ -4289,7 +4323,7 @@ test("the label's options in groups by what they do, folded with a line of what 
   for (const [group, ids] of [
     ["The symbol and its size", ["#opt-symbol", "#opt-env", "#opt-size", "#opt-version", "#opt-qr-mode", "#opt-ecl", "#opt-linear"]],
     ["Human readable text", ["#opt-hri", "#opt-hri-position", "#opt-hri-height"]],
-    ["GS1 Digital Link URI", ["#opt-stem", "#opt-qr-upper"]],
+    ["GS1 Digital Link URI", ["#opt-stem", "#opt-uri-text", "#opt-qr-upper"]],
     ["Prepress", ["#opt-crop"]],
   ] as const) {
     const box = page.locator(".options .group").filter({ has: page.locator(":scope > legend, .group-title", { hasText: new RegExp(`^${group.replace(/[()]/g, "\\$&")}$`) }) });

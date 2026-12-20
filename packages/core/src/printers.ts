@@ -1,4 +1,5 @@
 import { MM_PER_INCH } from "./dots.ts";
+import { URI_TEXT_MM } from "./layout.ts";
 import type { QrMode } from "./encode.ts";
 import { hriJoiner, hriText, type HriFormat } from "./hriFormat.ts";
 import type { Bitmap } from "./raster.ts";
@@ -73,6 +74,11 @@ export interface PrintSymbolOptions {
   hriHeightMm?: number;
   /** How the text writes each element string (backlog 6.11, `hriText`); the AI in parentheses when not given. */
   hriFormat?: HriFormat;
+  /**
+   * The GS1 Digital Link URI as text that is not the human readable interpretation (backlog 8.16): its lines as wrapped
+   * to the symbol's width, below the human readable text or above it all, `heightMm` high (URI_TEXT_MM when not given).
+   */
+  uriText?: { lines: readonly string[]; position: "below" | "above"; heightMm?: number };
   /**
    * The symbol turned clockwise (backlog 4.2, a label of one's own): `x` and `y` are then the top left corner of its
    * box as turned — the symbol's own box, its bars or modules and a leading space (GS1 DataBar's left guard), without
@@ -150,7 +156,8 @@ export interface TextLine {
  */
 export function textLines(lines: string[], x: number, top: number, bottom: number, widthDots: number, gap: number,
   options: PrintSymbolOptions, join: boolean, language: string): TextLine[] {
-  if (!(options.hri ?? true) || !lines.length) return [];
+  if (!(options.hri ?? true)) lines = [];
+  if (!lines.length && !options.uriText) return [];
   if (options.hriKey) lines = lines.slice(0, 1);
   const position = options.hriPosition ?? "below";
   if (position === "left" || position === "right") {
@@ -163,10 +170,31 @@ export function textLines(lines: string[], x: number, top: number, bottom: numbe
   const below = position === "below" ? joined(lines) : position === "split" ? [lines[0]!] : [];
   const above = position === "above" ? joined(lines) : position === "split" ? joined(lines.slice(1)) : [];
   const line = (text: string, y: number): TextLine => ({ x, y, width: widthDots, height: t, text });
-  return [
+  const placed = [
     ...above.map((text, index) => line(text, top - gap - t - (above.length - 1 - index) * step)),
     ...below.map((text, index) => line(text, bottom + gap + index * step)),
   ];
+  if (!options.uriText) return placed;
+  // The URI's lines (backlog 8.16): under the lowest line below, or over the highest above (or the symbol), a gap apart
+  const u = hriTextDots(options.dpi, options.uriText.heightMm ?? URI_TEXT_MM);
+  const uStep = Math.round(u * 1.4);
+  const uri = options.uriText.lines;
+  const foot = below.length ? bottom + gap + (below.length - 1) * step + t : bottom;
+  const head = above.length ? top - gap - t - (above.length - 1) * step : top;
+  const uriLine = (text: string, y: number): TextLine => ({ x, y, width: widthDots, height: u, text });
+  return [
+    ...placed,
+    ...uri.map((text, index) => (options.uriText!.position === "below"
+      ? uriLine(text, foot + gap + index * uStep)
+      : uriLine(text, head - gap - u - (uri.length - 1 - index) * uStep))),
+  ];
+}
+
+/** The room, in dots, that the URI's lines take beside a symbol (backlog 8.16): what a label's height adds for them. */
+export function uriTextDots(options: Pick<PrintSymbolOptions, "uriText" | "dpi" | "dotsPerModule">): number {
+  if (!options.uriText?.lines.length) return 0;
+  const u = hriTextDots(options.dpi, options.uriText.heightMm ?? URI_TEXT_MM);
+  return (options.uriText.lines.length - 1) * Math.round(u * 1.4) + u + 2 * options.dotsPerModule + Math.round(u * 0.5);
 }
 
 /** A fixed-pitch bitmap font of the printer: its number and its cell at multiplier 1, in dots. */

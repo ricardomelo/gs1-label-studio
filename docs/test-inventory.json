@@ -8424,6 +8424,10 @@
      "status": "passed"
     },
     {
+     "name": "ZPL printed by Labelary and read back › the GS1 Digital Link URI's lines print under a QR code, which still reads (8.16)",
+     "status": "passed"
+    },
+    {
      "name": "ZPL printed by Labelary and read back › GS1-128 is as wide as the modules counted from its field data",
      "status": "passed"
     },
@@ -11787,6 +11791,54 @@
    "area": "The interface's languages: English, Brazilian Portuguese, Spanish, French, German, Italian"
   },
   {
+   "program": "uritext",
+   "file": "packages/core/test/uritext.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "wrapUri › breaks after / ? & = and #, and a part too long where it fills the line; joined, the URI again",
+     "status": "passed"
+    },
+    {
+     "name": "the URI as text on a QR code's label › below everything: under the human readable text, every line within the margins, 2 mm high, the URI whole",
+     "status": "passed"
+    },
+    {
+     "name": "the URI as text on a QR code's label › above everything: the symbol and its text moved down, clear of the URI, at its own height",
+     "status": "passed"
+    },
+    {
+     "name": "the URI as text on a QR code's label › is only a GS1 Digital Link URI's: an element string's symbol has none, and a height out of 2 to 10 mm is refused",
+     "status": "passed"
+    },
+    {
+     "name": "the URI as text in the printer languages › zpl, dl-qrcode: the URI's lines after the human readable text, the label taller",
+     "status": "passed"
+    },
+    {
+     "name": "the URI as text in the printer languages › tspl, dl-qrcode: the URI's lines after the human readable text, the label taller",
+     "status": "passed"
+    },
+    {
+     "name": "the URI as text in the printer languages › dpl, dl-qrcode: the URI's lines after the human readable text, the label taller",
+     "status": "passed"
+    },
+    {
+     "name": "the URI as text in the printer languages › ppla, dl-datamatrix: the URI's lines after the human readable text, the label taller",
+     "status": "passed"
+    },
+    {
+     "name": "the URI as text in the printer languages › zpl, dl-datamatrix: the URI's lines after the human readable text, the label taller",
+     "status": "passed"
+    },
+    {
+     "name": "the URI as text in the printer languages › zpl: above, the symbol moves down to make room, and the URI's lines are as wrapped, whole once joined",
+     "status": "passed"
+    }
+   ],
+   "area": "Symbols and the label's layout"
+  },
+  {
    "program": "verified",
    "file": "apps/web/test/verified.test.ts",
    "kind": "unit",
@@ -12962,6 +13014,15 @@
     },
     {
      "name": "the human readable text above, split, left or right, and higher; the symbol still reads",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "the GS1 Digital Link URI printed as text below or above, its lines the URI whole; the symbol still reads",
      "status": "listed",
      "projects": [
       "desktop",

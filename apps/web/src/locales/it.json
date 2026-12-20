@@ -1610,5 +1610,14 @@
  "Add a picture of the item": "Aggiungi una foto dell’articolo",
  "Its label, its pack, where it was found: kept reduced on this device with the reading.": "La sua etichetta, la confezione, dove è stato trovato: conservata ridotta su questo dispositivo con la lettura.",
  "Pictures (ZIP)": "Foto (ZIP)",
- "{n} readings exported, {p} pictures.": "{n} letture esportate, {p} foto."
+ "{n} readings exported, {p} pictures.": "{n} letture esportate, {p} foto.",
+ "The URI as text": "L’URI come testo",
+ "The URI's text height": "Altezza del testo dell’URI",
+ "Not printed": "Non stampata",
+ "Below everything": "Sotto tutto",
+ "Above everything": "Sopra tutto",
+ "2.0 mm (default)": "2,0 mm (predefinito)",
+ "3.0 mm": "3,0 mm",
+ "The GS1 Digital Link URI printed near its symbol, so that a person can type it. It is not the human readable text, which stays the element strings (General Specifications 4.14, rule 3). Long URIs are broken after a / ? & = or #.": "L’URI GS1 Digital Link stampata vicino al suo simbolo, perché una persona possa digitarla. Non è il testo in chiaro, che restano le stringhe di elementi (Specifiche generali 4.14, regola 3). Un’URI lunga va a capo dopo / ? & = o #.",
+ "The URI's characters' height: 2 mm by default, smaller than the human readable text.": "L’altezza dei caratteri dell’URI: 2 mm di default, più piccola del testo in chiaro."
 }

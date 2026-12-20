@@ -228,6 +228,22 @@ describe.skipIf(!enabled)("ZPL printed by Labelary and read back", () => {
     expect(rows.size).toBeGreaterThan(3 * Math.round((2.2 / 25.4) * 300) - 6);
   });
 
+  it("the GS1 Digital Link URI's lines print under a QR code, which still reads (8.16)", { timeout: 30000 }, async () => {
+    const uri = "https://id.gs1.org/01/09506000134376/10/B42?17=271231";
+    const o = { ...options(0.5, 203), uriText: { lines: ["https://id.gs1.org/01/", "09506000134376/10/B42?", "17=271231"], position: "below" as const } };
+    const zpl = zplLabel("dl-qrcode", uri, o);
+    expect(zpl).toContain("^FD17=271231^FS");
+    const png = await labelaryPng(zpl, 203, o.widthDots, o.heightDots);
+    const [result] = await readBarcodes(new Blob([png], { type: "image/png" }), { formats: [], textMode: "HRI", tryHarder: true });
+    expect(`${result?.symbologyIdentifier} ${result?.text}`).toBe(`]Q1 ${uri}`);
+    // Ink below the symbol: the three lines, each about 2 mm high
+    const { grey, width } = decodePng(png);
+    const symbolBottom = Math.max(result!.position.bottomLeft.y, result!.position.bottomRight.y);
+    const rows = new Set<number>();
+    grey.forEach((value, index) => { if (value < 128 && Math.floor(index / width) > symbolBottom + 4) rows.add(Math.floor(index / width)); });
+    expect(rows.size).toBeGreaterThan(3 * Math.round((2 / 25.4) * 203) - 6);
+  });
+
   // GS1-128 as ^BC prints it: as wide as gs1128Modules() counts from the field data (a count's "24" kept in code set C),
   // which is what the label's width and the text's box are made from.
   it("GS1-128 is as wide as the modules counted from its field data", { timeout: 30000 }, async () => {
