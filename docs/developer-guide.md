@@ -63,7 +63,7 @@ apps/web (React 19 + Vite)          packages/core (TypeScript, no user interface
 | `apps/web/src/` | The application (section 6) |
 | `apps/web/e2e/` | Playwright browser tests of the editor |
 | `apps/web/test/` | Vitest unit tests of the web application: its languages |
-| `packages/cli/` | `gs1ls`, the command line (ADR 0009): `src/commands.ts` (each command a thin layer over the core), `src/main.ts` (arguments, files, exit status), `src/serve.ts` (`gs1ls serve`, the local HTTP API over the same commands), `src/openapi.ts` (its OpenAPI document), `src/print.ts` (`gs1ls print` and `/v1/print`: a file to a printer's raw port, ADR 0011), `src/lang.ts` and `src/locales.json` (`--lang`: the page's catalogues and the command line's own labels), `vite.config.ts` (the bundle `dist/gs1ls.mjs`, the HRI font beside it), `test/` (its commands from the sources and from the bundle, every symbol read back) |
+| `packages/cli/` | `gs1ls`, the command line (ADR 0009): `src/commands.ts` (each command a thin layer over the core), `src/main.ts` (arguments, files, exit status), `src/serve.ts` (`gs1ls serve`, the local HTTP API over the same commands), `src/openapi.ts` (its OpenAPI document), `src/print.ts` (`gs1ls print` and `/v1/print`: a file to a printer's raw port, ADR 0011); `gs1ls check --zpl` and `gs1ls test-sheet --compare` in `src/commands.ts` and `src/main.ts`, `src/lang.ts` and `src/locales.json` (`--lang`: the page's catalogues and the command line's own labels), `vite.config.ts` (the bundle `dist/gs1ls.mjs`, the HRI font beside it), `test/` (its commands from the sources and from the bundle, every symbol read back) |
 | `apps/web/screenshots/` | The user guide's screenshots, written to `docs/images/guide/` |
 | `apps/web/offline.ts` | The Vite plugin that writes the service worker |
 | `apps/web/public/` | Web app manifest and icons |
@@ -214,6 +214,8 @@ Each module, in the order of the flow above.
 | `faults.ts` | `FAULTS`, `FAULT_GROUPS`, `fault`, `SEVERITY_RANK`: the Check Studio's catalogue of 77 faults in ten groups (`data/check_faults.json`), each with its severity, sections of the General Specifications, the backlog item that finds it and four English texts (what, where, why, how to fix) |
 | `ndef.ts` | `ndefUriMessage`, `ndefUri`, `ndefRecords`, `firstUriRecord`: the NFC Forum URI record, and an NDEF message's records for the Check Studio (I3) |
 | `reading.ts` | `readingFromDecoder`, `readingFromText`, `readingFromNdef`, `readingFromEpc`, `bytesToText`, `bytesToHex`, `withControlPictures`: the Check Studio's reading record (backlog 7.1 a, ADR 0007), the symbol's bytes and symbology identifier as decoded, a scanner's text with its identifier and group separators, an NFC tag's URI, an EPC |
+| `zplRead.ts` | `zplCodes`: the barcode fields of a ZPL file read from its commands as the printer prints them (backlog 8.20), as readings with source `printfile`; where Labelary prints otherwise than Zebra's guide, Labelary's reading and a note |
+| `sheetCompare.ts` | `compareTestSheet`, `comparisonCounts`, `comparisonCsv`, `parseGrade`: the verifier's results in the test sheet's CSV against its expected values (backlog 8.19) |
 | `repair.ts` | `REPAIR_PROVES` and the named repairs (strip a flag typed as text, assume the FNC1, strip spaces and titles, a stand-in made a separator, the split into element strings bracketed or not), each character keeping the offset of the byte it came from |
 | `sign.ts` | `signedPayload`, `signJws`, `verifyJws`, `hideAuthenticationCode`, `keyCredential`, `productDataCredential`, `signCredential` (Web Crypto, ES256) |
 
@@ -248,6 +250,8 @@ Each module, in the order of the flow above.
 | `src/GeneratePanel.tsx` | *Generate in bulk*: formats, name pattern, PDF, sheets, ZPL; its choices kept in localStorage |
 | `src/generate.worker.ts` | `generateBatch` in a Web Worker, with progress; Cancel ends the worker |
 | `src/PrinterSection.tsx` | Printer profiles, the module's dots, the test print |
+| `src/PrintFile.tsx` | The Check Studio's Print file (8.20): a ZPL file chosen, dropped or pasted, its barcodes listed with their verdicts |
+| `src/VerifierSheet.tsx` | The verifier's test sheet and the comparison of its results (8.5, 8.19) |
 | `src/DirectPrint.tsx`, `src/directPrint.ts` | Send to printer (ADR 0011): the print file by USB through WebUSB or to a network printer through `gs1ls serve` |
 | `src/EpcSection.tsx`, `src/NfcWriter.tsx` | RFID and NFC: the EPC formats, the GCP table, writing an NFC tag through Web NFC or the NDEF file |
 | `src/SignSection.tsx` | The digital signature and credentials |
@@ -330,11 +334,12 @@ that say what is true; together they are the [inventory of features](test-invent
 | `tagMemory` | the EPC memory bank of a Gen2 tag: the StoredCRC against Python's CRC-CCITT and Annex F's residue, the StoredPC's Length and control bits, the bank word by word, a bank read back whole or from the PC, and compared with the bank meant | 15 |
 | `tagChips` | the chips of the RFID Studio's step 3: each UHF chip's EPC and user memory and each NFC chip's tag type and user memory as its maker's document gives them, the chips that hold an EPC, the bank laid out on a chip, a bulk row left out when its EPC does not fit, and an NDEF message laid out with its TLVs | 14 |
 | `labelDesign` | a label's design from its data alone: the symbol step 2 recommends in an environment, or the one named, sized as the editor sizes it; what to choose when neither gives one | 3 |
-| `cli` | `gs1ls` (packages/cli): `check` as text, JSON and exit status; `label` in every format from the sources and from the bundle, every symbol read back, the print files the core's own; usage errors; `epc` and `serve` from the bundle | 9 |
+| `cli` | `gs1ls` (packages/cli): `check` as text, JSON and exit status; `label` in every format from the sources and from the bundle, every symbol read back, the print files the core's own; usage errors; `epc` and `serve` from the bundle | 11 |
 | `epc-bulk` | `gs1ls epc`: the core's EPC, bank and URIs decoded back, EPC+ and EPC++, GS1's GCP length table, ZPL for an RFID printer from bit 10h or 20h, reasons and usage errors; `gs1ls bulk`: a CSV and a workbook as the editor's bulk generation, every symbol read back, the PDF and print file for all, each row's tag in the ZPL and tags.csv | 10 |
 | `lang` | `gs1ls --lang`: the verdict and the Check Studio's plain words in text and JSON, the core's and the engine's refusals, an EPC's reasons and labels, a bulk run's counts, an unknown language refused; every label in five languages; `gs1ls serve` by Accept-Language, else its --lang | 6 |
 | `serve` | `gs1ls serve` through fetch: 127.0.0.1 by default; `/v1/check`, `/v1/label`, `/v1/epc` and `/v1/bulk` giving what the commands give, every symbol read back and every tag decoded; the refusals as 400, 422, 404, 405 and 413; the OpenAPI document naming the routes, formats and options the routes take | 7 |
 | `print` | `gs1ls print` and `POST /v1/print` against a fake printer: the printer's address, the file `gs1ls label` made sent byte for byte, a printer that keeps its side open, one that stops taking the file (504), one that refuses (exit 1, 502); usage errors; the studio's pages served with CORS and the private network preflight, a page elsewhere refused (403) and nothing sent; the origins allowed | 10 |
+| `sheetCompare` | The verifier's results against the test sheet (8.19): grades as verifiers write them; the sheet's CSV filled in, each symbol's grade, X, identifier and data compared, a scaled print, another aperture, a grade below the minimum, an X out of range, other data named; the comparison CSV; a file that is not the sheet's refused | 4 |
 | `rfid` | ZPL for an RFID printer: `^RS8` and `^RF` from bit 10h or 20h, the bytes counted, what is written read back to the same EPC, classic and EPC++; joined to every label of a file | 6 |
 | `gs1128` | GS1-128 over several symbols, in the label and in ZPL | 6 |
 | `guide` | the decision tree, the carriers, the recommendation, GS1-128's 48 characters | 38 |
@@ -343,7 +348,7 @@ that say what is true; together they are the [inventory of features](test-invent
 | `uritext` | the GS1 Digital Link URI as text below or above (8.16), in the files and the printer languages | 10 |
 | `identifiers` | every identification key, (03), attributes of element strings only | 5 |
 | `identify` | the editor's identification, one list, parameters, several keys | 24 |
-| `labelary` | ZPL printed by Labelary and read back (LABELARY=1) | 77 |
+| `labelary` | ZPL printed by Labelary and read back (LABELARY=1) | 93 |
 | `labelsvg` | the label's SVG drawn by resvg and read back | 6 |
 | `layout` | EAN/UPC and the label's layout against the resolver | 45 |
 | `logistic` | the GS1 Logistic Label | 13 |
@@ -413,11 +418,13 @@ that say what is true; together they are the [inventory of features](test-invent
 | `check-estimate` | Size estimates in a browser: the margins at once, the X-dimension within its tolerance from one symbol's printed width typed with a comma, a grade named only in the sentence saying there is none, a wrong width refused; a size outside a shop's range a finding with its estimate and the table's grade (Playwright) | 2 |
 | `rfid-studio` | The RFID Studio in a browser: step 1's data encoded, the bank's words, the hazardous material bit changing the PC and its CRC, ZPL alone and joined to the label, from bit 20h; a reader's output compared; the editor's card sharing the scheme (Playwright) | 12 |
 | `direct-print` | Send to printer in a browser: by USB (WebUSB stood in for) the label's and the test label's print files as Download saves them, in another language too; without WebUSB the network chosen and USB said why; through the real gs1ls serve to a fake printer's raw port, the bytes Download saves, kept for the next visit; a refusing printer, gs1ls not running and no address said (Playwright) | 4 |
+| `check-printfile` | A label printer's file in the Check Studio (8.20): a pasted ZPL's barcodes listed with their verdicts, one chosen showing its result, field data and the printer's note, a field not read with its reason, the expert view's source; a file chosen in Portuguese; nothing found said so (Playwright) | 2 |
 | `channels` | Both sites built as `pages.yml` builds them and served on one origin: develop's title, theme colour, manifest, header and About, its own worker and storage, both offline each as itself (Playwright) | 1 |
 | `check-share` | Share in a browser: without a share sheet, the menu (WhatsApp with the text and the link, Copy the text, Download, Escape); with one, the PDF and the text together and the link opened in another browser giving the same verdict and faults; a link cut on its way refused; a serial asking once a visit; the editor's Share sending the PNG and a link that opens the same work (Playwright, fakes for the share sheet, the clipboard and window.open) | 6 |
 | `printlangs` | TSPL, EPL2 and DPL rendered by Labelize and read back; what they refuse | 130 |
 | `argox` | PPLA and PPLB as the DPL and EPL2 files Argox's manual allows, read back; what they refuse | 27 |
 | `directPrint` | Send to printer's ways (apps/web/test): a USB printer through WebUSB sent the file whole on its printer interface's bulk OUT endpoint, the one allowed before or the one picked, what goes wrong said (none chosen, held by another driver, no way in, bytes left); a network printer through gs1ls serve's POST /v1/print, gs1ls down, its refusal and a missing address said | 6 |
+| `zplRead` | The barcodes of a ZPL file read from its commands (8.20): every symbol the studio writes in ZPL read back to what the studio expects a scanner to read; ^BC's modes N, U, A and D, its UCC check digit and invocation codes, ^FH, ^BX's escape character or none, ^BQ's switches, ^CC; what is not read and why; the readings checked | 19 |
 
 The core's and the web application's unit tests run with `pnpm test` (Vitest); the browser tests with `pnpm --filter @gs1-label-studio/web e2e` after
 `pnpm build`, each on a desktop, a phone and a tablet held horizontally (a test about one layout skipped in the others).

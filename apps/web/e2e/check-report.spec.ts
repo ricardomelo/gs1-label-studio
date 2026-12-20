@@ -160,7 +160,7 @@ test("the report and the history's ZIP carry the pictures of the item (8.12 c)",
   await expect(history(page)).toContainText("2 readings exported, 2 pictures.");
 });
 
-test("the verifier's test sheet (backlog 8.5): the PDF with every symbol, the expected values and a results table, and the CSV", async ({ page }) => {
+test("the verifier's test sheet (backlog 8.5): the PDF with every symbol, the expected values and a results table, and the CSV; the results compared (8.19)", async ({ page }) => {
   await page.goto("/#/check");
   const card = studio(page).locator(".verifier-sheet");
   await expect(card.getByRole("heading", { name: "Printed symbols, checked with a verifier" })).toBeVisible();
@@ -177,5 +177,22 @@ test("the verifier's test sheet (backlog 8.5): the PDF with every symbol, the ex
   expect(csv.name).toBe("verifier-test-sheet.csv");
   const lines = csv.bytes.toString("utf8").trim().split(/\r?\n/);
   expect(lines).toHaveLength(17);
-  expect(lines[2]).toMatch(/^T02,EAN-13,retail,1,100,\]E0,9506000134352,0\.330,13\.0,95,/);
+  expect(lines[2]).toMatch(/^T02,EAN-13,retail,1,100,\]E0,9506000134352,0\.330,13\.0,0\.264,0\.660,95,/);
+
+  // The CSV filled in from the verifier's reports and compared (backlog 8.19): T02 scaled, T07 below its grade
+  const results = lines.map((line) =>
+    line.startsWith("T02,") ? line.replace(/,,,,,,$/, ",3.5,0.353,]E0,9506000134352,,") : line.startsWith("T01,") ? line.replace(/,,,,,,$/, ",A,0.266,]E0,,yes,") : line.startsWith("T07,") ? line.replace(/,,,,,,$/, ",0.0,0.495,]I1,,yes,") : line).join("\n");
+  await card.locator("input[type=file]").setInputFiles({ name: "results.csv", mimeType: "text/csv", buffer: Buffer.from(results) });
+  await expect(card.getByRole("status")).toHaveText("16 symbols: 1 as expected, 1 with a remark, 1 not as expected, 13 not measured.");
+  const table = card.locator(".sheet-compare");
+  await expect(table.locator("tbody tr")).toHaveCount(16);
+  await expect(table.locator("tbody tr").nth(1)).toHaveText(/^T02 EAN-13≥ 1\.5\/06\/6603\.5 ✓0\.330 \(0\.264–0\.660\)0\.353 ! \(\+7\.0 %\)\]E0 ✓✓! With a remark$/);
+  await expect(table.locator("tbody tr").nth(6)).toHaveAttribute("data-outcome", "fail");
+  await expect(card.locator(".sheet-notes")).toContainText("T07 The grade is below the minimum the symbol's table asks for.");
+  const comparison = await downloaded(page, () => card.getByRole("button", { name: "Download the comparison (CSV)" }).click());
+  expect(comparison.name).toBe("verifier-comparison.csv");
+  expect(comparison.bytes.toString("utf8").split(/\r?\n/)[0]).toBe("id,symbol,value,expected,measured,outcome,difference,why");
+  // A file that is not the sheet's
+  await card.locator("input[type=file]").setInputFiles({ name: "other.csv", mimeType: "text/csv", buffer: Buffer.from("GTIN,Batch\n09506000134352,AB") });
+  await expect(card.getByRole("alert")).toHaveText("The file is not the test sheet's CSV: it has no id column. Fill in the CSV the Expected values button gives.");
 });

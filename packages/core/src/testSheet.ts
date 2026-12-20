@@ -80,6 +80,8 @@ export interface ExpectedValues {
   /** The data as a reader gives it after the identifier: a GS1 symbol's in bracketed form, an EAN/UPC's as its GTIN-13. */
   data: string;
   xMm: number;
+  /** The X-dimensions the symbol's table allows, in mm: minimum and maximum (backlog 8.19 compares the measured one). */
+  xRange: readonly [number, number];
   /** The symbol without its quiet zones: modules across (and down, for a 2D or stacked symbol), and in mm. */
   modules: number;
   rows: number | null;
@@ -130,7 +132,7 @@ function expectedValues(symbol: TestSheetSymbol, drawn: DrawnLabel): ExpectedVal
   const quietZone: readonly [number, number] = typeof spec.quietZone === "number" ? [spec.quietZone, spec.quietZone] : spec.quietZone;
   return {
     id: symbol.id, symbol: SYMBOLOGIES[symbol.symbology].name, environment: symbol.environment, table, size: symbol.size,
-    identifier: read!.slice(0, space), data: read!.slice(space + 1), xMm: x, modules, rows,
+    identifier: read!.slice(0, space), data: read!.slice(space + 1), xMm: x, xRange: [spec.x[0], spec.x[2]], modules, rows,
     widthMm: modules * x, heightMm: matrix ? rows! * x : barHeight!, barHeightMm: barHeight, quietZone, quality: spec.quality,
     ratio: symbol.symbology === "itf14" ? 2.5 : null, matrix,
   };
@@ -254,14 +256,14 @@ export async function testSheetPdf(items: readonly TestSheetItem[], font: HriFon
 /** The expected values as CSV, with empty columns for the results: a sheet to fill in a spreadsheet. */
 export function testSheetCsv(items: readonly TestSheetItem[]): string {
   const head = [
-    "id", "symbol", "environment", "table", "size_percent", "identifier", "data", "x_mm", "x_mil", "modules_across", "rows",
-    "width_mm", "height_mm", "bar_height_mm", "quiet_zone_left_x", "quiet_zone_right_x", "minimum_grade", "itf_ratio",
-    "measured_grade", "measured_x_mm", "data_as_expected", "notes",
+    "id", "symbol", "environment", "table", "size_percent", "identifier", "data", "x_mm", "x_mil", "x_min_mm", "x_max_mm",
+    "modules_across", "rows", "width_mm", "height_mm", "bar_height_mm", "quiet_zone_left_x", "quiet_zone_right_x", "minimum_grade",
+    "itf_ratio", "measured_grade", "measured_x_mm", "measured_identifier", "measured_data", "data_as_expected", "notes",
   ];
   const lines = items.map(({ expected: e }) => [
-    e.id, e.symbol, e.environment, String(e.table), String(e.size), e.identifier, e.data, mm(e.xMm, 3), mil(e.xMm), String(e.modules),
+    e.id, e.symbol, e.environment, String(e.table), String(e.size), e.identifier, e.data, mm(e.xMm, 3), mil(e.xMm), mm(e.xRange[0], 3), mm(e.xRange[1], 3), String(e.modules),
     e.rows === null ? "" : String(e.rows), mm(e.widthMm), mm(e.heightMm), e.barHeightMm === null ? "" : mm(e.barHeightMm),
-    String(e.quietZone[0]), String(e.quietZone[1]), e.quality, e.ratio === null ? "" : String(e.ratio), "", "", "", "",
+    String(e.quietZone[0]), String(e.quietZone[1]), e.quality, e.ratio === null ? "" : String(e.ratio), "", "", "", "", "", "",
   ]);
   return toDelimited([head, ...lines]);
 }

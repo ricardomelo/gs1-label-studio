@@ -44,6 +44,7 @@ import {
   type DesignPage,
   type Identified,
   type SymbologyId,
+  zplCodes,
 } from "../src/index.ts";
 
 // The ZPL the studio writes, printed by a simulated printer: Labelary (labelary.com) renders it at the printer's
@@ -806,5 +807,39 @@ describe.skipIf(!enabled)("ZPL for an RFID printer, through Labelary's linter", 
     expect(await warnings(zplRfidLabels(many, { dpi: 203 }))).toBeNull();
     // the linter does see a wrong memory bank or format: the check above can fail
     expect(await warnings(zplRfidCommands(bank).replace(",1^FD", ",9^FD").replace(/^/, "^XA\n") + "\n^XZ")).toContain("^RF");
+  });
+});
+
+// A ZPL file another program wrote (backlog 8.20): each barcode field read from its commands as zplCodes reads it, and
+// printed by Labelary and read by ZXing — the same symbology identifier and bytes, so the reading the Check Studio
+// checks is what the printer prints. The forms the studio does not write itself: ^BC's modes U, D and A, its UCC check
+// digit, a lone digit before a code shift, ^FH's escapes, ^BX's escape character or none, ^BQ's manual byte input, ^CC.
+const OTHERS: [string, string][] = [
+  ["^BC mode N, UCC check digit", "^FO60,60^BY3^BCN,120,Y,N,Y,N^FD>;>80010614141123456789^FS"],
+  ["^BC mode U", "^FO60,60^BY3^BCN,120,Y,N,N,U^FD0010614141123456789^FS"],
+  ["^BC mode U, fewer digits", "^FO60,60^BY3^BCN,120,Y,N,N,U^FD0012345^FS"],
+  ["^BC mode D", "^FO60,60^BY3^BCN,120,Y,N,N,D^FD(01)09506000134350(10)AB12^FS"],
+  ["^BC mode D, an SSCC with a placeholder", "^FO60,60^BY3^BCN,120,Y,N,N,D^FD(00) 1061414112345678 90^FS"],
+  ["^BC mode D, variable-length first", "^FO60,60^BY3^BCN,120,Y,N,N,D^FD(10)AB1(01)09506000134350^FS"],
+  ["^BC mode A", "^FO60,60^BY3^BCN,120,Y,N,N,A^FD0109506000134352^FS"],
+  ["^BC mode N, a digit before a shift", "^FO60,60^BY3^BCN,120,Y,N,N,N^FD>;>8019506000134352>610AB>512345^FS"],
+  ["^BC mode D, no FNC1 between element strings", "^FO60,60^BY3^BCN,120,Y,N,N,D^FD(10)AB(21)X^FS"],
+  ["^BX with ^FH", "^FO60,60^BXN,6,200,0,0,6,_^FH\\^FD_10109506000134352\\5F_110AB^FS"],
+  ["^BX with another escape character", "^FO60,60^BXN,6,200,0,0,6,#^FD#10109506000134352#110AB#d035##^FS"],
+  ["^BX with no escape character", "^FO60,60^BXN,6,200^FD_10109506000134352_110AB^FS"],
+  ["^BR GS1 DataBar Expanded with brackets", "^FO60,60^BRN,6,3,1,102,22^FD(01)09506000134352(3103)001500^FS"],
+  ["^BQ manual bytes", "^FO60,60^BQN,2,6^FDHM,B0035https://id.gs1.org/01/09506000134352^FS"],
+  ["^CC and ^BE", "^CC%%FO60,60%BY3%BEN,120,Y,N%FD950600013435%FS"],
+  ["^B2 with its check digit", "^FO60,60^BY3^B2N,120,Y,N,Y^FD1950600013435^FS"],
+];
+
+describe.skipIf(!enabled)("ZPL another program wrote, read from its commands and printed by Labelary (backlog 8.20)", () => {
+  it.each(OTHERS)("%s", { timeout: 30000 }, async (_name, fields) => {
+    const zpl = fields.startsWith("^CC") ? `^XA${fields}%XZ` : `^XA${fields}^XZ`;
+    const [code] = zplCodes(zpl);
+    const png = await labelaryPng(zpl, 203, 1200, 600);
+    const [result] = await readBarcodes(new Blob([png], { type: "image/png" }), { formats: [], textMode: "Plain", tryHarder: true });
+    expect(code?.reading?.symbologyIdentifier).toBe(result?.symbologyIdentifier);
+    expect(new TextDecoder("latin1").decode(code!.reading!.bytes)).toBe(new TextDecoder("latin1").decode(result!.bytes));
   });
 });

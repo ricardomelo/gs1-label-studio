@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Web, core, CLI: the Check Studio reads a label printer's file: **Print file** takes a ZPL file or its text, reads
+  each barcode field from its commands as the printer prints it (with the check digit it adds; where Labelary prints
+  otherwise than Zebra's guide, as Labelary prints it, with a note) and checks it; `gs1ls check --zpl` (`zplCodes`;
+  backlog 8.20).
+- Web, core, CLI: the verifier's results compared with the test sheet: the CSV filled in with the measured grade,
+  X-dimension, identifier and data, each set against what the sheet expects, in the Check Studio's card and as
+  `gs1ls test-sheet --compare`; the CSV gains the table's X range and the measured identifier and data
+  (`compareTestSheet`; backlog 8.19).
+
 ## 1.13.0 — 2026-12-20
 
 - CLI: `gs1ls print <file|-> --printer host[:port]` and `gs1ls serve`'s `POST /v1/print?printer=…` send a print file

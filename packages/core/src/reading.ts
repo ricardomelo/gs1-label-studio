@@ -7,8 +7,8 @@
 
 import { firstUriRecord, ndefRecords } from "./ndef.ts";
 
-/** How the reading came in: the camera, an image, an NFC tag, a scanner in keyboard mode, pasted or typed text. */
-export type ReadingSource = "camera" | "image" | "nfc" | "wedge" | "paste";
+/** How the reading came in: the camera, an image, an NFC tag, a scanner in keyboard mode, pasted or typed text, a print file's barcode field (8.20). */
+export type ReadingSource = "camera" | "image" | "nfc" | "wedge" | "paste" | "printfile";
 
 /** What carried the data: a barcode, an NFC tag, an RFID tag. */
 export type ReadingCarrier = "barcode" | "nfc" | "rfid";

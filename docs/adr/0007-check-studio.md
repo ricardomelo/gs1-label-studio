@@ -247,6 +247,14 @@ to put it right.
    DataBarExpStk and DataBarLtd, which `symbolsOf()` did not know; it now does, so a GS1 DataBar Expanded is told from
    its stacked form.
 
+20. **A label printer's file as a way in, read from its commands** (backlog 8.20, 20 December 2026): a ZPL file's
+   barcode fields become readings with the source *printfile*, each as a scanner would transmit it from the printed
+   symbol (the check digits the printer adds included), by the rules of Zebra's ZPL II guide; where Labelary, the
+   emulator that stands for the printer (ADR 0002), prints otherwise, the reading is Labelary's and a note says so,
+   every such form printed by Labelary and read by ZXing in the tests. Nothing is drawn, so a field's place on the
+   label is its origin only. The verifier's results compared with the test sheet (8.19) come in as the sheet's own CSV:
+   a verifier's export is not published.
+
 ## 3. Consequences
 
 - The scan test of the label studio keeps `textMode: "HRI"`: it compares what a label carries with

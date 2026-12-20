@@ -1,7 +1,7 @@
 import {
   consolidateGs1128, findingsCsv, parseReadingsJson, readingFromParam, readingParam, readingsCsv, readingsJson, reportPdf, surveyCounts, zipArchive, type CheckedRecord, type ReportDocument,
   bytesToHex, check, checkGroup, measureSymbol, epcSchemes, fault, formatDate, readingFromDecoder, readingFromText, SYNTAX_ENGINE, type CheckContext, type CheckResult,
-  type Finding, type EpcScheme, type GroupKind, type GroupResult, type Reading, type SyntaxEngine, type Verdict,
+  type Finding, type EpcScheme, type GroupKind, type GroupResult, type Reading, type SyntaxEngine, type Verdict, type ZplCode,
 } from "@gs1-label-studio/core";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Camera } from "./Camera.tsx";
@@ -24,6 +24,7 @@ import { B3_KEYBOARD, detailLines, NOT_CHECKED, readable, SEVERITIES, SOURCE_NAM
 import { en, locale, t, tm } from "./i18n.ts";
 import { routeHash } from "./routes.ts";
 import { Picture, SymbolList, type PictureRead } from "./Picture.tsx";
+import { PrintFile, readZpl } from "./PrintFile.tsx";
 import { Segmented } from "./Segmented.tsx";
 import { scaledReadings } from "./estimates.ts";
 import { SizeEstimates } from "./SizeEstimates.tsx";
@@ -80,8 +81,8 @@ const PLACES: readonly { value: Place; text: string }[] = [
   { value: "asset", text: en("An asset, document, place or service") },
   { value: "unknown", text: en("I do not know / just check the data") },
 ];
-/** The ways a code comes in: the camera, a picture (7.1 g), an NFC or RFID tag (7.1 h), typed or pasted text. */
-type Way = "camera" | "picture" | "tag" | "type";
+/** The ways a code comes in: the camera, a picture (7.1 g), an NFC or RFID tag (7.1 h), typed or pasted text, a label printer's file (8.20). */
+type Way = "camera" | "picture" | "tag" | "type" | "file";
 /** An RFID tag's inlay: its antenna's coil around the chip (backlog 8.10). */
 const RFID_ICON = (
   <svg className="rfid-icon" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
@@ -98,6 +99,7 @@ const WAYS: readonly { value: Way; icon: ReactNode; text: string }[] = [
   { value: "picture", icon: "🖼", text: en("Picture") },
   { value: "tag", icon: RFID_ICON, text: en("RFID / NFC") },
   { value: "type", icon: "⌨", text: en("Type or paste") },
+  { value: "file", icon: "🖨", text: en("Print file") },
 ];
 /** On a touch screen the studio opens on the camera (the project's Q3); with a mouse, on the text a scanner types. */
 const prefersCamera = () => typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches === true;
@@ -190,6 +192,8 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
   const [pictureBusy, setPictureBusy] = useState(false);
   const [pictureFailed, setPictureFailed] = useState(false);
   const [chosen, setChosen] = useState(0);
+  // A label printer's file (8.20): its barcode fields, each read from its commands
+  const [zplFile, setZplFile] = useState<ZplCode[] | null>(null);
   const [unreadable, setUnreadable] = useState<Reading | null>(null);
   const [tagReading, setTagReading] = useState<Reading | null>(null);
   const [tagMessage, setTagMessage] = useState<Uint8Array | null>(null);
@@ -274,7 +278,8 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
     return text ? readingFromText(text, { source: typedSource }) : null;
   }, [data, symbol, typedSource]);
   const repairs = useMemo(() => (data.trim() ? layoutRepairs(data.trim()) : []), [data]);
-  const scanned = way === "camera" ? camReadings : way === "picture" ? (picture?.readings ?? []) : [];
+  const zplReadings = useMemo(() => (zplFile ?? []).flatMap((c) => (c.reading ? [c.reading] : [])), [zplFile]);
+  const scanned = way === "camera" ? camReadings : way === "picture" ? (picture?.readings ?? []) : way === "file" ? zplReadings : [];
   const current = way === "type" ? typed : way === "tag" ? tagReading : (unreadable ?? scanned[chosen] ?? null);
   // A reading opened from the history (7.1 j), shown until another code is read
   const [opened, setOpened] = useState<Reading | null>(null);
@@ -721,7 +726,16 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
       {way === "picture" && picture && (
         <SizeEstimates key={picture.url} readings={picture.readings} results={scannedResults} scale={pictureScale} onScale={scalePicture} />
       )}
-      {(way === "camera" || way === "picture") && scanned.length >= 2 && members.length === 0 && (
+      {way === "file" && (
+        <PrintFile
+          codes={zplFile}
+          chosen={chosen}
+          verdicts={verdicts}
+          onZpl={(zpl) => { setZplFile(readZpl(zpl)); setChosen(0); setUnreadable(null); }}
+          onChoose={(i) => { setChosen(i); setUnreadable(null); }}
+        />
+      )}
+      {(way === "camera" || way === "picture" || way === "file") && scanned.length >= 2 && members.length === 0 && (
         <div className="check-row">
           <button
             type="button"

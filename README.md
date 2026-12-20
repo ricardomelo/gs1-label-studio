@@ -1131,6 +1131,23 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   computer two words in the header; on a phone two round icons at the right of the name, a light bulb and an eraser
   (mock-up A as Playwright screenshots in Portuguese; B, one icon opening a menu, described only); A taken under the
   owner's rule.*
+- 8.19 The verifier's results compared with the test sheet (M; the owner, 20 December 2026, from the market review's
+  list, item 5) — *done 20 December 2026: the LVS-95XX's own export is not published (its reports live in its
+  database and print as PDF), so the way in is the sheet's own CSV with its measured columns filled in (grade as the
+  verifier gives it, X-dimension, identifier, data, or yes/no), the CSV gaining the table's X range; each symbol's
+  grade against the table's minimum (aperture and wavelength too), X against the sheet's (over 5 % a remark: scaling)
+  and the table's range, identifier and data; in the Check Studio's card as a table with the reasons and a comparison
+  CSV (mock-up A of two; B, a card a symbol), and `gs1ls test-sheet --compare`. The verifier's own format can be read
+  once the owner sends an export.*
+- 8.20 Checking the barcodes of a ZPL file already in use (M; the owner, 20 December 2026, market review item 6) —
+  *done 20 December 2026: a fifth way into the Check Studio, Print file (mock-up A of two; B, ZPL recognised under
+  Type or paste): a ZPL file chosen, dropped or pasted, each barcode field read from its commands by the rules of
+  Zebra's guide (^FH, ^CC, ^BC's invocation codes and modes N, U, A and D, ^BX's escapes, ^BQ's switches, the check
+  digits ^BE, ^B8, ^BU, ^B9 and ^B2 complete, ^BR's GS1 DataBar), as a scanner would transmit it, and checked; where
+  Labelary prints otherwise than the guide (^BC's UCC check digit not added, mode D with no FNC1 between element strings
+  and only the first check digit computed, mode U padded on the left, ^BX escapes only with the character given,
+  brackets in ^BR encoded) the reading is Labelary's and the note says so, 16 forms printed by Labelary and read by
+  ZXing in the tests; `gs1ls check --zpl`.*
 
 ## Licence
 

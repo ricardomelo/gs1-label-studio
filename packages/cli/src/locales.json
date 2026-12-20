@@ -16,7 +16,9 @@
   "EPC Tag URI: {uri}": "URI EPC Tag: {uri}",
   "Not carried: {reason}": "Não incluído: {reason}",
   "{generated} of {rows} rows generated": "{generated} de {rows} linhas geradas",
-  "{generated} of {rows} rows generated; {left} left out (their reasons are in generated.csv)": "{generated} de {rows} linhas geradas; {left} deixadas de fora (os motivos estão em generated.csv)"
+  "{generated} of {rows} rows generated; {left} left out (their reasons are in generated.csv)": "{generated} de {rows} linhas geradas; {left} deixadas de fora (os motivos estão em generated.csv)",
+  "Label {label}, barcode {field}: {command} {symbol}": "Etiqueta {label}, código de barras {field}: {command} {symbol}",
+  "Read as: {read}": "Lido como: {read}"
  },
  "es": {
   "Follows the GS1 rules checked.": "Sigue las reglas GS1 verificadas.",
@@ -35,7 +37,9 @@
   "EPC Tag URI: {uri}": "URI EPC Tag: {uri}",
   "Not carried: {reason}": "No incluido: {reason}",
   "{generated} of {rows} rows generated": "{generated} de {rows} filas generadas",
-  "{generated} of {rows} rows generated; {left} left out (their reasons are in generated.csv)": "{generated} de {rows} filas generadas; {left} omitidas (los motivos están en generated.csv)"
+  "{generated} of {rows} rows generated; {left} left out (their reasons are in generated.csv)": "{generated} de {rows} filas generadas; {left} omitidas (los motivos están en generated.csv)",
+  "Label {label}, barcode {field}: {command} {symbol}": "Etiqueta {label}, código de barras {field}: {command} {symbol}",
+  "Read as: {read}": "Leído como: {read}"
  },
  "fr": {
   "Follows the GS1 rules checked.": "Suit les règles GS1 vérifiées.",
@@ -54,7 +58,9 @@
   "EPC Tag URI: {uri}": "URI EPC Tag : {uri}",
   "Not carried: {reason}": "Non inclus : {reason}",
   "{generated} of {rows} rows generated": "{generated} lignes générées sur {rows}",
-  "{generated} of {rows} rows generated; {left} left out (their reasons are in generated.csv)": "{generated} lignes générées sur {rows} ; {left} laissées de côté (leurs raisons sont dans generated.csv)"
+  "{generated} of {rows} rows generated; {left} left out (their reasons are in generated.csv)": "{generated} lignes générées sur {rows} ; {left} laissées de côté (leurs raisons sont dans generated.csv)",
+  "Label {label}, barcode {field}: {command} {symbol}": "Étiquette {label}, code-barres {field} : {command} {symbol}",
+  "Read as: {read}": "Lu comme : {read}"
  },
  "de": {
   "Follows the GS1 rules checked.": "Folgt den geprüften GS1-Regeln.",
@@ -73,7 +79,9 @@
   "EPC Tag URI: {uri}": "EPC Tag URI: {uri}",
   "Not carried: {reason}": "Nicht enthalten: {reason}",
   "{generated} of {rows} rows generated": "{generated} von {rows} Zeilen erzeugt",
-  "{generated} of {rows} rows generated; {left} left out (their reasons are in generated.csv)": "{generated} von {rows} Zeilen erzeugt; {left} ausgelassen (die Gründe stehen in generated.csv)"
+  "{generated} of {rows} rows generated; {left} left out (their reasons are in generated.csv)": "{generated} von {rows} Zeilen erzeugt; {left} ausgelassen (die Gründe stehen in generated.csv)",
+  "Label {label}, barcode {field}: {command} {symbol}": "Etikett {label}, Strichcode {field}: {command} {symbol}",
+  "Read as: {read}": "Gelesen als: {read}"
  },
  "it": {
   "Follows the GS1 rules checked.": "Segue le regole GS1 verificate.",
@@ -92,6 +100,8 @@
   "EPC Tag URI: {uri}": "URI EPC Tag: {uri}",
   "Not carried: {reason}": "Non incluso: {reason}",
   "{generated} of {rows} rows generated": "{generated} di {rows} righe generate",
-  "{generated} of {rows} rows generated; {left} left out (their reasons are in generated.csv)": "{generated} di {rows} righe generate; {left} escluse (i motivi sono in generated.csv)"
+  "{generated} of {rows} rows generated; {left} left out (their reasons are in generated.csv)": "{generated} di {rows} righe generate; {left} escluse (i motivi sono in generated.csv)",
+  "Label {label}, barcode {field}: {command} {symbol}": "Etichetta {label}, codice a barre {field}: {command} {symbol}",
+  "Read as: {read}": "Letto come: {read}"
  }
 }

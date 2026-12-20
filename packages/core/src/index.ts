@@ -393,3 +393,5 @@ export {
   MATRIX_EXPECTED, SHEET_RULER_MM, TEST_SHEET_SYMBOLS, VERIFIER_FIELD_MM, quietText, sizeText, testSheet, testSheetCsv, testSheetDocument, testSheetPdf, xText,
   type ExpectedValues, type TestSheetItem, type TestSheetSymbol,
 } from "./testSheet.ts";
+export { zplCodes, type ZplCode } from "./zplRead.ts";
+export { compareTestSheet, comparisonCounts, comparisonCsv, parseGrade, X_TOLERANCE, type SheetMeasure, type SheetOutcome, type SheetResult } from "./sheetCompare.ts";

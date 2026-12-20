@@ -112,6 +112,10 @@ the network takes it on its raw printing port, 9100 on almost every label printe
 3. Without a file in between: `gs1ls label "(00)095060001343520000" --format zpl -o - | gs1ls print - --printer
    192.168.1.50`.
 
+To check a ZPL file that is already in use, written by the studio or by another program, open it in the Check Studio's
+**Print file**, or run `gs1ls check --zpl label.zpl`: each barcode is read from its commands as the printer prints it
+(with the check digit it adds) and checked.
+
 If it says the printer *refused the connection*, raw printing is off or on another port; if it *did not answer*, the
 address is wrong or the printer is on another network.
 
@@ -222,10 +226,15 @@ manual).**
    - **A 2D symbol**, printed as drawn, should report axial non-uniformity 0.00 (A up to 0.06), grid non-uniformity
      0.00 (A up to 0.38), unused error correction 100 % (A from 62 %), fixed pattern damage A, and a print growth near
      0 % (positive: ink spread; negative: shrinkage; not graded).
-6. Write each result in the sheet's last table (or the CSV's empty columns: *measured_grade*, *measured_x_mm*,
-   *data_as_expected*, *notes*), with the printer, its settings, the paper, the verifier and its application standard
-   and the date. Print the verifier's report too (*Print* on the *Structure* or *SRP View* tab) and keep it with the
-   sheet.
+6. Write each result in the sheet's last table (or the CSV's empty columns: *measured_grade* as the verifier gives it,
+   such as 3.5/06/660, a number or a letter; *measured_x_mm*; *measured_identifier*; *measured_data*, or
+   *data_as_expected* yes or no; *notes*), with the printer, its settings, the paper, the verifier and its application
+   standard and the date. Print the verifier's report too (*Print* on the *Structure* or *SRP View* tab) and keep it
+   with the sheet.
+7. In the Check Studio, **Compare results (CSV)…** with that CSV (or `gs1ls test-sheet --compare results.csv`): each
+   symbol's grade against the table's minimum and aperture, its X-dimension against the sheet's (more than 5 % off is a
+   remark: scaling) and the table's range (outside is a failure), its identifier and data against the sheet's. The
+   LVS-95XX's own exports are not read: their layout is not published, so the CSV is the way in.
 
 A grade below the table's minimum on a sheet printed at 100 % with the expected X-dimension is the printer's (its
 resolution, ink spread or contrast on that paper), not the file's; a wrong X-dimension on every symbol is a scaling

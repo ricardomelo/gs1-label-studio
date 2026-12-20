@@ -85,7 +85,7 @@ another studio. The installed app, which has no browser buttons, shows its own b
 ![The Check Studio with the worked example: the verdict, what the code says and three cards](images/guide/check.png)
 
 1. Open **Check Studio** on the start page (or `#/check`). Under **Read a code**, four buttons choose how the code
-   comes in: **Camera**, **Picture**, **RFID / NFC** (with an RFID tag's icon) and **Type or paste**. A phone or a tablet opens on the camera, a
+   comes in: **Camera**, **Picture**, **RFID / NFC** (with an RFID tag's icon), **Type or paste** and **Print file**. A phone or a tablet opens on the camera, a
    computer on the text.
 2. With **Camera**, press **Start the camera** and allow it when the browser asks; point it at the code, which is read
    by itself, with a tone and a vibration where the phone allows. The result opens below and the camera pauses;
@@ -120,6 +120,14 @@ another studio. The installed app, which has no browser buttons, shows its own b
    card says the code may lack it or the scanner may drop it, and how to set the scanner up. When the scanner types on a
    different keyboard layout (`+d2…` or `$d2…` instead of `]d2…`, or French AZERTY's `&é"'(` instead of digits), the
    studio offers what it meant: **Use this**.
+   With **Print file**, under **A label printer's file (ZPL)**, press **Choose a file…**, drop a `.zpl` or `.prn` file,
+   or paste its text under *or paste the ZPL*. Each barcode field (`^BC`, `^BX`, `^BQ`, `^BE`, `^B8`, `^BU`, `^B9`,
+   `^B2`, `^BR`) is read from its commands as the printer prints it, with the check digit the printer adds, and listed
+   with its verdict (*3 barcodes in 1 label, read from their commands as the printer prints them:*); choosing one shows
+   its result, where it is on the label, its field data as written and what the printer does to it. A barcode that is
+   not GS1 (Code 39) or that has no data (a template's `^FN`) is listed as not read, with the reason. Where Labelary,
+   the emulator the studio checks ZPL with, prints otherwise than Zebra's guide reads (a mode D field with no FNC1
+   between element strings, `^BC`'s UCC check digit, `^BX` with no escape character), the note says so.
 6. Under **The symbol it came from**, say which symbol it was, when you know; a scanner that sends its symbology
    identifier (`]d2`, `]Q3`, `]C1`…) at the start says it by itself. *Not known* lets the data decide.
 7. Under **Where is it scanned?**, choose the place: a shop, a medicine or medical device (then the pharmacy, the
@@ -221,6 +229,12 @@ another studio. The installed app, which has no browser buttons, shows its own b
     verifier should report for each, and a table for the results; **Expected values (CSV)** gives those values to fill
     in a spreadsheet. Print the PDF at 100 % (*actual size*), measure the ruler, then verify each symbol: the
     [printing guide](printing-guide.md#a-test-sheet-for-a-verifier) has the steps, printer and verifier.
+    Fill in the CSV's measured columns (*measured_grade*, *measured_x_mm*, *measured_identifier*, *measured_data*, or
+    *data_as_expected* yes or no) and press **Compare results (CSV)…**: a table sets each symbol's grade against the
+    table's minimum, its X-dimension against the sheet's and the table's range, its identifier and data against the
+    sheet's, with *✓ As expected*, *! With a remark* (a print scaled by more than 5 %, another aperture) or *✕ Not as
+    expected* (a grade below the minimum, an X outside the range, other data), the reasons under it, and the counts
+    (*16 symbols: 12 as expected, …*). **Download the comparison (CSV)** saves it, a row a value.
 
 In the editor, once the data is checked, **Check this in the Check Studio** under the Identify step opens the studio
 with that data, as a GS1 DataMatrix would carry it. Nothing you check leaves the page.
@@ -1237,7 +1251,11 @@ command); from a clone of the repository, after `pnpm install` and `pnpm build`,
   `--print <language> --dpi` one print file, `--pattern` the files' names (`{row}`, `{symbol}`, `{key}`, an AI such as
   `{10}`, a column's header). `--rfid` with the EPC options writes each row's tag in the ZPL file and lists the tags
   in `tags.csv` for an encoder. The exit status is 1 when a row was left out (its reason is in `generated.csv`).
-- `gs1ls test-sheet -o sheet.pdf` writes the Check Studio's verifier test sheet; `--format csv` its expected values.
+- `gs1ls test-sheet -o sheet.pdf` writes the Check Studio's verifier test sheet; `--format csv` its expected values;
+  `gs1ls test-sheet --compare results.csv` compares that CSV filled in with the expected values (`--format csv` as a
+  CSV), with exit status 1 when a symbol is not as expected.
+- `gs1ls check --zpl label.zpl` reads each barcode of a ZPL file from its commands and checks it, as the Check
+  Studio's **Print file** does; exit status 1 when one does not follow the rules or none is found.
 - `gs1ls print label.zpl --printer 192.168.1.50` sends a print file as it is to a network printer, on port 9100 (raw
   printing) unless `host:port` names another; `-` reads it from standard input, so `gs1ls label … --format zpl -o - |
   gs1ls print - --printer …` prints a label at once. The exit status is 1 when the printer refuses the connection or

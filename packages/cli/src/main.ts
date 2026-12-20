@@ -2,10 +2,11 @@
 // files and the exit status are handled here; what is made is commands.ts's, over the core.
 
 import { readFileSync, writeFileSync } from "node:fs";
+import { compareTestSheet, comparisonCounts, comparisonCsv, type SheetResult } from "@gs1-label-studio/core";
 import { parseArgs } from "node:util";
 import { GcpError, HriFont, InputError, parseGcpTable, syntaxEngine, testSheet, testSheetCsv, testSheetPdf, type BatchFile, type RfidWriteFrom, type SymbologyId, type Translator } from "@gs1-label-studio/core";
 import {
-  bulkFile, checkData, checkStatus, checkText, epcData, epcText, epcZpl, FORMATS, makeLabel, UsageError, type BulkRequest, type EpcRequest, type Format,
+  bulkFile, checkData, checkStatus, checkText, checkZpl, checkZplStatus, checkZplText, epcData, epcText, epcZpl, FORMATS, makeLabel, UsageError, type BulkRequest, type EpcRequest, type Format,
 } from "./commands.ts";
 import { ENGLISH, language, LANGUAGES } from "./lang.ts";
 import { printerAddress, sendToPrinter } from "./print.ts";
@@ -17,6 +18,9 @@ Usage:
   gs1ls check <data> [--json]
       Checks an element string, a GS1 Digital Link URI or a scanner's text as the Check Studio does.
       Exit status 0 when it follows the GS1 rules checked, 1 when it does not, 2 for a usage error.
+  gs1ls check --zpl <file|-> [--json]
+      Reads each barcode of a ZPL file from its commands, as the printer prints it, and checks it.
+      Exit status 0 when every barcode read follows the rules, 1 when one does not or none is found.
   gs1ls label <data> [--format svg] [--symbol <id>] [--environment <name>] [--size 100]
                      [--hri full|key|none] [--dpi 203] [--stem <domain>] [-o <file>|-]
       Draws the label as the studio does: the symbol step 2 recommends in the key's first scanning
@@ -36,6 +40,9 @@ Usage:
   gs1ls test-sheet [--format pdf|csv] [-o <file>|-]
       A test sheet for a barcode verifier (an A4 PDF of 16 symbols at known X-dimensions, the values the
       verifier should report and a table for the results), or those values as CSV to fill in.
+  gs1ls test-sheet --compare <results.csv> [--format csv] [-o <file>|-]
+      That CSV with its measured columns filled in, compared with the expected values: each symbol's
+      grade, X-dimension, identifier and data. Exit status 1 when one is not as expected.
   gs1ls print <file|-> --printer <host[:port]> [--timeout 10]
       Sends a print file (ZPL, TSPL, EPL2, DPL, PPLA, PPLB) as it is to a network printer, port 9100
       unless named (raw printing). The file is not changed: print what gs1ls label or the studio made.
@@ -51,6 +58,7 @@ Usage:
 
 Examples:
   gs1ls check "(01)09506000134376(10)B42(17)271231"
+  gs1ls check --zpl label.zpl
   gs1ls label "(01)09506000134376(10)B42(17)271231" --format pdf
   gs1ls label "https://id.gs1.org/01/09506000134376/10/B42" --format zpl --dpi 300 -o label.zpl
   gs1ls epc "(01)09506000134352(21)12345" --prefix-length 7
@@ -89,6 +97,7 @@ const OPTIONS = {
   printer: { type: "string" },
   timeout: { type: "string" },
   origin: { type: "string", multiple: true },
+  compare: { type: "string" },
   lang: { type: "string" },
   help: { type: "boolean", short: "h" },
   version: { type: "boolean" },
@@ -156,6 +165,16 @@ export async function run(argv: readonly string[], write: (name: string, bytes: 
     }
     if (command === "test-sheet") {
       const named = argv.some((a) => a === "--format" || a.startsWith("--format="));
+      if (values.compare !== undefined) {
+        const results = compareTestSheet(testSheet(await syntaxEngine(), loadFont()), readFileSync(values.compare, "utf8"));
+        const status = results.some((r) => r.outcome === "fail") ? 1 : 0;
+        if (named && values.format !== "csv" && values.format !== "text") throw new UsageError("gs1ls test-sheet --compare writes text or csv.");
+        if (!named || values.format === "text") return { status, stdout: comparisonText(results, lang), stderr: "" };
+        const csv = comparisonCsv(results);
+        if (values.output === "-" || values.output === undefined) return { status, stdout: csv, stderr: "" };
+        write(values.output, new TextEncoder().encode(csv));
+        return { status, stdout: "", stderr: `${values.output}\n` };
+      }
       const format = named ? values.format : "pdf";
       if (format !== "pdf" && format !== "csv") throw new UsageError("gs1ls test-sheet writes pdf or csv.");
       const font = loadFont();
@@ -165,6 +184,12 @@ export async function run(argv: readonly string[], write: (name: string, bytes: 
       const name = values.output ?? `verifier-test-sheet.${format}`;
       write(name, bytes);
       return { status: 0, stdout: "", stderr: `${name}\n` };
+    }
+    if (command === "check" && values.zpl) {
+      const [path, ...more] = rest;
+      if (!path || more.length) throw new UsageError("gs1ls check --zpl needs one ZPL file (- for standard input).");
+      const out = checkZpl(await syntaxEngine(), readFileSync(path === "-" ? 0 : path, "latin1"), lang);
+      return { status: checkZplStatus(out), stdout: values.json ? JSON.stringify(out, null, 2) + "\n" : checkZplText(out, lang), stderr: "" };
     }
     const data = rest.join(" ");
     if (!data.trim()) throw new UsageError(`gs1ls ${command} needs the data: an element string, a GS1 Digital Link URI or a scanner's text.`);
@@ -256,6 +281,23 @@ async function bulk(rest: string[], values: Values, write: (name: string, bytes:
   const name = values.output ?? "labels.zip";
   write(name, out.zip);
   return { status: out.left ? 1 : 0, stdout: "", stderr: `${name}\n${summary}` };
+}
+
+const OUTCOME_WORDS: Record<SheetResult["outcome"], string> = {
+  pass: "✓ As expected", remark: "! With a remark", fail: "✕ Not as expected", "not-measured": "Not measured",
+};
+
+/** gs1ls test-sheet --compare as text: each symbol's outcome and the reasons, then the counts. */
+function comparisonText(results: readonly SheetResult[], lang: Translator): string {
+  const lines = results.map((r) => {
+    const reasons = r.measures.filter((m) => m.why).map((m) => `\n  ${lang.tm(m.why!)}${m.detail && m.what === "x" ? ` (${m.measured} mm, ${m.detail})` : m.measured ? ` (${m.measured})` : ""}`);
+    return `${r.id} ${lang.tm(r.symbol)}: ${lang.t(OUTCOME_WORDS[r.outcome])}${reasons.join("")}`;
+  });
+  const c = comparisonCounts(results);
+  lines.push("", lang.t("{n} symbols: {pass} as expected, {remark} with a remark, {fail} not as expected, {missing} not measured.", {
+    n: results.length, pass: c.pass, remark: c.remark, fail: c.fail, missing: c["not-measured"],
+  }));
+  return lines.join("\n") + "\n";
 }
 
 declare const __VERSION__: string;

@@ -91,7 +91,7 @@ export function readingsJson(records: readonly ReadingRecord[]): string {
   return JSON.stringify({ format: READINGS_FORMAT, version: READINGS_VERSION, readings: stored }, null, 1) + "\n";
 }
 
-const SOURCES: readonly ReadingSource[] = ["camera", "image", "nfc", "wedge", "paste"];
+const SOURCES: readonly ReadingSource[] = ["camera", "image", "nfc", "wedge", "paste", "printfile"];
 const CARRIERS: readonly ReadingCarrier[] = ["barcode", "nfc", "rfid"];
 
 const text = (value: unknown): string | null => (typeof value === "string" ? value : null);

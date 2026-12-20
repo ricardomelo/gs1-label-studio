@@ -18,6 +18,7 @@ export const SOURCE_NAMES: Record<Reading["source"], string> = {
   nfc: en("NFC tag"),
   wedge: en("A scanner in keyboard mode"),
   paste: en("Pasted or typed"),
+  printfile: en("A label printer's file (ZPL)"),
 };
 
 export const VERDICTS: Record<Verdict, { icon: string; word: string; line: string }> = {

@@ -1692,6 +1692,14 @@
      "status": "passed"
     },
     {
+     "name": "gs1ls check --zpl (backlog 8.20) › checks each barcode of a ZPL file as the printer prints it, as text or JSON, in its exit status",
+     "status": "passed"
+    },
+    {
+     "name": "gs1ls test-sheet --compare (backlog 8.19) › compares the filled-in CSV with the expected values, as text or CSV, in its exit status and language",
+     "status": "passed"
+    },
+    {
      "name": "gs1ls label › draws the symbol step 2 recommends, read back in SVG, PNG and PDF; EPS is the core's",
      "status": "passed"
     },
@@ -8650,6 +8658,70 @@
     {
      "name": "ZPL for an RFID printer, through Labelary's linter › takes the tag's commands, written from the PC or with the PC set by the printer, with no warning",
      "status": "passed"
+    },
+    {
+     "name": "ZPL another program wrote, read from its commands and printed by Labelary (backlog 8.20) › ^BC mode N, UCC check digit",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL another program wrote, read from its commands and printed by Labelary (backlog 8.20) › ^BC mode U",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL another program wrote, read from its commands and printed by Labelary (backlog 8.20) › ^BC mode U, fewer digits",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL another program wrote, read from its commands and printed by Labelary (backlog 8.20) › ^BC mode D",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL another program wrote, read from its commands and printed by Labelary (backlog 8.20) › ^BC mode D, an SSCC with a placeholder",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL another program wrote, read from its commands and printed by Labelary (backlog 8.20) › ^BC mode D, variable-length first",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL another program wrote, read from its commands and printed by Labelary (backlog 8.20) › ^BC mode A",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL another program wrote, read from its commands and printed by Labelary (backlog 8.20) › ^BC mode N, a digit before a shift",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL another program wrote, read from its commands and printed by Labelary (backlog 8.20) › ^BC mode D, no FNC1 between element strings",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL another program wrote, read from its commands and printed by Labelary (backlog 8.20) › ^BX with ^FH",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL another program wrote, read from its commands and printed by Labelary (backlog 8.20) › ^BX with another escape character",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL another program wrote, read from its commands and printed by Labelary (backlog 8.20) › ^BX with no escape character",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL another program wrote, read from its commands and printed by Labelary (backlog 8.20) › ^BR GS1 DataBar Expanded with brackets",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL another program wrote, read from its commands and printed by Labelary (backlog 8.20) › ^BQ manual bytes",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL another program wrote, read from its commands and printed by Labelary (backlog 8.20) › ^CC and ^BE",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL another program wrote, read from its commands and printed by Labelary (backlog 8.20) › ^B2 with its check digit",
+     "status": "passed"
     }
    ],
    "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
@@ -10827,6 +10899,30 @@
    "area": "The Check Studio: a code read to be checked"
   },
   {
+   "program": "sheetCompare",
+   "file": "packages/core/test/sheetCompare.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "the verifier's results against the test sheet › reads grades as verifiers write them",
+     "status": "passed"
+    },
+    {
+     "name": "the verifier's results against the test sheet › passes what the sheet expects, and names each value that is not",
+     "status": "passed"
+    },
+    {
+     "name": "the verifier's results against the test sheet › gives the comparison as CSV, a row a value",
+     "status": "passed"
+    },
+    {
+     "name": "the verifier's results against the test sheet › refuses a file that is not the sheet's, and reads one with only some columns or rows",
+     "status": "passed"
+    }
+   ],
+   "area": "The Check Studio: a code read to be checked"
+  },
+  {
    "program": "sign",
    "file": "packages/core/test/sign.test.ts",
    "kind": "unit",
@@ -12111,6 +12207,90 @@
    "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
   },
   {
+   "program": "zplRead",
+   "file": "packages/core/test/zplRead.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "the barcodes of a ZPL file › reads ean13 as the studio expects a scanner to read it",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › reads ean8 as the studio expects a scanner to read it",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › reads upca as the studio expects a scanner to read it",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › reads upce as the studio expects a scanner to read it",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › reads itf14 as the studio expects a scanner to read it",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › reads gs1-128 as the studio expects a scanner to read it",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › reads gs1-128 as the studio expects a scanner to read it",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › reads gs1-datamatrix as the studio expects a scanner to read it",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › reads dl-qrcode as the studio expects a scanner to read it",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › reads dl-datamatrix as the studio expects a scanner to read it",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › reads databar-omni as the studio expects a scanner to read it",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › reads databar-limited as the studio expects a scanner to read it",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › reads databar-expanded as the studio expects a scanner to read it",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › names the label, the field and its origin, and keeps the field data as written",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › reads ^BC's modes as the guide gives them: N's invocation codes and UCC check digit, U, D and A",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › applies ^FH's hexadecimal escapes first, with the indicator given",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › reads ^BX with the escape character given, and ^BQ's switches",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › follows a format prefix changed by ^CC, lists what it does not read, and a field with no data",
+     "status": "passed"
+    },
+    {
+     "name": "the barcodes of a ZPL file › gives readings the Check Studio checks as it checks a code read by the camera",
+     "status": "passed"
+    }
+   ],
+   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
+  },
+  {
    "program": "channels",
    "file": "apps/web/e2e/channels.spec.ts",
    "kind": "browser",
@@ -12367,6 +12547,32 @@
    "area": "The editor in the browser (Playwright, desktop, phone and tablet)"
   },
   {
+   "program": "check-printfile",
+   "file": "apps/web/e2e/check-printfile.spec.ts",
+   "kind": "browser",
+   "tests": [
+    {
+     "name": "a pasted ZPL: each barcode read as the printer prints it, with its verdict, one chosen showing its result",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "a ZPL file chosen, in Portuguese, with what the printer adds; nothing found said so",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    }
+   ],
+   "area": "The editor in the browser (Playwright, desktop, phone and tablet)"
+  },
+  {
    "program": "check-report",
    "file": "apps/web/e2e/check-report.spec.ts",
    "kind": "browser",
@@ -12417,7 +12623,7 @@
      ]
     },
     {
-     "name": "the verifier's test sheet (backlog 8.5): the PDF with every symbol, the expected values and a results table, and the CSV",
+     "name": "the verifier's test sheet (backlog 8.5): the PDF with every symbol, the expected values and a results table, and the CSV; the results compared (8.19)",
      "status": "listed",
      "projects": [
       "desktop",

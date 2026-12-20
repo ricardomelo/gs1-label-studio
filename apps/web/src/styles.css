@@ -963,3 +963,13 @@ table.blocks .binary code { font-size: 11px; overflow-wrap: anywhere; word-break
 .check-consolidated { border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
 .check-consolidated h3 { margin-top: 0; }
 .consolidated-lines { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.print-file.drop { outline: 2px dashed var(--navy); outline-offset: 4px; border-radius: 8px; }
+.print-file-field code { word-break: break-all; }
+/* The verifier's results against the test sheet (backlog 8.19) */
+.sheet-compare { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+.sheet-compare th, .sheet-compare td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.sheet-compare thead th { font-weight: 600; }
+.sheet-compare [data-outcome="fail"] { color: var(--error); }
+.sheet-compare [data-outcome="remark"] { color: #8a5a00; }
+.sheet-notes { font-size: 13px; color: var(--muted); padding-left: 18px; }
+.table-scroll { overflow-x: auto; }

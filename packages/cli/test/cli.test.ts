@@ -1,5 +1,7 @@
 import { spawn, spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createRequire } from "node:module";
 import { Resvg } from "@resvg/resvg-js";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -68,6 +70,66 @@ describe("gs1ls check", () => {
     const remark = await run(["check", "]d2010950600013437610B42{GS}"]);
     expect([remark.status, (remark.stdout as string).split("\n")[0]]).toEqual([0, "Follows the GS1 rules checked, with remarks."]);
     expect(remark.stdout).toContain("B5 (warning)");
+  });
+});
+
+describe("gs1ls check --zpl (backlog 8.20)", () => {
+  const file = (zpl: string) => {
+    const dir = mkdtempSync(join(tmpdir(), "gs1ls-zpl-"));
+    writeFileSync(join(dir, "label.zpl"), zpl);
+    return join(dir, "label.zpl");
+  };
+
+  it("checks each barcode of a ZPL file as the printer prints it, as text or JSON, in its exit status", async () => {
+    // The studio's own label: every barcode read back follows the rules
+    const own = await run(["label", DATA, "--format", "zpl", "-o", "-"]);
+    const good = await run(["check", "--zpl", file(new TextDecoder().decode(own.stdout as Uint8Array))]);
+    expect(good.status).toBe(0);
+    expect((good.stdout as string).split("\n").slice(0, 4)).toEqual([
+      "Label 1, barcode 1: ^BQ QR Code (" + (good.stdout as string).split("(")[1]!.split(")")[0] + ")",
+      "  ^FDMA,https://id.gs1.org/01/09506000134376/10/B42?17=271231",
+      "  Read as: ]Q1https://id.gs1.org/01/09506000134376/10/B42?17=271231",
+      "  Follows the GS1 rules checked.",
+    ]);
+    // Another program's: a wrong check digit, a field the printer runs together, a barcode not read
+    const zpl = "^XA^FO60,60^BCN,120,Y,N,N,D^FD(10)AB(01)09506000134352^FS^FO60,300^BXN,6,200,0,0,6,_^FD_10109506000134353^FS^FO60,500^B3N,N,100^FDABC^FS^XZ";
+    const bad = await run(["check", "--zpl", file(zpl), "--json"]);
+    expect(bad.status).toBe(1);
+    const out = JSON.parse(bad.stdout as string);
+    expect(out.map((c: { command: string; read: { identifier: string } | null; check: { verdict: string; findings: { code: string }[] } | null }) =>
+      [c.command, c.read?.identifier ?? null, c.check?.verdict ?? null, c.check?.findings.map((f) => f.code) ?? null])).toEqual([
+      ["^BC", "]C1", "does-not-follow", ["C9", "B3"]],
+      ["^BX", "]d2", "does-not-follow", ["C1"]],
+      ["^B3", null, null, null],
+    ]);
+    expect(out[2].note).toBe("Not a GS1 barcode: not read here.");
+    // In Portuguese, the notes and the check in that language
+    const pt = await run(["check", "--zpl", file(zpl), "--lang", "pt-BR"]);
+    expect(pt.stdout as string).toContain("Etiqueta 1, código de barras 3: ^B3 Outro código de barras (60,500)");
+    expect(pt.stdout as string).toContain("  Não é um código de barras GS1: não lido aqui.");
+    expect((await run(["check", "--zpl", file("^XA^FO1,1^A0N,30^FDtext^FS^XZ")])).stdout).toBe("No barcode found: a ZPL barcode field is a ^B command with its ^FD data.\n");
+    expect((await run(["check", "--zpl"])).status).toBe(2);
+  });
+});
+
+describe("gs1ls test-sheet --compare (backlog 8.19)", () => {
+  it("compares the filled-in CSV with the expected values, as text or CSV, in its exit status and language", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "gs1ls-compare-"));
+    const csv = testSheetCsv(testSheet(engine, hriFont())).split(/\r?\n/).map((line) =>
+      line.startsWith("T02,") ? line.replace(/,,,,,,$/, ",3.5,0.353,]E0,9506000134352,,") : line.startsWith("T07,") ? line.replace(/,,,,,,$/, ",0.0,,,,,") : line).join("\n");
+    writeFileSync(join(dir, "results.csv"), csv);
+    const text = await run(["test-sheet", "--compare", join(dir, "results.csv")]);
+    expect(text.status).toBe(1);
+    const lines = (text.stdout as string).split("\n");
+    expect(lines[1]).toBe("T02 EAN-13: ! With a remark");
+    expect(lines[2]).toBe("  The X-dimension differs from the sheet's by more than 5 %: the printer may scale the print (print at 100 %, no fit to page). (0.353 mm, +7.0 %)");
+    expect(lines).toContain("T07 ITF-14: ✕ Not as expected");
+    expect(lines.at(-2)).toBe("16 symbols: 0 as expected, 1 with a remark, 1 not as expected, 14 not measured.");
+    const pt = await run(["test-sheet", "--compare", join(dir, "results.csv"), "--lang", "pt-BR"]);
+    expect((pt.stdout as string).split("\n").at(-2)).toBe("16 símbolos: 0 como esperado, 1 com observação, 1 diferentes do esperado, 14 não medidos.");
+    const asCsv = await run(["test-sheet", "--compare", join(dir, "results.csv"), "--format", "csv"]);
+    expect((asCsv.stdout as string).split(/\r?\n/)[0]).toBe("id,symbol,value,expected,measured,outcome,difference,why");
+    expect((await run(["test-sheet", "--compare", join(dir, "results.csv"), "--format", "pdf"])).status).toBe(2);
   });
 });
 

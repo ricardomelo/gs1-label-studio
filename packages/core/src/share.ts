@@ -19,7 +19,7 @@ export interface LinkedReading {
   environment: string | null;
 }
 
-const SOURCES: readonly ReadingSource[] = ["camera", "image", "nfc", "wedge", "paste"];
+const SOURCES: readonly ReadingSource[] = ["camera", "image", "nfc", "wedge", "paste", "printfile"];
 const CARRIERS: readonly ReadingCarrier[] = ["barcode", "nfc", "rfid"];
 
 function base64url(bytes: Uint8Array): string {

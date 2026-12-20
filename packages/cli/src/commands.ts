@@ -41,6 +41,8 @@ import {
   printFileFor,
   PRINTER_LANGUAGES,
   readingFromText,
+  zplCodes,
+  type Reading,
   SYMBOLOGIES,
   InputError,
   type CheckResult,
@@ -165,8 +167,8 @@ export interface CheckOut {
 }
 
 /** The Check Studio's check of one reading typed or pasted (a scanner's text, an element string, a URI). */
-export function checkData(engine: SyntaxEngine, data: string, lang: Translator = ENGLISH): CheckOut {
-  const result = check(engine, readingFromText(data, { source: "paste" }));
+export function checkData(engine: SyntaxEngine, data: string | Reading, lang: Translator = ENGLISH): CheckOut {
+  const result = check(engine, typeof data === "string" ? readingFromText(data, { source: "paste" }) : data);
   return {
     verdict: result.verdict,
     findings: result.findings.map((f) => {
@@ -214,6 +216,47 @@ export function checkText(out: CheckOut, lang: Translator = ENGLISH): string {
 }
 
 /** The exit status of a check: 0 when it follows the rules (remarks included), 1 otherwise. */
+/** A ZPL file's barcode field and its check (backlog 8.20): null when the field is not read, its note saying why. */
+export interface ZplCheckOut {
+  label: number;
+  field: number;
+  at: { x: number; y: number } | null;
+  command: string;
+  symbol: string;
+  fieldData: string;
+  note: string | null;
+  read: { identifier: string | null; data: string } | null;
+  check: CheckOut | null;
+}
+
+/** Every barcode field of a ZPL file, read from its commands as the printer prints it, each checked as gs1ls check checks data. */
+export function checkZpl(engine: SyntaxEngine, zpl: string, lang: Translator = ENGLISH): ZplCheckOut[] {
+  return zplCodes(zpl).map(({ label, field, at, command, symbol, fieldData, note, reading }) => ({
+    label, field, at, command, symbol, fieldData, note: note === null ? null : lang.tm(note),
+    read: reading ? { identifier: reading.symbologyIdentifier, data: reading.text.replace(/\u001d/g, "{GS}") } : null,
+    check: reading ? checkData(engine, reading, lang) : null,
+  }));
+}
+
+/** gs1ls check --zpl as text: each field, what it reads as, and its check. */
+export function checkZplText(out: readonly ZplCheckOut[], lang: Translator = ENGLISH): string {
+  if (!out.length) return `${lang.t("No barcode found: a ZPL barcode field is a ^B command with its ^FD data.")}\n`;
+  return out.map((c) => {
+    const head = `${lang.t("Label {label}, barcode {field}: {command} {symbol}", { label: c.label, field: c.field, command: c.command, symbol: lang.tm(c.symbol) })}${c.at ? ` (${c.at.x},${c.at.y})` : ""}`;
+    const lines = [head, `  ^FD${c.fieldData}`];
+    if (c.read) lines.push(`  ${lang.t("Read as: {read}", { read: `${c.read.identifier ?? ""}${c.read.data}` })}`);
+    if (c.note) lines.push(`  ${c.note}`);
+    if (c.check) lines.push(...checkText(c.check, lang).trimEnd().split("\n").map((l) => (l ? `  ${l}` : "")));
+    return lines.join("\n");
+  }).join("\n\n") + "\n";
+}
+
+/** 0 when every field read follows the GS1 rules checked, 1 otherwise or when no barcode was found. */
+export function checkZplStatus(out: readonly ZplCheckOut[]): number {
+  const read = out.filter((c) => c.check);
+  return read.length && read.every((c) => checkStatus(c.check!) === 0) ? 0 : 1;
+}
+
 export function checkStatus(out: CheckOut): number {
   return out.verdict === "follows" || out.verdict === "remarks" ? 0 : 1;
 }

@@ -125,8 +125,8 @@ describe("the verifier's test sheet (backlog 8.5)", () => {
   it("gives the expected values as CSV, with empty columns for the results", () => {
     const lines = testSheetCsv(items).trim().split(/\r?\n/);
     expect(lines).toHaveLength(items.length + 1);
-    expect(lines[0]).toMatch(/^id,symbol,environment,table,size_percent,identifier,data,x_mm,x_mil,.*,measured_grade,measured_x_mm,data_as_expected,notes$/);
-    expect(lines[2]).toBe("T02,EAN-13,retail,1,100,]E0,9506000134352,0.330,13.0,95,,31.35,22.85,22.85,11,7,1.5/06/660,,,,,");
-    expect(lines[14]).toBe("T14,QR code (GS1 Digital Link),retail,1,80,]Q1,https://id.gs1.org/01/09506000134352/10/AB123,0.396,15.6,29,29,11.48,11.48,,4,4,1.5/12/660,,,,,");
+    expect(lines[0]).toMatch(/^id,symbol,environment,table,size_percent,identifier,data,x_mm,x_mil,x_min_mm,x_max_mm,.*,measured_grade,measured_x_mm,measured_identifier,measured_data,data_as_expected,notes$/);
+    expect(lines[2]).toBe("T02,EAN-13,retail,1,100,]E0,9506000134352,0.330,13.0,0.264,0.660,95,,31.35,22.85,22.85,11,7,1.5/06/660,,,,,,,");
+    expect(lines[14]).toBe("T14,QR code (GS1 Digital Link),retail,1,80,]Q1,https://id.gs1.org/01/09506000134352/10/AB123,0.396,15.6,0.396,0.990,29,29,11.48,11.48,,4,4,1.5/12/660,,,,,,,");
   });
 });
