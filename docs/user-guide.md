@@ -879,7 +879,16 @@ prints is what *Download* saves):
 2. **Print the label** or **Print the test label**. By USB, the browser asks which printer the first time; later it
    is used at once (**Another USB printer…** asks again). Expected: *✓ 1,234 bytes sent to Zebra Technologies ZTC
    ZD421-203dpi ZPL.* (or to the network printer's address), and the label prints.
-3. If it fails, the reason is said: on Windows a USB printer's driver usually holds it (print through the network,
+3. To print several labels at once, give **Labels** a number (up to 1,000) and choose what **Each label** carries:
+   **The same** prints the label again; **Next serial (21)** (a GTIN's or ITIP's label) gives each label the next
+   serial number, from the **First number**, with a **Prefix** and padded to so many **Digits**; **Next SSCC (00)** (an
+   SSCC's label) gives each the next SSCC, from the **First serial reference** under the **GS1 Company Prefix** (the
+   label's own SSCC's reference at first), its check digit computed. The line below says the first and last values,
+   e.g. *From (21) S-007 to (21) S-009. The next series starts at 10…*, and the button says *Print 3 labels*. Expected:
+   *✓ 3 labels, 4,567 bytes, sent to …*, the labels print one after the other, each symbol with its own number, and the
+   First number becomes 10. That number is kept in this browser only: give each computer its own range, as another
+   computer or browser would start again and repeat numbers (an SSCC must never be used twice).
+4. If it fails, the reason is said: on Windows a USB printer's driver usually holds it (print through the network,
    or give it the WinUSB driver); *gs1ls serve did not answer* means it is not running; a printer that *refused the
    connection* has raw printing off or on another port.
 

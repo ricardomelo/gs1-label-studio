@@ -215,6 +215,7 @@ Each module, in the order of the flow above.
 | `ndef.ts` | `ndefUriMessage`, `ndefUri`, `ndefRecords`, `firstUriRecord`: the NFC Forum URI record, and an NDEF message's records for the Check Studio (I3) |
 | `reading.ts` | `readingFromDecoder`, `readingFromText`, `readingFromNdef`, `readingFromEpc`, `bytesToText`, `bytesToHex`, `withControlPictures`: the Check Studio's reading record (backlog 7.1 a, ADR 0007), the symbol's bytes and symbology identifier as decoded, a scanner's text with its identifier and group separators, an NFC tag's URI, an EPC |
 | `zplRead.ts` | `zplCodes`: the barcode fields of a ZPL file read from its commands as the printer prints them (backlog 8.20), as readings with source `printfile`; where Labelary prints otherwise than Zebra's guide, Labelary's reading and a note |
+| `printSeries.ts` | `seriesPrintFile`: Send to printer's copies and series (backlog 8.21), the label again or with each next serial number (21) or SSCC (00), one print file; `seriesProblem`, `seriesNext` |
 | `sheetCompare.ts` | `compareTestSheet`, `comparisonCounts`, `comparisonCsv`, `parseGrade`: the verifier's results in the test sheet's CSV against its expected values (backlog 8.19) |
 | `repair.ts` | `REPAIR_PROVES` and the named repairs (strip a flag typed as text, assume the FNC1, strip spaces and titles, a stand-in made a separator, the split into element strings bracketed or not), each character keeping the offset of the byte it came from |
 | `sign.ts` | `signedPayload`, `signJws`, `verifyJws`, `hideAuthenticationCode`, `keyCredential`, `productDataCredential`, `signCredential` (Web Crypto, ES256) |
@@ -252,7 +253,7 @@ Each module, in the order of the flow above.
 | `src/PrinterSection.tsx` | Printer profiles, the module's dots, the test print |
 | `src/PrintFile.tsx` | The Check Studio's Print file (8.20): a ZPL file chosen, dropped or pasted, its barcodes listed with their verdicts |
 | `src/VerifierSheet.tsx` | The verifier's test sheet and the comparison of its results (8.5, 8.19) |
-| `src/DirectPrint.tsx`, `src/directPrint.ts` | Send to printer (ADR 0011): the print file by USB through WebUSB or to a network printer through `gs1ls serve` |
+| `src/DirectPrint.tsx`, `src/directPrint.ts` | Send to printer (ADR 0011): the print file by USB through WebUSB or to a network printer through `gs1ls serve`; copies and series (8.21), the next number kept in the browser |
 | `src/EpcSection.tsx`, `src/NfcWriter.tsx` | RFID and NFC: the EPC formats, the GCP table, writing an NFC tag through Web NFC or the NDEF file |
 | `src/SignSection.tsx` | The digital signature and credentials |
 | `src/keep.ts` | IndexedDB for the GCP table and the last work |
@@ -348,7 +349,7 @@ that say what is true; together they are the [inventory of features](test-invent
 | `uritext` | the GS1 Digital Link URI as text below or above (8.16), in the files and the printer languages | 10 |
 | `identifiers` | every identification key, (03), attributes of element strings only | 5 |
 | `identify` | the editor's identification, one list, parameters, several keys | 24 |
-| `labelary` | ZPL printed by Labelary and read back (LABELARY=1) | 93 |
+| `labelary` | ZPL printed by Labelary and read back (LABELARY=1) | 94 |
 | `labelsvg` | the label's SVG drawn by resvg and read back | 6 |
 | `layout` | EAN/UPC and the label's layout against the resolver | 45 |
 | `logistic` | the GS1 Logistic Label | 13 |
@@ -417,7 +418,7 @@ that say what is true; together they are the [inventory of features](test-invent
 | `check-report` | the Check Studio's reports and files in a browser: one reading's report in two pages at most; readings.csv with one row per listed reading, filtered as the list is, and the session report counting the same; findings.csv; readings.json opened again after Delete all giving the same list, a file that is not one refused; an export with a serial number asking once; an item's report (Playwright, downloads) | 6 |
 | `check-estimate` | Size estimates in a browser: the margins at once, the X-dimension within its tolerance from one symbol's printed width typed with a comma, a grade named only in the sentence saying there is none, a wrong width refused; a size outside a shop's range a finding with its estimate and the table's grade (Playwright) | 2 |
 | `rfid-studio` | The RFID Studio in a browser: step 1's data encoded, the bank's words, the hazardous material bit changing the PC and its CRC, ZPL alone and joined to the label, from bit 20h; a reader's output compared; the editor's card sharing the scheme (Playwright) | 12 |
-| `direct-print` | Send to printer in a browser: by USB (WebUSB stood in for) the label's and the test label's print files as Download saves them, in another language too; without WebUSB the network chosen and USB said why; through the real gs1ls serve to a fake printer's raw port, the bytes Download saves, kept for the next visit; a refusing printer, gs1ls not running and no address said (Playwright) | 4 |
+| `direct-print` | Send to printer in a browser: by USB (WebUSB stood in for) the label's and the test label's print files as Download saves them, in another language too; without WebUSB the network chosen and USB said why; through the real gs1ls serve to a fake printer's raw port, the bytes Download saves, kept for the next visit; a refusing printer, gs1ls not running and no address said (Playwright) | 6 |
 | `check-printfile` | A label printer's file in the Check Studio (8.20): a pasted ZPL's barcodes listed with their verdicts, one chosen showing its result, field data and the printer's note, a field not read with its reason, the expert view's source; a file chosen in Portuguese; nothing found said so (Playwright) | 2 |
 | `channels` | Both sites built as `pages.yml` builds them and served on one origin: develop's title, theme colour, manifest, header and About, its own worker and storage, both offline each as itself (Playwright) | 1 |
 | `check-share` | Share in a browser: without a share sheet, the menu (WhatsApp with the text and the link, Copy the text, Download, Escape); with one, the PDF and the text together and the link opened in another browser giving the same verdict and faults; a link cut on its way refused; a serial asking once a visit; the editor's Share sending the PNG and a link that opens the same work (Playwright, fakes for the share sheet, the clipboard and window.open) | 6 |
@@ -425,6 +426,7 @@ that say what is true; together they are the [inventory of features](test-invent
 | `argox` | PPLA and PPLB as the DPL and EPL2 files Argox's manual allows, read back; what they refuse | 27 |
 | `directPrint` | Send to printer's ways (apps/web/test): a USB printer through WebUSB sent the file whole on its printer interface's bulk OUT endpoint, the one allowed before or the one picked, what goes wrong said (none chosen, held by another driver, no way in, bytes left); a network printer through gs1ls serve's POST /v1/print, gs1ls down, its refusal and a missing address said | 6 |
 | `zplRead` | The barcodes of a ZPL file read from its commands (8.20): every symbol the studio writes in ZPL read back to what the studio expects a scanner to read; ^BC's modes N, U, A and D, its UCC check digit and invocation codes, ^FH, ^BX's escape character or none, ^BQ's switches, ^CC; what is not read and why; the readings checked | 19 |
+| `printSeries` | Copies and series on Send to printer (8.21): copies of the label drawn once, each label with the next serial number (21) or SSCC (00) checked and drawn again, read back from the ZPL; the labels joined in TSPL and EPL2 too; a series the key cannot take and a sequence that cannot be made refused before anything is drawn | 5 |
 
 The core's and the web application's unit tests run with `pnpm test` (Vitest); the browser tests with `pnpm --filter @gs1-label-studio/web e2e` after
 `pnpm build`, each on a desktop, a phone and a tablet held horizontally (a test about one layout skipped in the others).

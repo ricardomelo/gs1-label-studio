@@ -8604,6 +8604,10 @@
      "status": "passed"
     },
     {
+     "name": "ZPL printed by Labelary and read back › a series of labels in one file, each with the next serial number (21)",
+     "status": "passed"
+    },
+    {
      "name": "ZPL printed by Labelary and read back › a test label: the symbol reads and the ruler is 50 mm",
      "status": "passed"
     },
@@ -9953,6 +9957,34 @@
     },
     {
      "name": "what TSPL, EPL2 and DPL refuse, with the reason › TSPL quotes a double quote as \\[\"], as its manual says (read back above)",
+     "status": "passed"
+    }
+   ],
+   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
+  },
+  {
+   "program": "printSeries",
+   "file": "packages/core/test/printSeries.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "a series of labels on direct printing › prints copies of the label drawn once",
+     "status": "passed"
+    },
+    {
+     "name": "a series of labels on direct printing › gives each label the next serial number (21), checked and drawn again",
+     "status": "passed"
+    },
+    {
+     "name": "a series of labels on direct printing › gives each label the next SSCC, its check digit computed",
+     "status": "passed"
+    },
+    {
+     "name": "a series of labels on direct printing › joins the labels in the printer's other languages too",
+     "status": "passed"
+    },
+    {
+     "name": "a series of labels on direct printing › refuses a series the label cannot take, before anything is drawn",
      "status": "passed"
     }
    ],
@@ -12854,6 +12886,24 @@
    "tests": [
     {
      "name": "by USB, the printer picked is sent the label's and the test label's print files as Download saves them",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "copies send the Download's file again; a series gives each label the next serial, and the next series follows on",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "an SSCC's label prints the next SSCCs, their check digits computed, from its own serial reference",
      "status": "listed",
      "projects": [
       "desktop",

@@ -10,13 +10,19 @@ import { expect, test, type Page } from "@playwright/test";
 
 const GS1LS = new URL("../../../packages/cli/dist/gs1ls.mjs", import.meta.url).pathname;
 
-/** The printer's section on the Export destination (the tab bar on a phone), opened. */
-async function printerSection(page: Page) {
+/** The printer's section on the Export destination (the tab bar on a phone), opened; `paste` filled in first if given. */
+async function printerSection(page: Page, paste?: string) {
   // The ZPL carries the work with the time it was saved: one time for the file sent and the file saved
   await page.clock.setFixedTime(new Date("2026-12-20T10:00:00Z"));
   await page.goto("/#/barcode");
   await expect(page.locator(".preview .symbol svg")).toBeAttached();
   const bar = page.locator("nav.tabs");
+  if (paste) {
+    if (await bar.isVisible()) await bar.locator("button").nth(0).click();
+    await page.fill("#paste", paste);
+    await page.getByRole("button", { name: "Fill in" }).click();
+    await expect(page.locator(".preview .symbol svg")).toBeAttached();
+  }
   if (await bar.isVisible()) await bar.locator("button").nth(3).click();
   const section = page.locator("details.printer");
   if (!(await section.evaluate((d) => (d as HTMLDetailsElement).open))) await page.getByRole("button", { name: "Label printer…" }).click();
@@ -79,6 +85,71 @@ test("by USB, the printer picked is sent the label's and the test label's print 
   if (await bar.isVisible()) await bar.locator("button").nth(3).click();
   await section.getByRole("button", { name: "Imprimir a etiqueta", exact: true }).click();
   await expect(section.getByRole("status")).toHaveText(/^✓ [\d.]+ bytes enviados a Zebra Technologies ZTC ZD421-203dpi ZPL\.$/);
+});
+
+// Copies and series (backlog 8.21): several labels in one send, the same label again or each with the next serial
+// number (21) or SSCC (00); the number the next series starts from kept in this browser.
+test("copies send the Download's file again; a series gives each label the next serial, and the next series follows on", async ({ page }) => {
+  await page.addInitScript(FAKE_USB);
+  const section = await printerSection(page);
+  const sent = () => page.evaluate(() => (window as unknown as { usbSent: number[][] }).usbSent.map((bytes) => String.fromCharCode(...bytes)));
+  // No SSCC for a GTIN's label
+  const each = section.getByRole("radiogroup", { name: "Each label" });
+  await expect(each.getByRole("radio")).toHaveText(["The same", "Next serial (21)"]);
+  await section.getByLabel("Labels").fill("3");
+  await section.getByRole("button", { name: "Print 3 labels" }).click();
+  await expect(section.getByRole("status")).toHaveText(/^✓ 3 labels, [\d,]+ bytes, sent to Zebra/);
+  const label = Buffer.from(await downloaded(page, section.getByRole("button", { name: "Download ZPL (203 dpi)" }))).toString("latin1");
+  expect((await sent())[0]).toBe([label, label, label].join("\n"));
+  // The next serial: each label its own, the next series from where this one ended
+  await each.getByRole("radio", { name: "Next serial (21)" }).click();
+  await expect(section.getByLabel("First number")).toHaveValue("1");
+  await section.getByLabel("First number").fill("7");
+  await section.getByLabel("Prefix").fill("S-");
+  await section.getByLabel("Digits").fill("3");
+  await expect(section.getByLabel("First number")).toHaveValue("1"); // a new prefix starts its own count
+  await section.getByLabel("First number").fill("7");
+  await expect(section.getByText("From (21) S-007 to (21) S-009. The next series starts at 10")).toBeVisible();
+  await section.getByRole("button", { name: "Print 3 labels" }).click();
+  await expect(section.getByRole("status")).toHaveText(/^✓ 3 labels/);
+  const series = (await sent())[1]!;
+  expect(series.match(/\^XA/g)).toHaveLength(3);
+  expect([...series.matchAll(/\/21\/(S-\d{3})/g)].map((m) => m[1])).toEqual(["S-007", "S-008", "S-009"]);
+  await expect(section.getByLabel("First number")).toHaveValue("10");
+  // Kept for the next visit, as are the settings
+  await page.reload();
+  const again = await printerSection(page);
+  await expect(again.getByLabel("First number")).toHaveValue("10");
+  await expect(again.getByLabel("Prefix")).toHaveValue("S-");
+  // What a serial cannot hold is said before anything is sent
+  await again.getByLabel("Prefix").fill("S(");
+  await expect(again.getByText(/character set 82/)).toBeVisible();
+  await again.getByRole("button", { name: "Print the label", exact: true }).click();
+  await expect(again.getByRole("status")).toHaveText(/character set 82/);
+  expect(await sent()).toEqual([]);
+});
+
+test("an SSCC's label prints the next SSCCs, their check digits computed, from its own serial reference", async ({ page }) => {
+  await page.addInitScript(FAKE_USB);
+  const section = await printerSection(page, "https://id.gs1.org/00/106141411234567897");
+  const each = section.getByRole("radiogroup", { name: "Each label" });
+  await expect(each.getByRole("radio")).toHaveText(["The same", "Next SSCC (00)"]);
+  await each.getByRole("radio", { name: "Next SSCC (00)" }).click();
+  await expect(section.getByText("The GS1 Company Prefix has 4 to 12 digits.")).toBeVisible();
+  await section.getByLabel("GS1 Company Prefix").fill("0614141");
+  await expect(section.getByLabel("First serial reference")).toHaveValue("123456789");
+  await section.getByLabel("Labels").fill("2");
+  await expect(section.getByText("From (00) 106141411234567897 to (00) 106141411234567903.")).toBeVisible();
+  await section.getByRole("button", { name: "Print 2 labels" }).click();
+  await expect(section.getByRole("status")).toHaveText(/^✓ 2 labels/);
+  const file = await page.evaluate(() => String.fromCharCode(...(window as unknown as { usbSent: number[][] }).usbSent[0]!));
+  expect([...file.matchAll(/\^FD[^^]*?(10614141123456\d{4})/g)].map((m) => m[1])).toEqual(["106141411234567897", "106141411234567903"]);
+  await expect(section.getByLabel("First serial reference")).toHaveValue("123456791");
+  // Another company prefix keeps a count of its own, starting from the SSCC's reference under it
+  await section.getByLabel("GS1 Company Prefix").fill("06141411");
+  await expect(section.getByLabel("First serial reference")).toHaveValue("23456789");
+  await section.getByLabel("GS1 Company Prefix").fill("0614141");
+  await expect(section.getByLabel("First serial reference")).toHaveValue("123456791");
 });
 
 test("without WebUSB, the USB way says why and the network is chosen first", async ({ page }) => {

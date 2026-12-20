@@ -1678,5 +1678,19 @@
  "Result": "Risultato",
  "X expected (range), mm": "X prevista (intervallo), mm",
  "X measured": "X misurata",
- "{n} symbols: {pass} as expected, {remark} with a remark, {fail} not as expected, {missing} not measured.": "{n} simboli: {pass} come previsto, {remark} con osservazione, {fail} diversi dal previsto, {missing} non misurati."
+ "{n} symbols: {pass} as expected, {remark} with a remark, {fail} not as expected, {missing} not measured.": "{n} simboli: {pass} come previsto, {remark} con osservazione, {fail} diversi dal previsto, {missing} non misurati.",
+ "The number of labels must be from 1 to {max}.": "Il numero di etichette deve essere da 1 a {max}.",
+ "The first number is a whole number from 0.": "Il primo numero è un numero intero da 0.",
+ "✓ {labels} labels, {bytes} bytes, sent to {printer}.": "✓ {labels} etichette, {bytes} byte, inviate a {printer}.",
+ "Labels": "Etichette",
+ "Each label": "Ogni etichetta",
+ "The same": "Uguale",
+ "The label as it is, printed again.": "L’etichetta così com’è, stampata di nuovo.",
+ "Next serial (21)": "Seriale successivo (21)",
+ "Each label with the next serial number (21), the label's other data as they are.": "Ogni etichetta con il numero di serie successivo (21), gli altri dati dell’etichetta così come sono.",
+ "Next SSCC (00)": "SSCC successivo (00)",
+ "Each label with the next SSCC: the serial reference counts up and the check digit is computed.": "Ogni etichetta con l’SSCC successivo: il riferimento seriale aumenta e la cifra di controllo viene calcolata.",
+ "Digits": "Cifre",
+ "From {first} to {last}. The next series starts at {next}, kept in this browser only: another computer or browser may repeat these numbers, so give each computer its own range.": "Da {first} a {last}. La serie successiva inizia da {next}, conservato solo in questo browser: un altro computer o browser può ripetere questi numeri, quindi assegna a ogni computer il proprio intervallo.",
+ "Print {count} labels": "Stampa {count} etichette"
 }

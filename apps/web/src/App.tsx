@@ -26,6 +26,10 @@ import {
   fileName,
   HriFont,
   identify,
+  printFileBytes,
+  seriesPrintFile,
+  seriesProblem,
+  type PrintSeries,
   InputError,
   labelFor,
   patternFields,
@@ -623,6 +627,32 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
       if (!out) return null;
       setFileError(null);
       return typeof out.file === "string" ? new TextEncoder().encode(out.file) : out.file;
+    } catch (error) {
+      setFileError(tm(errorText(error)));
+      return null;
+    }
+  }
+
+  /**
+   * Send to printer's copies and series (backlog 8.21): the label's print file again, or the label with each next
+   * serial number (21) or SSCC (00), checked by the engine and drawn again; null, with the reason said, when it cannot.
+   */
+  function directPrintSeries(series: PrintSeries): Uint8Array | null {
+    try {
+      const d = drawn();
+      if (!d || !engine || !font) return null;
+      const problem = seriesProblem(id, series);
+      if (problem) throw new Error(problem);
+      const file = seriesPrintFile(id, series, (each) => {
+        // The label shown is the Download's file; another is checked and drawn again, and must fit the printer too
+        if (each === id) return labelPrintFile(false)!.file;
+        const next = labelFor(identify(engine, each, settings.stem.trim() || DEFAULT_STEM), design, font, currentCells);
+        const wide = printWidthProblem(printWidthDots(next, design, settings.dpi, module?.chosen.dots), profile);
+        if (wide) throw new Error(wide);
+        return printFileFor(language.id, next, design, settings.dpi, module?.chosen.dots);
+      });
+      setFileError(null);
+      return printFileBytes(file);
     } catch (error) {
       setFileError(tm(errorText(error)));
       return null;
@@ -1570,6 +1600,7 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
             onDownload={downloadZpl}
             canDownload={Boolean(view.svg)}
             printFile={directPrintFile}
+            {...(bulk ? {} : { series: { key: id.key, value: id.value.trim(), file: directPrintSeries } })}
           />
           }
         >

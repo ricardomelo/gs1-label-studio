@@ -45,6 +45,11 @@ import {
   type Identified,
   type SymbologyId,
   zplCodes,
+  identify,
+  labelFor,
+  printFileFor,
+  seriesPrintFile,
+  type LabelDesign,
 } from "../src/index.ts";
 
 // The ZPL the studio writes, printed by a simulated printer: Labelary (labelary.com) renders it at the printer's
@@ -62,9 +67,9 @@ beforeAll(async () => {
 });
 
 /** Labelary's PNG of the ZPL, at the printer's resolution, trying again while it asks to slow down (HTTP 429). */
-async function labelaryPng(zpl: string, dpi: number, widthDots: number, heightDots: number): Promise<Uint8Array<ArrayBuffer>> {
+async function labelaryPng(zpl: string, dpi: number, widthDots: number, heightDots: number, index = 0): Promise<Uint8Array<ArrayBuffer>> {
   const inches = (dots: number) => Math.ceil((dots / dpi) * 100) / 100;
-  const url = `https://api.labelary.com/v1/printers/${DPMM[dpi]}/labels/${inches(widthDots)}x${inches(heightDots)}/0/`;
+  const url = `https://api.labelary.com/v1/printers/${DPMM[dpi]}/labels/${inches(widthDots)}x${inches(heightDots)}/${index}/`;
   for (let attempt = 0; ; attempt++) {
     const response = await fetch(url, {
       method: "POST",
@@ -668,6 +673,25 @@ describe.skipIf(!enabled)("ZPL printed by Labelary and read back", () => {
     const withWork = decodePng(await labelaryPng(carrying, 203, printed.widthDots, printed.heightDots));
     expect([withWork.width, withWork.grey.length]).toEqual([plain.width, plain.grey.length]);
     expect(withWork.grey.findIndex((g, i) => g !== plain.grey[i])).toBe(-1);
+  });
+
+  // Send to printer's series (backlog 8.21): one file, each label with its own serial number, every label read back
+  it("a series of labels in one file, each with the next serial number (21)", { timeout: 60000 }, async () => {
+    const engine = await syntaxEngine();
+    const font = hriFont();
+    const design: LabelDesign = {
+      symbology: "gs1-datamatrix", hri: "full", version: null, error: "m", environment: "healthcare", size: 100, linear: "none",
+      linearSize: null, bearer: "frame", reduction: 0,
+    };
+    const id = { key: "01", value: "09506000134376", qualifiers: { "10": "B42" }, attributes: [] as [string, string][] };
+    const zpl = seriesPrintFile(id, { kind: "serial", first: 98, count: 3, prefix: "S", digits: 3 },
+      (each) => printFileFor("zpl", labelFor(identify(engine, each), design, font), design, 203)) as string;
+    const reads = [];
+    for (const index of [0, 1, 2]) {
+      const [result] = await readBarcodes(new Blob([await labelaryPng(zpl, 203, 800, 400, index)], { type: "image/png" }), { formats: [], textMode: "HRI", tryHarder: true });
+      reads.push(`${result?.symbologyIdentifier} ${result?.text}`);
+    }
+    expect(reads).toEqual(["S098", "S099", "S100"].map((serial) => `]d2 (01)09506000134376(10)B42(21)${serial}`));
   });
 
   // The test label of a printer profile (backlog 3.1): its 50 mm ruler measures 400 dots at 8 dots a millimetre.

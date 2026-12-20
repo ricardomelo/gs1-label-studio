@@ -833,6 +833,8 @@ a.studio:focus-visible { outline: 2px solid var(--focus, #1a73e8); outline-offse
 .history-off { display: inline-flex; gap: 6px; align-items: center; margin: 0; font-weight: 400; font-size: 14px; }
 .history-off input { width: auto; margin: 0; }
 .direct-print { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+/* Copies and series (backlog 8.21): how many labels and what each carries, set apart above the buttons */
+.print-series { margin: 10px 0; padding-left: 10px; border-left: 3px solid var(--line); min-width: 0; }
 .btn.danger { border-color: var(--error); color: var(--error); }
 /* On a phone the matrix is a card per detail, each code's value on its own line (mock-up B of 7.1 i): nothing scrolls sideways */
 @media (max-width: 700px) {

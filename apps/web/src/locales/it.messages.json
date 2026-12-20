@@ -813,5 +813,8 @@
  "The verifier measured with another aperture than the table asks for: set it as the sheet says and verify again.": "Il verificatore ha misurato con un'apertura diversa da quella richiesta dalla tabella: impostarla come indica il foglio e verificare di nuovo.",
  "The verifier read another symbology identifier: another symbol, or a GS1 symbol read as an ordinary one.": "Il verificatore ha letto un altro identificatore di simbologia: un altro simbolo, o un simbolo GS1 letto come uno comune.",
  "The verifier read other data than the sheet's.": "Il verificatore ha letto dati diversi da quelli del foglio.",
- "UCC case mode: fewer than 19 digits are padded with zeros on the left (as Labelary prints them; Zebra's guide says on the right), and the printer adds the SSCC's check digit.": "Modalità UCC case: meno di 19 cifre sono completate con zeri a sinistra (come le stampa Labelary; la guida di Zebra dice a destra), e la stampante aggiunge la cifra di controllo dell'SSCC."
+ "UCC case mode: fewer than 19 digits are padded with zeros on the left (as Labelary prints them; Zebra's guide says on the right), and the printer adds the SSCC's check digit.": "Modalità UCC case: meno di 19 cifre sono completate con zeri a sinistra (come le stampa Labelary; la guida di Zebra dice a destra), e la stampante aggiunge la cifra di controllo dell'SSCC.",
+ "The number of labels must be from 1 to {GB}.": "Il numero di etichette deve essere da 1 a {GB}.",
+ "This label's key takes no serial number (21): a GTIN (01) does.": "La chiave di questa etichetta non prende un numero di serie (21): un GTIN (01) sì.",
+ "A series of SSCCs needs a label whose key is the SSCC (00).": "Una serie di SSCC richiede un’etichetta la cui chiave sia l’SSCC (00)."
 }

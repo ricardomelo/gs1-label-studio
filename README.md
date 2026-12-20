@@ -1155,7 +1155,13 @@ before its screen:
 
 - 8.21 Copies and SSCCs in series on direct printing (S to M; review item 1): Send to printer (3.8) sends N labels at
   once, each with the next serial or SSCC (2.3's sequences), the SSCC counter kept in the browser with a warning that
-  two computers may repeat numbers and a start value the person can give.
+  two computers may repeat numbers and a start value the person can give — *done 20 December 2026: in Send to printer
+  (mock-up A of two: Labels and Each label in the block itself; B, a dialog Print a series… with the values listed), up
+  to 1,000 labels in one file, the same label again or each with the next serial number (21) (GTIN or ITIP) or SSCC
+  (00) with its check digit, each checked again by the Syntax Engine and drawn again; the number the next series starts
+  from kept in this browser by key and prefix (by extension digit and company prefix for SSCCs), an SSCC's own serial
+  reference given first, and the warning that another computer may repeat numbers; three labels printed by Labelary
+  and read by ZXing in the tests.*
 - 8.22 Alphanumeric and hexadecimal serials, with prefix, suffix and step (S; review item 10): the bulk sequences
   (2.3) beyond digits.
 - 8.23 A local print log (M; review item 9): what was printed (downloaded or sent), when, how many copies, kept in

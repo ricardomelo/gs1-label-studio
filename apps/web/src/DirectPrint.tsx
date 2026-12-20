@@ -1,12 +1,66 @@
 import { useState } from "react";
 import { Segmented } from "./Segmented.tsx";
-import { formatNumber, t } from "./i18n.ts";
+import { formatNumber, t, tm } from "./i18n.ts";
 import { stored } from "./channel.ts";
 import { DirectPrintError, printNetwork, printUsb, webUsb } from "./directPrint.ts";
+import { MAX_PRINT_SERIES, seriesNext, sequenceValues, takesSerial, type PrintSeries, type Sequence } from "@gs1-label-studio/core";
 
 // Send to printer (backlog 3.8 b, ADR 0011, mock-up A of two: a block in the printer's section with USB or Network
 // (gs1ls), the label and the test label; B, a split button Print now with a menu, left aside). The file is the one the
 // Download buttons give, sent as it is. The way, the printer's address and gs1ls serve's are kept in this browser.
+// Copies and series (backlog 8.21, mock-up A of two: how many labels and what each carries in the block itself; B, a
+// dialog Print a series…): the same label again, or each with the next serial number (21) or SSCC (00). The number the
+// next series starts from is kept in this browser, by key and prefix, and given again until the person types another.
+
+type Each = "same" | "serial" | "sscc";
+const SERIES_KEY = stored("gs1-label-studio.direct-print-series");
+const NEXT_KEY = stored("gs1-label-studio.direct-print-next");
+
+/** The code typed, for a series: its key and value, and what makes its labels again. */
+export interface SeriesSource {
+  key: string;
+  value: string;
+  file: (series: PrintSeries) => Uint8Array | null;
+}
+
+interface SeriesSettings {
+  count: string;
+  each: Each;
+  prefix: string;
+  digits: string;
+  companyPrefix: string;
+}
+
+const SERIES_START: SeriesSettings = { count: "1", each: "same", prefix: "", digits: "0", companyPrefix: "" };
+
+function readJson<T>(key: string, fallback: T): T {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) ?? "null") as T | null;
+    return value && typeof value === "object" ? { ...fallback, ...value } : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJson(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Not kept: given again from the start next time
+  }
+}
+
+/** Where the next number of a series is kept: a serial by its key, value and prefix; an SSCC by its extension and company prefix. */
+export function counterName(each: Each, key: string, value: string, settings: SeriesSettings): string {
+  return each === "sscc" ? `sscc:${value.slice(0, 1)}:${settings.companyPrefix}` : `serial:${key}:${value}:${settings.prefix}`;
+}
+
+/** The SSCC's serial reference (the digits after the company prefix, before the check digit), or null. */
+function ssccReference(value: string, companyPrefix: string): number | null {
+  return /^\d{18}$/.test(value) && /^\d{4,12}$/.test(companyPrefix) && value.slice(1).startsWith(companyPrefix)
+    ? Number(value.slice(1 + companyPrefix.length, 17))
+    : null;
+}
 
 type Way = "usb" | "network";
 const KEY = stored("gs1-label-studio.direct-print");
@@ -37,13 +91,54 @@ interface Props {
   file: (kind: "label" | "test") => Uint8Array | null;
   canLabel: boolean;
   canTest: boolean;
+  series?: SeriesSource;
 }
 
-export function DirectPrint({ file, canLabel, canTest }: Props) {
+export function DirectPrint({ file, canLabel, canTest, series: source }: Props) {
   const [settings, setSettings] = useState<Kept>(kept);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const usb = webUsb();
+  const [series, setSeries] = useState<SeriesSettings>(() => readJson(SERIES_KEY, SERIES_START));
+  const [nexts, setNexts] = useState<Record<string, number>>(() => readJson<Record<string, number>>(NEXT_KEY, {}));
+  // The first number typed, or none: the number kept for this key (or the SSCC's own reference, or 1) then
+  const [firstTyped, setFirstTyped] = useState<string | null>(null);
+
+  function changeSeries(next: Partial<SeriesSettings>) {
+    const value = { ...series, ...next };
+    setSeries(value);
+    setStatus(null);
+    if (next.each || next.prefix !== undefined || next.companyPrefix !== undefined) setFirstTyped(null);
+    writeJson(SERIES_KEY, value);
+  }
+
+  // What the label carries: the same each time unless its key takes the series chosen
+  const each: Each = !source ? "same" : series.each === "serial" && !takesSerial(source.key) ? "same" : series.each === "sscc" && source.key !== "00" ? "same" : series.each;
+  const counter = source && each !== "same" ? counterName(each, source.key, source.value, series) : "";
+  const keptFirst = counter ? nexts[counter] ?? (each === "sscc" ? (ssccReference(source!.value, series.companyPrefix) ?? 1) : 1) : 1;
+  const firstText = firstTyped ?? String(keptFirst);
+  const count = Number(series.count);
+  const planned: PrintSeries | null = !source ? null
+    : each === "same" ? { kind: "copies", count }
+    : each === "serial" ? { kind: "serial", count, first: Number(firstText), prefix: series.prefix, digits: Number(series.digits) || 0 }
+    : { kind: "sscc", count, first: Number(firstText), extension: source.value.slice(0, 1), companyPrefix: series.companyPrefix };
+  const seriesProblemText = (() => {
+    if (!planned) return null;
+    if (!/^\d+$/.test(series.count) || count < 1 || count > MAX_PRINT_SERIES) {
+      return t("The number of labels must be from 1 to {max}.", { max: formatNumber(MAX_PRINT_SERIES) });
+    }
+    if (planned.kind === "copies") return null;
+    if (!/^\d+$/.test(firstText)) return t("The first number is a whole number from 0.");
+    try {
+      sequenceValues(planned);
+      return null;
+    } catch (error) {
+      return tm((error as Error).message);
+    }
+  })();
+  const range = planned && planned.kind !== "copies" && !seriesProblemText
+    ? ((values) => ({ first: values[0]!, last: values.at(-1)!, next: seriesNext(planned) }))(sequenceValues(planned))
+    : null;
 
   function change(next: Partial<Kept>) {
     const value = { ...settings, ...next };
@@ -57,7 +152,9 @@ export function DirectPrint({ file, canLabel, canTest }: Props) {
   }
 
   async function send(kind: "label" | "test", choose = false) {
-    const bytes = file(kind);
+    const many = kind === "label" && planned && (planned.kind !== "copies" || planned.count > 1) ? planned : null;
+    if (kind === "label" && seriesProblemText) return setStatus({ ok: false, text: seriesProblemText });
+    const bytes = many ? source!.file(many) : file(kind);
     if (!bytes) return setStatus(null);
     setBusy(true);
     setStatus({ ok: true, text: t("Sending…") });
@@ -65,7 +162,19 @@ export function DirectPrint({ file, canLabel, canTest }: Props) {
       const printer = settings.way === "usb"
         ? await printUsb(usb!, bytes, choose)
         : await printNetwork(settings.agent, settings.printer, bytes);
-      setStatus({ ok: true, text: t("✓ {bytes} bytes sent to {printer}.", { bytes: formatNumber(bytes.length, 0), printer }) });
+      if (many && many.kind !== "copies") {
+        // The next series starts after this one's last number
+        const kept = { ...nexts, [counter]: seriesNext(many as Sequence) };
+        setNexts(kept);
+        writeJson(NEXT_KEY, kept);
+        setFirstTyped(null);
+      }
+      setStatus({
+        ok: true,
+        text: many
+          ? t("✓ {labels} labels, {bytes} bytes, sent to {printer}.", { labels: formatNumber(many.count, 0), bytes: formatNumber(bytes.length, 0), printer })
+          : t("✓ {bytes} bytes sent to {printer}.", { bytes: formatNumber(bytes.length, 0), printer }),
+      });
     } catch (error) {
       setStatus({ ok: false, text: error instanceof DirectPrintError ? t(error.message, error.params) : t("The printer could not be reached: {reason}", { reason: (error as Error).message }) });
     } finally {
@@ -99,9 +208,64 @@ export function DirectPrint({ file, canLabel, canTest }: Props) {
           </div>
         </div>
       )}
+      {source && (
+        <div className="print-series">
+          <div className="grid">
+            <div>
+              <label htmlFor="series-count">{t("Labels")}</label>
+              <input id="series-count" type="number" inputMode="numeric" min={1} max={MAX_PRINT_SERIES} value={series.count} onChange={(e) => changeSeries({ count: e.target.value })} />
+            </div>
+          </div>
+          <Segmented<Each>
+            id="series-each"
+            label={t("Each label")}
+            value={each}
+            onChange={(value) => changeSeries({ each: value })}
+            options={[
+              { value: "same", text: t("The same"), detail: t("The label as it is, printed again.") },
+              ...(takesSerial(source.key) ? [{ value: "serial" as const, text: t("Next serial (21)"), detail: t("Each label with the next serial number (21), the label's other data as they are.") }] : []),
+              ...(source.key === "00" ? [{ value: "sscc" as const, text: t("Next SSCC (00)"), detail: t("Each label with the next SSCC: the serial reference counts up and the check digit is computed.") }] : []),
+            ]}
+          />
+          {each !== "same" && (
+            <div className="grid">
+              <div>
+                <label htmlFor="series-first">{each === "sscc" ? t("First serial reference") : t("First number")}</label>
+                <input id="series-first" inputMode="numeric" value={firstText} onChange={(e) => (setFirstTyped(e.target.value), setStatus(null))} />
+              </div>
+              {each === "serial" ? (
+                <>
+                  <div>
+                    <label htmlFor="series-prefix">{t("Prefix")}</label>
+                    <input id="series-prefix" value={series.prefix} spellCheck={false} autoComplete="off" onChange={(e) => changeSeries({ prefix: e.target.value })} />
+                  </div>
+                  <div>
+                    <label htmlFor="series-digits">{t("Digits")}</label>
+                    <input id="series-digits" type="number" inputMode="numeric" min={0} max={20} value={series.digits} onChange={(e) => changeSeries({ digits: e.target.value })} />
+                  </div>
+                </>
+              ) : (
+                <div>
+                  <label htmlFor="series-gcp">{t("GS1 Company Prefix")}</label>
+                  <input id="series-gcp" inputMode="numeric" value={series.companyPrefix} placeholder={t("e.g. 0614141")} spellCheck={false} autoComplete="off" onChange={(e) => changeSeries({ companyPrefix: e.target.value.trim() })} />
+                </div>
+              )}
+            </div>
+          )}
+          {seriesProblemText ? (
+            <p className="hint error">{seriesProblemText}</p>
+          ) : range && (
+            <p className="hint">
+              {t("From {first} to {last}. The next series starts at {next}, kept in this browser only: another computer or browser may repeat these numbers, so give each computer its own range.", {
+                first: `(${each === "sscc" ? "00" : "21"}) ${range.first}`, last: `(${each === "sscc" ? "00" : "21"}) ${range.last}`, next: String(range.next),
+              })}
+            </p>
+          )}
+        </div>
+      )}
       <div className="sign-row">
         <button type="button" className="btn primary" disabled={busy || unavailable || !canLabel} onClick={() => void send("label")}>
-          {t("Print the label")}
+          {planned && count > 1 && !seriesProblemText ? t("Print {count} labels", { count: formatNumber(count, 0) }) : t("Print the label")}
         </button>
         <button type="button" className="btn" disabled={busy || unavailable || !canTest} onClick={() => void send("test")}>
           {t("Print the test label")}

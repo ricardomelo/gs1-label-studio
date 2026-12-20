@@ -1678,5 +1678,19 @@
  "Result": "Resultado",
  "X expected (range), mm": "X esperada (rango), mm",
  "X measured": "X medida",
- "{n} symbols: {pass} as expected, {remark} with a remark, {fail} not as expected, {missing} not measured.": "{n} símbolos: {pass} como se esperaba, {remark} con observación, {fail} distintos de lo esperado, {missing} sin medir."
+ "{n} symbols: {pass} as expected, {remark} with a remark, {fail} not as expected, {missing} not measured.": "{n} símbolos: {pass} como se esperaba, {remark} con observación, {fail} distintos de lo esperado, {missing} sin medir.",
+ "The number of labels must be from 1 to {max}.": "El número de etiquetas debe ser de 1 a {max}.",
+ "The first number is a whole number from 0.": "El primer número es un número entero desde 0.",
+ "✓ {labels} labels, {bytes} bytes, sent to {printer}.": "✓ {labels} etiquetas, {bytes} bytes, enviadas a {printer}.",
+ "Labels": "Etiquetas",
+ "Each label": "Cada etiqueta",
+ "The same": "Igual",
+ "The label as it is, printed again.": "La etiqueta tal como está, impresa de nuevo.",
+ "Next serial (21)": "Siguiente nº de serie (21)",
+ "Each label with the next serial number (21), the label's other data as they are.": "Cada etiqueta con el siguiente número de serie (21), los demás datos de la etiqueta tal como están.",
+ "Next SSCC (00)": "Siguiente SSCC (00)",
+ "Each label with the next SSCC: the serial reference counts up and the check digit is computed.": "Cada etiqueta con el siguiente SSCC: la referencia serial aumenta y se calcula el dígito de control.",
+ "Digits": "Dígitos",
+ "From {first} to {last}. The next series starts at {next}, kept in this browser only: another computer or browser may repeat these numbers, so give each computer its own range.": "De {first} a {last}. La siguiente serie empieza en {next}, guardado solo en este navegador: otro ordenador o navegador puede repetir estos números, así que dé a cada ordenador su propio rango.",
+ "Print {count} labels": "Imprimir {count} etiquetas"
 }

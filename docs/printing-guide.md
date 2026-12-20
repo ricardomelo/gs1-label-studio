@@ -78,7 +78,7 @@ rounded differently bar by bar and the symbol degrades: an EAN-13 at 100 % (0.33
    not 50 mm, the printer's resolution or its scale setting differs from the profile.
 4. **Send the ZPL** to the printer: download it with the section's *Download ZPL (203 dpi)* and copy the `.zpl` file to it (on Windows, `copy /b label.zpl \\computer\printer`
    to a shared printer; on Linux and macOS, `lp -d printer -o raw label.zpl`), or through the printer's own utility.
-   Direct printing from the browser (WebUSB, Zebra Browser Print) is planned (backlog 3.8).
+   Or send it from the section's **Send to printer**, by USB or through `gs1ls serve` (below).
 
 The ZPL is the printer's own commands, not an image: a few hundred bytes a label, printed at the printer's resolution,
 readable and editable. Each symbol was printed by Labelary, which renders what Zebra firmware prints, and read back
@@ -123,7 +123,9 @@ From the studio, the printer section's **Send to printer** does the same without
 or Edge; the browser asks which printer the first time) or **Network (gs1ls)** with `gs1ls serve` running on the same
 computer and the printer's address ([user guide, section 10](user-guide.md#10-printer-zpl-tspl-epl2-dpl-ppla-pplb)). On Windows a USB printer is usually held
 by its driver, which the browser cannot take over: use the network way, or give the printer the WinUSB driver (Zadig)
-if it is used only from the browser.
+if it is used only from the browser. **Labels** and **Each label** send up to 1,000 labels in one file: the same
+label again, or each with the next serial number (21) or SSCC (00), each label checked and drawn again (backlog
+8.21); the next number is kept in that browser only, so give each computer printing a series its own range.
 
 ### RFID printers
 

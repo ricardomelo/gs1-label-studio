@@ -1678,5 +1678,19 @@
  "Result": "Résultat",
  "X expected (range), mm": "X attendue (plage), mm",
  "X measured": "X mesurée",
- "{n} symbols: {pass} as expected, {remark} with a remark, {fail} not as expected, {missing} not measured.": "{n} symboles : {pass} conformes, {remark} avec une remarque, {fail} différents de l'attendu, {missing} non mesurés."
+ "{n} symbols: {pass} as expected, {remark} with a remark, {fail} not as expected, {missing} not measured.": "{n} symboles : {pass} conformes, {remark} avec une remarque, {fail} différents de l'attendu, {missing} non mesurés.",
+ "The number of labels must be from 1 to {max}.": "Le nombre d’étiquettes doit être compris entre 1 et {max}.",
+ "The first number is a whole number from 0.": "Le premier numéro est un nombre entier à partir de 0.",
+ "✓ {labels} labels, {bytes} bytes, sent to {printer}.": "✓ {labels} étiquettes, {bytes} octets, envoyées à {printer}.",
+ "Labels": "Étiquettes",
+ "Each label": "Chaque étiquette",
+ "The same": "Identique",
+ "The label as it is, printed again.": "L’étiquette telle quelle, imprimée à nouveau.",
+ "Next serial (21)": "Numéro de série suivant (21)",
+ "Each label with the next serial number (21), the label's other data as they are.": "Chaque étiquette avec le numéro de série suivant (21), les autres données de l’étiquette telles quelles.",
+ "Next SSCC (00)": "SSCC suivant (00)",
+ "Each label with the next SSCC: the serial reference counts up and the check digit is computed.": "Chaque étiquette avec le SSCC suivant : la référence de série augmente et la clé de contrôle est calculée.",
+ "Digits": "Chiffres",
+ "From {first} to {last}. The next series starts at {next}, kept in this browser only: another computer or browser may repeat these numbers, so give each computer its own range.": "De {first} à {last}. La série suivante commence à {next}, conservé dans ce navigateur seulement : un autre ordinateur ou navigateur peut répéter ces numéros, donnez donc à chaque ordinateur sa propre plage.",
+ "Print {count} labels": "Imprimer {count} étiquettes"
 }
