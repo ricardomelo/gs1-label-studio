@@ -13,8 +13,12 @@ export type Sequence =
       step?: number;
       /** Written before each number, e.g. "S-". */
       prefix: string;
+      /** Written after each number, e.g. "-BR" (backlog 8.22); none when not given. */
+      suffix?: string;
       /** Each number padded with zeros to this many digits; 0 for none. */
       digits: number;
+      /** How the number is written (backlog 8.22): in decimal digits when not given. */
+      base?: SerialBase;
     }
   | {
       kind: "sscc";
@@ -26,6 +30,29 @@ export type Sequence =
       /** The GS1 Company Prefix (4 to 12 digits): the serial reference takes the digits left of the 17. */
       companyPrefix: string;
     };
+
+/**
+ * How a serial number counts (backlog 8.22): decimal digits; hexadecimal, 0 to 9 then A to F; or letters and digits,
+ * 0 to 9 then A to Z (base 36). Letters are capitals: AI (21) takes small letters too, but people and scanners'
+ * keyboards confuse them less.
+ */
+export type SerialBase = "decimal" | "hex" | "alphanumeric";
+
+export const SERIAL_RADIX: Record<SerialBase, number> = { decimal: 10, hex: 16, alphanumeric: 36 };
+
+/** A number written in the base's characters, e.g. 250 → "FA" in hexadecimal. */
+export function serialText(n: number, base: SerialBase = "decimal"): string {
+  return n.toString(SERIAL_RADIX[base]).toUpperCase();
+}
+
+/** The number a serial's counting part stands for in the base, small letters taken as capitals; NaN when it is not one. */
+export function serialNumber(text: string, base: SerialBase = "decimal"): number {
+  const digits = text.trim().toUpperCase();
+  const valid = { decimal: /^[0-9]+$/, hex: /^[0-9A-F]+$/, alphanumeric: /^[0-9A-Z]+$/ }[base];
+  if (!valid.test(digits)) return Number.NaN;
+  const n = parseInt(digits, SERIAL_RADIX[base]);
+  return Number.isSafeInteger(n) ? n : Number.NaN;
+}
 
 /** The most rows a sequence makes at once: the studio draws every label in the browser. */
 export const MAX_SEQUENCE = 100_000;
@@ -55,10 +82,16 @@ export function sequenceProblem(sequence: Sequence): string | null {
     if (!SET_82.test(sequence.prefix)) {
       return "The prefix may hold letters, digits and ! \" % & ' ) * + , - . / : ; < = > ? _ only (GS1's character set 82, without \"(\").";
     }
-    const longest = sequence.prefix.length + Math.max(sequence.digits, String(last(sequence)).length);
+    const suffix = sequence.suffix ?? "";
+    if (!SET_82.test(suffix)) {
+      return "The suffix may hold letters, digits and ! \" % & ' ) * + , - . / : ; < = > ? _ only (GS1's character set 82, without \"(\").";
+    }
+    if (sequence.base && !(sequence.base in SERIAL_RADIX)) return "A serial number counts in decimal, hexadecimal or letters and digits.";
+    const lastText = serialText(last(sequence), sequence.base);
+    const longest = sequence.prefix.length + Math.max(sequence.digits, lastText.length) + suffix.length;
     if (longest > SERIAL_LENGTH) return `A serial number has at most ${SERIAL_LENGTH} characters; the last would have ${longest}.`;
-    if (sequence.digits && String(last(sequence)).length > sequence.digits) {
-      return `The last number, ${last(sequence)}, has more than ${sequence.digits} digits.`;
+    if (sequence.digits && lastText.length > sequence.digits) {
+      return `The last number, ${lastText}, has more than ${sequence.digits} digits.`;
     }
     return null;
   }
@@ -87,7 +120,7 @@ export function sequenceValues(sequence: Sequence): string[] {
     const n = sequence.first + i * step;
     return sequence.kind === "sscc"
       ? ssccFor(sequence.extension, sequence.companyPrefix, n)
-      : sequence.prefix + String(n).padStart(sequence.digits, "0");
+      : sequence.prefix + serialText(n, sequence.base).padStart(sequence.digits, "0") + (sequence.suffix ?? "");
   });
 }
 

@@ -203,7 +203,7 @@
  "The count must be from 1 to {GB}.": "La cantidad debe ser de 1 a {GB}.",
  "The prefix may hold letters, digits and ! \" % & ' ) * + , - . / : ; < = > ? _ only (GS1's character set 82, without \"(\").": "El prefijo solo puede tener letras, dígitos y ! \" % & ' ) * + , - . / : ; < = > ? _ (el conjunto de caracteres 82 de GS1, sin \"(\").",
  "A serial number has at most {SERIAL_LENGTH} characters; the last would have {longest}.": "Un número de serie tiene como máximo {SERIAL_LENGTH} caracteres; el último tendría {longest}.",
- "The last number, {sequence}, has more than {digits} digits.": "El último número, {sequence}, tiene más de {digits} dígitos.",
+ "The last number, {lastText}, has more than {digits} digits.": "El último número, {lastText}, tiene más de {digits} dígitos.",
  "The extension digit is one digit, 0 to 9.": "El dígito de extensión es un dígito, de 0 a 9.",
  "The GS1 Company Prefix has 4 to 12 digits.": "El Prefijo de Empresa GS1 tiene de 4 a 12 dígitos.",
  "With a company prefix of {companyPrefix} digits the serial reference has {room}: the last, {sequence}, does not fit.": "Con un prefijo de empresa de {companyPrefix} dígitos la referencia de serie tiene {room}: la última, {sequence}, no cabe.",
@@ -816,5 +816,7 @@
  "UCC case mode: fewer than 19 digits are padded with zeros on the left (as Labelary prints them; Zebra's guide says on the right), and the printer adds the SSCC's check digit.": "Modo UCC case: menos de 19 dígitos se completan con ceros a la izquierda (como los imprime Labelary; la guía de Zebra dice a la derecha), y la impresora añade el dígito de control del SSCC.",
  "The number of labels must be from 1 to {GB}.": "El número de etiquetas debe ser de 1 a {GB}.",
  "This label's key takes no serial number (21): a GTIN (01) does.": "La clave de esta etiqueta no lleva número de serie (21): un GTIN (01) sí.",
- "A series of SSCCs needs a label whose key is the SSCC (00).": "Una serie de SSCC necesita una etiqueta cuya clave sea el SSCC (00)."
+ "A series of SSCCs needs a label whose key is the SSCC (00).": "Una serie de SSCC necesita una etiqueta cuya clave sea el SSCC (00).",
+ "A serial number counts in decimal, hexadecimal or letters and digits.": "Un número de serie cuenta en decimal, hexadecimal o letras y dígitos.",
+ "The suffix may hold letters, digits and ! \" % & ' ) * + , - . / : ; < = > ? _ only (GS1's character set 82, without \"(\").": "El sufijo solo puede tener letras, dígitos y ! \" % & ' ) * + , - . / : ; < = > ? _ (el conjunto de caracteres 82 de GS1, sin \"(\")."
 }

@@ -386,7 +386,7 @@ that say what is true; together they are the [inventory of features](test-invent
 | `render` | PNG, PDF and zip against the resolver, PDFs drawn by pdftoppm | 20 |
 | `report` | the validation report and its CSVs | 11 |
 | `roundtrip` | every symbology encoded, rasterised and read back; SVG; graphic fields | 25 |
-| `sequence` | serial numbers and SSCCs | 6 |
+| `sequence` | serial numbers (in digits, hexadecimal or letters and digits, with a prefix and a suffix; 8.22) and SSCCs | 10 |
 | `sign` | the signed payload, JWS, workflows, saved keys, credentials | 8 |
 | `specifications` | every row of tables 1 to 13 against the standard's text | 143 |
 | `syntax` | input through the Syntax Engine, what each symbol carries, characters encoded | 15 |
@@ -406,7 +406,7 @@ that say what is true; together they are the [inventory of features](test-invent
 | `guides` | the grid and rulers of a label of one's own: the grid's and the ticks' steps as the label is drawn, the choice kept (apps/web/test) | 10 |
 | `page-symbols` | step 2 on a label of one's own: the table's standing on each barcode of the page, a recommended pair, the other symbols the table accepts named (apps/web/test) | 6 |
 | `tour` | the tour of the studio: its card beside what it points at and whole within the window, its ring within the window, its stops on a computer and on a phone or a tablet (apps/web/test) | 8 |
-| `editor` | the editor in a browser, desktop, phone and tablet (Playwright) | 122 |
+| `editor` | the editor in a browser, desktop, phone and tablet (Playwright) | 123 |
 | `layouts` | the computer's, the phone's and the tablet's layouts, installing the app, About (Playwright) | 10 |
 | `routes` | the studios' addresses: the start page, each studio, a shared link's query, the editor's anchors (apps/web/test) | 5 |
 | `studios` | the start page and the studios' addresses in a browser: one tap to the editor, the keyboard, back and forward, what was typed kept, the shortcuts (Playwright) | 5 |

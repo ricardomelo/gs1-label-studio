@@ -10776,6 +10776,22 @@
      "status": "passed"
     },
     {
+     "name": "serial numbers in other bases › counts in hexadecimal and in letters and digits, with a prefix, a suffix and a step",
+     "status": "passed"
+    },
+    {
+     "name": "serial numbers in other bases › reads and writes a number in its base, refusing characters outside it",
+     "status": "passed"
+    },
+    {
+     "name": "serial numbers in other bases › counts the suffix and the base's characters in AI (21)'s 20, and refuses a suffix outside set 82",
+     "status": "passed"
+    },
+    {
+     "name": "serial numbers in other bases › makes rows the engine accepts as serial numbers",
+     "status": "passed"
+    },
+    {
      "name": "SSCCs › fills the serial reference to 17 digits and adds the check digit (the General Specifications' example)",
      "status": "passed"
     },
@@ -13443,6 +13459,15 @@
     },
     {
      "name": "in bulk: SSCCs made as rows, serial numbers added as a column to a file's rows",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "in bulk: serial numbers in hexadecimal with a prefix, a suffix and a step, then in letters and digits",
      "status": "listed",
      "projects": [
       "desktop",

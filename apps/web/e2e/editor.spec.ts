@@ -1694,6 +1694,34 @@ test("in bulk: SSCCs made as rows, serial numbers added as a column to a file's 
   await expect(page.locator(".uri")).toHaveText("https://id.gs1.org/01/09506000134376/10/B42/21/S-000001?17=271231&3101=000005&11=261001");
 });
 
+// Item 8.22 (mock-up A of two): serial numbers in hexadecimal or letters and digits, with a suffix and a step.
+test("in bulk: serial numbers in hexadecimal with a prefix, a suffix and a step, then in letters and digits", async ({ page }) => {
+  await page.getByRole("button", { name: "In bulk" }).click();
+  await page.fill("#seq-count", "3");
+  await page.fill("#seq-prefix", "LOT-");
+  await page.fill("#seq-suffix", "-BR");
+  await page.fill("#seq-digits", "4");
+  await page.fill("#seq-step", "5");
+  await page.selectOption("#seq-base", "hex");
+  await page.fill("#seq-first", "00fa");
+  await expect(page.locator(".sequence .hint")).toHaveText("LOT-00FA-BR to LOT-0104-BR");
+  await page.fill("#seq-first", "00G");
+  await expect(page.locator(".sequence .hint")).toHaveText("The first number, the count and the step must be whole numbers, the first from 0 and the step from 1.");
+  await page.fill("#seq-first", "FFFA");
+  await expect(page.locator(".sequence .hint")).toHaveText("The last number, 10004, has more than 4 digits.");
+  await page.fill("#seq-first", "00FA");
+  await page.fill("#seq-suffix", "(BR)");
+  await expect(page.locator(".sequence .hint")).toContainText("The suffix may hold");
+  await page.fill("#seq-suffix", "-BR");
+  await page.getByRole("button", { name: "Make 3 rows" }).click();
+  await expect(page.locator(".source")).toContainText("3 rows");
+  // In letters and digits
+  await page.selectOption("#seq-base", "alphanumeric");
+  await page.fill("#seq-step", "1");
+  await page.fill("#seq-first", "0ZZ");
+  await expect(page.locator(".sequence .hint")).toHaveText("LOT-00ZZ-BR to LOT-0101-BR");
+});
+
 // Item 1.16: the human readable text's place and height (GS1 General Specifications 4.14).
 test("the human readable text above, split, left or right, and higher; the symbol still reads", async ({ page }) => {
   const caption = page.locator(".caption");

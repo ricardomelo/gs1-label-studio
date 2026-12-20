@@ -881,7 +881,8 @@ prints is what *Download* saves):
    ZD421-203dpi ZPL.* (or to the network printer's address), and the label prints.
 3. To print several labels at once, give **Labels** a number (up to 1,000) and choose what **Each label** carries:
    **The same** prints the label again; **Next serial (21)** (a GTIN's or ITIP's label) gives each label the next
-   serial number, from the **First number**, with a **Prefix** and padded to so many **Digits**; **Next SSCC (00)** (an
+   serial number, from the **First number**, with a **Prefix**, padded to so many **Digits**, a **Suffix**, and counted
+   in digits, hexadecimal or letters and digits (**Count in**, as in bulk); **Next SSCC (00)** (an
    SSCC's label) gives each the next SSCC, from the **First serial reference** under the **GS1 Company Prefix** (the
    label's own SSCC's reference at first), its check digit computed. The line below says the first and last values,
    e.g. *From (21) S-007 to (21) S-009. The next series starts at 10…*, and the button says *Print 3 labels*. Expected:
@@ -1106,9 +1107,12 @@ Over the label, the row navigation steps through the rows: *Row 3 · 2 of 4 · f
 
 ![Three SSCCs from a company prefix](images/guide/sequence.png)
 
-- **Serial numbers (21)**: how many, the first number, the step, a prefix and the digits (zeros in front);
-  `S-000001` to `S-000100`. What AI (21) cannot hold — a character outside its set, more than 20 characters — is
-  refused.
+- **Serial numbers (21)**: how many, the first number, the step, a prefix, the digits (zeros in front) and a suffix;
+  `S-000001` to `S-000100`. **Count in** counts in **Digits (0–9)**, **Hexadecimal (0–9, A–F)** or **Letters and
+  digits (0–9, A–Z)**, the first number written in those characters: with the prefix `LOT-`, the suffix `-BR`, 4
+  digits, a step of 5 and the first number `00FA` in hexadecimal, three rows are `LOT-00FA-BR` to `LOT-0104-BR`; in
+  letters and digits `0ZZ` is followed by `100`. What AI (21) cannot hold — a character outside its set, more than 20
+  characters — is refused.
 - **SSCCs (00)**: how many, the extension digit, the GS1 Company Prefix (4 to 12 digits) and the first serial reference;
   the check digits are computed. A serial reference that does not fit is refused.
 - **Make N rows** makes rows of their own; **Add as a column to the N rows** adds the sequence to the rows loaded,

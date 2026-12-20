@@ -325,7 +325,11 @@ export {
   sequenceProblem,
   sequenceTable,
   sequenceValues,
+  SERIAL_RADIX,
+  serialNumber,
+  serialText,
   ssccFor,
+  type SerialBase,
   withSequence,
   type Sequence,
 } from "./sequence.ts";

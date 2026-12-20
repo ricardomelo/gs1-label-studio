@@ -7,6 +7,8 @@ import {
   sequenceProblem,
   sequenceTable,
   sequenceValues,
+  serialNumber,
+  serialText,
   ssccFor,
   syntaxEngine,
   withSequence,
@@ -40,6 +42,43 @@ describe("serial numbers", () => {
     expect(sequenceProblem({ ...SERIAL, step: 0 })).toMatch(/whole numbers/);
     expect(sequenceProblem({ ...SERIAL, first: 1.5 })).toMatch(/whole numbers/);
     expect(() => sequenceValues({ ...SERIAL, count: 0 })).toThrow(RangeError);
+  });
+});
+
+// Alphanumeric and hexadecimal serials, with a suffix (backlog 8.22)
+describe("serial numbers in other bases", () => {
+  it("counts in hexadecimal and in letters and digits, with a prefix, a suffix and a step", () => {
+    const hex: Sequence = { kind: "serial", first: serialNumber("00FA", "hex"), count: 4, step: 5, prefix: "LOT-", suffix: "-BR", digits: 4, base: "hex" };
+    expect(sequenceValues(hex)).toEqual(["LOT-00FA-BR", "LOT-00FF-BR", "LOT-0104-BR", "LOT-0109-BR"]);
+    const base36: Sequence = { kind: "serial", first: serialNumber("zx", "alphanumeric"), count: 4, prefix: "", digits: 3, base: "alphanumeric" };
+    expect(sequenceValues(base36)).toEqual(["0ZX", "0ZY", "0ZZ", "100"]);
+    expect(sequenceValues({ ...SERIAL, suffix: "/A", count: 2 })).toEqual(["S-000001/A", "S-000002/A"]);
+    expect(sequenceValues({ ...SERIAL, base: "decimal", count: 1 })).toEqual(["S-000001"]);
+  });
+
+  it("reads and writes a number in its base, refusing characters outside it", () => {
+    expect([serialText(255, "hex"), serialText(35, "alphanumeric"), serialText(36, "alphanumeric"), serialText(9)]).toEqual(["FF", "Z", "10", "9"]);
+    expect([serialNumber("ff", "hex"), serialNumber(" 10 ", "alphanumeric"), serialNumber("12")]).toEqual([255, 36, 12]);
+    expect([serialNumber("G", "hex"), serialNumber("1G", "hex"), serialNumber("1.5"), serialNumber("A"), serialNumber("A-1", "alphanumeric"), serialNumber("", "hex")].every(Number.isNaN)).toBe(true);
+    expect(serialNumber("Z".repeat(12), "alphanumeric")).toBeNaN(); // beyond a safe whole number
+  });
+
+  it("counts the suffix and the base's characters in AI (21)'s 20, and refuses a suffix outside set 82", () => {
+    const hex: Sequence = { kind: "serial", first: 0xfff, count: 2, prefix: "", digits: 3, base: "hex" };
+    expect(sequenceProblem(hex)).toMatch(/The last number, 1000, has more than 3 digits/);
+    expect(sequenceProblem({ ...hex, first: 0xffe })).toBeNull();
+    expect(sequenceProblem({ ...SERIAL, prefix: "ABCDEFGHIJ", suffix: "KLMNO", digits: 6 })).toMatch(/at most 20 characters; the last would have 21/);
+    expect(sequenceProblem({ ...SERIAL, prefix: "ABCDEFGHIJ", suffix: "KLMN", digits: 6 })).toBeNull();
+    expect(sequenceProblem({ ...SERIAL, suffix: "(B)" })).toMatch(/suffix may hold/);
+    expect(sequenceProblem({ ...SERIAL, suffix: "ç" })).toMatch(/suffix may hold/);
+    expect(sequenceProblem({ ...SERIAL, base: "octal" as never })).toMatch(/counts in decimal, hexadecimal or letters and digits/);
+  });
+
+  it("makes rows the engine accepts as serial numbers", () => {
+    const table = withSequence({ headers: ["GTIN"], rows: [["09506000134376"], ["09506000134376"]] },
+      { kind: "serial", first: serialNumber("9Y", "alphanumeric"), count: 1, step: 3, prefix: "", suffix: "-x", digits: 4, base: "alphanumeric" });
+    const rows = checkRows(engine, table, ["01", "21"], [], "https://id.gs1.org");
+    expect(rows.map((r) => r.identified?.elementString)).toEqual(["(01)09506000134376(21)009Y-x", "(01)09506000134376(21)00A1-x"]);
   });
 });
 

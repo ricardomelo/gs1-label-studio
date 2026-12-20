@@ -121,12 +121,27 @@ test("copies send the Download's file again; a series gives each label the next 
   const again = await printerSection(page);
   await expect(again.getByLabel("First number")).toHaveValue("10");
   await expect(again.getByLabel("Prefix")).toHaveValue("S-");
+  // In hexadecimal with a suffix (8.22): a count of its own, the first number written in its base
+  await again.getByLabel("Suffix").fill("/X");
+  await again.getByLabel("Count in").selectOption("hex");
+  await expect(again.getByLabel("First number")).toHaveValue("1");
+  await again.getByLabel("First number").fill("0fe");
+  await expect(again.getByText("From (21) S-0FE/X to (21) S-100/X. The next series starts at 101")).toBeVisible();
+  await again.getByRole("button", { name: "Print 3 labels" }).click();
+  await expect(again.getByRole("status")).toHaveText(/^✓ 3 labels/);
+  expect([...(await sent())[0]!.matchAll(/\/21\/(S-[0-9A-F]{3}%2FX)/g)].map((m) => m[1])).toEqual(["S-0FE%2FX", "S-0FF%2FX", "S-100%2FX"]);
+  await expect(again.getByLabel("First number")).toHaveValue("101");
+  await again.getByLabel("First number").fill("0G");
+  await expect(again.getByText("The first number is written in the characters it counts in: 0–9, A–F.")).toBeVisible();
+  await again.getByLabel("Count in").selectOption("decimal");
+  await again.getByLabel("Suffix").fill("");
+  await expect(again.getByLabel("First number")).toHaveValue("10");
   // What a serial cannot hold is said before anything is sent
   await again.getByLabel("Prefix").fill("S(");
   await expect(again.getByText(/character set 82/)).toBeVisible();
   await again.getByRole("button", { name: "Print the label", exact: true }).click();
   await expect(again.getByRole("status")).toHaveText(/character set 82/);
-  expect(await sent()).toEqual([]);
+  expect(await sent()).toHaveLength(1);
 });
 
 test("an SSCC's label prints the next SSCCs, their check digits computed, from its own serial reference", async ({ page }) => {

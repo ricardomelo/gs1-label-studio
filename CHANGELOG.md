@@ -6,6 +6,9 @@
   next serial number (21) or with the next SSCC (00), each label checked again and drawn again; the number the next
   series starts from is kept in the browser, with the warning that another computer may repeat numbers
   (`seriesPrintFile`; backlog 8.21).
+- Web, core: serial numbers count in hexadecimal (0–9, A–F) or in letters and digits (0–9, A–Z) as well as in digits,
+  with a suffix after the number, in bulk's sequences and in Send to printer's series (`serialText`, `serialNumber`;
+  backlog 8.22).
 
 ## 1.14.0 — 2026-12-20
 

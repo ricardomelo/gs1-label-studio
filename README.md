@@ -1163,7 +1163,10 @@ before its screen:
   reference given first, and the warning that another computer may repeat numbers; three labels printed by Labelary
   and read by ZXing in the tests.*
 - 8.22 Alphanumeric and hexadecimal serials, with prefix, suffix and step (S; review item 10): the bulk sequences
-  (2.3) beyond digits.
+  (2.3) beyond digits — *done 20 December 2026: Count in (digits, hexadecimal 0–9 A–F, letters and digits 0–9 A–Z)
+  and a Suffix beside the prefix, in bulk's sequences and in Send to printer's series (mock-up A of two; B, a pattern
+  such as LOT-{HHHH}-BR), the first number written in its base, the suffix held to set 82 and counted in AI (21)'s 20
+  characters; capitals only, as people and scanners' keyboards confuse small letters more.*
 - 8.23 A local print log (M; review item 9): what was printed (downloaded or sent), when, how many copies, kept in
   IndexedDB and exported as CSV; not 21 CFR Part 11 (no identity, no signature).
 - 8.24 Two labels or two versions of a work compared (S to M; review item 8): two work files, their data, symbols and

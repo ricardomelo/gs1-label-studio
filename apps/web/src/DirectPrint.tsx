@@ -3,7 +3,8 @@ import { Segmented } from "./Segmented.tsx";
 import { formatNumber, t, tm } from "./i18n.ts";
 import { stored } from "./channel.ts";
 import { DirectPrintError, printNetwork, printUsb, webUsb } from "./directPrint.ts";
-import { MAX_PRINT_SERIES, seriesNext, sequenceValues, takesSerial, type PrintSeries, type Sequence } from "@gs1-label-studio/core";
+import { MAX_PRINT_SERIES, serialNumber, serialText, seriesNext, sequenceValues, takesSerial, type PrintSeries, type Sequence, type SerialBase } from "@gs1-label-studio/core";
+import { BASES } from "./SequenceForm.tsx";
 
 // Send to printer (backlog 3.8 b, ADR 0011, mock-up A of two: a block in the printer's section with USB or Network
 // (gs1ls), the label and the test label; B, a split button Print now with a menu, left aside). The file is the one the
@@ -29,9 +30,12 @@ interface SeriesSettings {
   prefix: string;
   digits: string;
   companyPrefix: string;
+  /** Serial numbers' suffix and how they count (backlog 8.22). */
+  suffix: string;
+  base: SerialBase;
 }
 
-const SERIES_START: SeriesSettings = { count: "1", each: "same", prefix: "", digits: "0", companyPrefix: "" };
+const SERIES_START: SeriesSettings = { count: "1", each: "same", prefix: "", digits: "0", companyPrefix: "", suffix: "", base: "decimal" };
 
 function readJson<T>(key: string, fallback: T): T {
   try {
@@ -50,9 +54,14 @@ function writeJson(key: string, value: unknown) {
   }
 }
 
-/** Where the next number of a series is kept: a serial by its key, value and prefix; an SSCC by its extension and company prefix. */
+/**
+ * Where the next number of a series is kept: a serial by its key, value, prefix, suffix and base; an SSCC by its
+ * extension and company prefix.
+ */
 export function counterName(each: Each, key: string, value: string, settings: SeriesSettings): string {
-  return each === "sscc" ? `sscc:${value.slice(0, 1)}:${settings.companyPrefix}` : `serial:${key}:${value}:${settings.prefix}`;
+  return each === "sscc"
+    ? `sscc:${value.slice(0, 1)}:${settings.companyPrefix}`
+    : `serial:${key}:${value}:${settings.prefix}:${settings.suffix}:${settings.base}`;
 }
 
 /** The SSCC's serial reference (the digits after the company prefix, before the check digit), or null. */
@@ -108,7 +117,7 @@ export function DirectPrint({ file, canLabel, canTest, series: source }: Props) 
     const value = { ...series, ...next };
     setSeries(value);
     setStatus(null);
-    if (next.each || next.prefix !== undefined || next.companyPrefix !== undefined) setFirstTyped(null);
+    if (next.each || next.prefix !== undefined || next.companyPrefix !== undefined || next.suffix !== undefined || next.base) setFirstTyped(null);
     writeJson(SERIES_KEY, value);
   }
 
@@ -116,19 +125,27 @@ export function DirectPrint({ file, canLabel, canTest, series: source }: Props) 
   const each: Each = !source ? "same" : series.each === "serial" && !takesSerial(source.key) ? "same" : series.each === "sscc" && source.key !== "00" ? "same" : series.each;
   const counter = source && each !== "same" ? counterName(each, source.key, source.value, series) : "";
   const keptFirst = counter ? nexts[counter] ?? (each === "sscc" ? (ssccReference(source!.value, series.companyPrefix) ?? 1) : 1) : 1;
-  const firstText = firstTyped ?? String(keptFirst);
+  // A serial's first number written in its base (FA in hexadecimal), an SSCC's in digits
+  const base: SerialBase = each === "serial" ? series.base : "decimal";
+  const firstText = firstTyped ?? serialText(keptFirst, base);
+  const first = /^\s*$/.test(firstText) ? Number.NaN : serialNumber(firstText, base);
   const count = Number(series.count);
   const planned: PrintSeries | null = !source ? null
     : each === "same" ? { kind: "copies", count }
-    : each === "serial" ? { kind: "serial", count, first: Number(firstText), prefix: series.prefix, digits: Number(series.digits) || 0 }
-    : { kind: "sscc", count, first: Number(firstText), extension: source.value.slice(0, 1), companyPrefix: series.companyPrefix };
+    : each === "serial" ? {
+      kind: "serial", count, first, prefix: series.prefix, digits: Number(series.digits) || 0,
+      ...(series.suffix ? { suffix: series.suffix } : {}), ...(series.base !== "decimal" ? { base: series.base } : {}),
+    }
+    : { kind: "sscc", count, first, extension: source.value.slice(0, 1), companyPrefix: series.companyPrefix };
   const seriesProblemText = (() => {
     if (!planned) return null;
     if (!/^\d+$/.test(series.count) || count < 1 || count > MAX_PRINT_SERIES) {
       return t("The number of labels must be from 1 to {max}.", { max: formatNumber(MAX_PRINT_SERIES) });
     }
     if (planned.kind === "copies") return null;
-    if (!/^\d+$/.test(firstText)) return t("The first number is a whole number from 0.");
+    if (Number.isNaN(first)) {
+      return base === "decimal" ? t("The first number is a whole number from 0.") : t("The first number is written in the characters it counts in: {characters}.", { characters: base === "hex" ? "0–9, A–F" : "0–9, A–Z" });
+    }
     try {
       sequenceValues(planned);
       return null;
@@ -231,7 +248,7 @@ export function DirectPrint({ file, canLabel, canTest, series: source }: Props) 
             <div className="grid">
               <div>
                 <label htmlFor="series-first">{each === "sscc" ? t("First serial reference") : t("First number")}</label>
-                <input id="series-first" inputMode="numeric" value={firstText} onChange={(e) => (setFirstTyped(e.target.value), setStatus(null))} />
+                <input id="series-first" inputMode={base === "decimal" ? "numeric" : "text"} spellCheck={false} autoComplete="off" value={firstText} onChange={(e) => (setFirstTyped(e.target.value), setStatus(null))} />
               </div>
               {each === "serial" ? (
                 <>
@@ -242,6 +259,16 @@ export function DirectPrint({ file, canLabel, canTest, series: source }: Props) 
                   <div>
                     <label htmlFor="series-digits">{t("Digits")}</label>
                     <input id="series-digits" type="number" inputMode="numeric" min={0} max={20} value={series.digits} onChange={(e) => changeSeries({ digits: e.target.value })} />
+                  </div>
+                  <div>
+                    <label htmlFor="series-suffix">{t("Suffix")}</label>
+                    <input id="series-suffix" value={series.suffix} spellCheck={false} autoComplete="off" onChange={(e) => changeSeries({ suffix: e.target.value })} />
+                  </div>
+                  <div>
+                    <label htmlFor="series-base">{t("Count in")}</label>
+                    <select id="series-base" value={series.base} onChange={(e) => changeSeries({ base: e.target.value as SerialBase })}>
+                      {BASES.map(([value, text]) => <option key={value} value={value}>{t(text)}</option>)}
+                    </select>
                   </div>
                 </>
               ) : (
@@ -257,7 +284,7 @@ export function DirectPrint({ file, canLabel, canTest, series: source }: Props) 
           ) : range && (
             <p className="hint">
               {t("From {first} to {last}. The next series starts at {next}, kept in this browser only: another computer or browser may repeat these numbers, so give each computer its own range.", {
-                first: `(${each === "sscc" ? "00" : "21"}) ${range.first}`, last: `(${each === "sscc" ? "00" : "21"}) ${range.last}`, next: String(range.next),
+                first: `(${each === "sscc" ? "00" : "21"}) ${range.first}`, last: `(${each === "sscc" ? "00" : "21"}) ${range.last}`, next: serialText(range.next, base),
               })}
             </p>
           )}

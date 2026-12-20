@@ -1692,5 +1692,12 @@
  "Each label with the next SSCC: the serial reference counts up and the check digit is computed.": "Cada etiqueta con el siguiente SSCC: la referencia serial aumenta y se calcula el dígito de control.",
  "Digits": "Dígitos",
  "From {first} to {last}. The next series starts at {next}, kept in this browser only: another computer or browser may repeat these numbers, so give each computer its own range.": "De {first} a {last}. La siguiente serie empieza en {next}, guardado solo en este navegador: otro ordenador o navegador puede repetir estos números, así que dé a cada ordenador su propio rango.",
- "Print {count} labels": "Imprimir {count} etiquetas"
+ "Print {count} labels": "Imprimir {count} etiquetas",
+ "Count in": "Contar en",
+ "Suffix": "Sufijo",
+ "e.g. -BR": "p. ej. -BR",
+ "The first number is written in the characters it counts in: {characters}.": "El primer número se escribe con los caracteres en que cuenta: {characters}.",
+ "Digits (0–9)": "Dígitos (0–9)",
+ "Hexadecimal (0–9, A–F)": "Hexadecimal (0–9, A–F)",
+ "Letters and digits (0–9, A–Z)": "Letras y dígitos (0–9, A–Z)"
 }
