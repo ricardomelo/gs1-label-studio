@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.14.0 — 2026-12-20
+
 - Web, core, CLI: the Check Studio reads a label printer's file: **Print file** takes a ZPL file or its text, reads
   each barcode field from its commands as the printer prints it (with the check digit it adds; where Labelary prints
   otherwise than Zebra's guide, as Labelary prints it, with a note) and checks it; `gs1ls check --zpl` (`zplCodes`;
