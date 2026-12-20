@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.11.0 — 2026-12-20
+
 - Web, core: in the Check Studio, a logistic label's GS1-128 symbols read one after another are consolidated into one
   set of element strings, checked as a whole, with its verdict and full result, and in the item's report
   (`consolidateGs1128`; backlog 8.7).
