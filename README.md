@@ -1149,6 +1149,37 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   brackets in ^BR encoded) the reading is Labelary's and the note says so, 16 forms printed by Labelary and read by
   ZXing in the tests; `gs1ls check --zpl`.*
 
+The owner's decisions on the market review (20 December 2026; the review's Claude Doc, its Decision column): items 5
+and 6 done above (8.19, 8.20); to do, in the order recommended (smallest and most used first), each with mock-ups
+before its screen:
+
+- 8.21 Copies and SSCCs in series on direct printing (S to M; review item 1): Send to printer (3.8) sends N labels at
+  once, each with the next serial or SSCC (2.3's sequences), the SSCC counter kept in the browser with a warning that
+  two computers may repeat numbers and a start value the person can give.
+- 8.22 Alphanumeric and hexadecimal serials, with prefix, suffix and step (S; review item 10): the bulk sequences
+  (2.3) beyond digits.
+- 8.23 A local print log (M; review item 9): what was printed (downloaded or sent), when, how many copies, kept in
+  IndexedDB and exported as CSV; not 21 CFR Part 11 (no identity, no signature).
+- 8.24 Two labels or two versions of a work compared (S to M; review item 8): two work files, their data, symbols and
+  drawing side by side, the differences marked; local, no server.
+- 8.25 A finished label's PDF or image turned into the printer's file and sent (M; review item 7): rasterised to the
+  printer's dots (^GFA and the other languages' graphics), its barcodes read back by ZXing at that resolution and the
+  print refused when they no longer read.
+- 8.26 An online spreadsheet as the bulk source (M; review item 14): Google Sheets published as CSV or a CSV by its
+  address, read again before each run; the data then leaves the computer to fetch it, said so; databases through gs1ls.
+- 8.27 Patient wristbands (M; review item 13): GSRN with the date of birth and the other attributes the General
+  Specifications give for patients, in wristband sizes, in the files and the printer languages.
+- 8.28 More templates by segment (M; review item 12): medicines (ANVISA), medical devices (UDI), food, pallet, each
+  checked against the General Specifications.
+- 8.29 Portable printers by Bluetooth or Web Serial (M; review item 16): Send to printer's third way, Chromium only,
+  tested with the APIs stood in for; the physical printers are the owner's.
+- 8.30 More printer languages (M each; review item 15): Honeywell Fingerprint, SATO SBPL, Godex EZPL, Citizen; each
+  only once an emulator or a printer proves its symbols (ADR 0002), so first an assessment of what can test them.
+
+Left for later by the owner: 17 (non-Latin scripts) and 5's verifier export once a sample comes. Not to do: 2
+(operator mode), 3 (conditional printing), 4 (calculated fields), 11 (restricted circulation numbers), 18 (composite
+components), 19 (HIBC and IFA), 20 (the Verified by GS1 API).
+
 ## Licence
 
 [Apache License 2.0](LICENSE). Uses [bwip-js](https://github.com/metafloor/bwip-js) (MIT), GS1's
