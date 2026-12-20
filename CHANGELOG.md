@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.12.0 — 2026-12-20
+
 - Web, core, CLI: a verifier test sheet, at the Check Studio's foot and as `gs1ls test-sheet`: an A4 PDF with a 100 mm
   ruler and 16 symbols at known X-dimensions at real size, each within a handheld verifier's field of view, the values
   a barcode verifier should report for each (symbology identifier and data, X-dimension, size, bar height, quiet zones,
