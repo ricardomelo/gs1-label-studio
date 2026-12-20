@@ -21,8 +21,24 @@ export type ReportBlock =
   | { kind: "table"; head: readonly string[]; rows: readonly (readonly string[])[]; widths?: readonly number[]; bold?: readonly (readonly boolean[])[]; mono?: readonly number[] }
   /** Pictures side by side, each in a box of PICTURE_BOX with its caption under it (backlog 8.12 c); a JPEG only. */
   | { kind: "pictures"; pictures: readonly ReportPicture[] }
+  /**
+   * Drawings at real size side by side, each its caption over it (backlog 8.5: a verifier's test sheet): a label's PDF
+   * operators, `width` and `height` in points, never scaled; a drawing wider than the line gets a line of its own.
+   */
+  | { kind: "drawings"; drawings: readonly ReportDrawing[] }
   /** The next block starts a new page. */
   | { kind: "page-break" };
+
+/** A drawing of a report: its operators from its bottom left corner, its size in points, and the words over it. */
+export interface ReportDrawing {
+  content: string;
+  width: number;
+  height: number;
+  caption: string;
+}
+
+/** The room between two drawings, in points: 12 mm, so that a verifier's window centred on one sees little of another. */
+export const DRAWING_GAP = 34.02;
 
 /** A picture of a report: a JPEG's bytes, drawn as they are, and the words under it. */
 export interface ReportPicture {
@@ -262,6 +278,32 @@ function laidOut(doc: ReportDocument): { content: string; images: PdfImage[] }[]
             p.caption.forEach((l, i) => text(x, top - boxHeight - (i + 1) * size * LEADING + size * 0.25, l, "F1", size));
           });
           y = top - boxHeight - captionHeight - 4 - gap / 2;
+        }
+        y -= 3;
+        break;
+      }
+      case "drawings": {
+        const size = SIZES.small;
+        const lead = size * LEADING;
+        let rowStart = 0;
+        while (rowStart < block.drawings.length) {
+          // As many as fit on the line, at least one
+          let end = rowStart + 1;
+          let used = block.drawings[rowStart]!.width;
+          while (end < block.drawings.length && used + DRAWING_GAP + block.drawings[end]!.width <= line) used += DRAWING_GAP + block.drawings[end++]!.width;
+          const row = block.drawings.slice(rowStart, end).map((d) => ({ ...d, lines: wrapText(d.caption, "F1", size, d.width + DRAWING_GAP - 8).slice(0, 3) }));
+          const captionHeight = Math.max(...row.map((d) => d.lines.length)) * lead;
+          const tallest = Math.max(...row.map((d) => d.height));
+          room(captionHeight + tallest + 4);
+          const top = y;
+          let x = margin;
+          for (const d of row) {
+            d.lines.forEach((l, i) => text(x, top - (i + 1) * lead + size * 0.25, l, "F1", size));
+            ops.push(`q 1 0 0 1 ${f(x)} ${f(top - captionHeight - 2 - d.height)} cm`, d.content, "Q", "0 g");
+            x += d.width + DRAWING_GAP;
+          }
+          y = top - captionHeight - 2 - tallest - DRAWING_GAP / 2;
+          rowStart = end;
         }
         y -= 3;
         break;

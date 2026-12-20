@@ -379,7 +379,7 @@ export {
   FINDINGS_COLUMNS, findingsCsv, KEY_AIS, keyOf, parseReadingsJson, READINGS_COLUMNS, READINGS_FORMAT, READINGS_VERSION, readingsCsv, readingsJson,
   RECORD_VERDICTS, recordVerdict, surveyCounts, symbologyName, type CheckedRecord, type ReadingRecord, type RecordVerdict, type SurveyCounts,
 } from "./readings.ts";
-export { PICTURE_BOX, REPORT_PAGE, reportPages, reportPdf, textWidth, winAnsiCode, wrapText, type ReportBlock, type ReportDocument, type ReportPicture } from "./checkReport.ts";
+export { DRAWING_GAP, PICTURE_BOX, REPORT_PAGE, reportPages, reportPdf, textWidth, winAnsiCode, wrapText, type ReportBlock, type ReportDocument, type ReportDrawing, type ReportPicture } from "./checkReport.ts";
 export { distanceBetween, ESTIMATE_CODES, ESTIMATE_NOTE, estimateRules, measureSymbol, modulesAcross, RULER_MM, scaleFromWidth, type Pixels, type SizeEstimate } from "./estimate.ts";
 export { chipEpcLimit, LOCK_ACTIONS, reservedBank, type LockAction, type ReservedPassword, chipHolds, chipLayout, chipMisfit, chipName, chipsHolding, NFC_CHIPS, nfcChip, nfcMisfit, ndefLayout, UHF_CHIPS, uhfChip, type NdefLayout, type NfcChip, type UhfChip } from "./tagChips.ts";
 export { compareReadBack, crc16, EPC_MEMORY_LIMITS, epcBank, pcWord, readEpcBank, readPc, type BankRead, type BankWord, type EpcBank, type PcFields, type PcRead, type ReadComparison, type ReadDifference } from "./tagMemory.ts";
@@ -389,3 +389,7 @@ export { bankFor, EPC_CHOICES, epcBits, epcOf, tagFor, type EpcChoices, type Epc
 export { LINK_LIMIT, linkWithin, packText, readingFromParam, readingParam, unpackText, workFromParam, workParam, type LinkedReading } from "./share.ts";
 export { designFor, type DesignChoice } from "./labelDesign.ts";
 export { fillText, LOCALE_TAGS, localeFor, translator, type Locale, type Translator } from "./translate.ts";
+export {
+  MATRIX_EXPECTED, SHEET_RULER_MM, TEST_SHEET_SYMBOLS, VERIFIER_FIELD_MM, quietText, sizeText, testSheet, testSheetCsv, testSheetDocument, testSheetPdf, xText,
+  type ExpectedValues, type TestSheetItem, type TestSheetSymbol,
+} from "./testSheet.ts";

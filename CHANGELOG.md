@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Web, core, CLI: a verifier test sheet, at the Check Studio's foot and as `gs1ls test-sheet`: an A4 PDF with a 100 mm
+  ruler and 16 symbols at known X-dimensions at real size, each within a handheld verifier's field of view, the values
+  a barcode verifier should report for each (symbology identifier and data, X-dimension, size, bar height, quiet zones,
+  minimum grade, the 2D symbols' ISO/IEC 15415 values) and a table for the results; the same values as CSV; the steps
+  for printing it and verifying it in the printing guide (`testSheet`, `testSheetPdf`, `testSheetCsv`; backlog 8.5).
+
 ## 1.11.0 — 2026-12-20
 
 - Web, core: in the Check Studio, a logistic label's GS1-128 symbols read one after another are consolidated into one

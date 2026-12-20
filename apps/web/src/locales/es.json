@@ -1625,5 +1625,9 @@
  "The element strings of its GS1-128 symbols ({codes}), read one after another, as one set: checked together.": "Las cadenas de elementos de sus símbolos GS1-128 ({codes}), leídos uno tras otro, como un solo conjunto: verificadas juntas.",
  "The element strings, as one set": "Las cadenas de elementos, como un solo conjunto",
  "The label's data, consolidated from its GS1-128 symbols ({codes}).": "Los datos de la etiqueta, consolidados de sus símbolos GS1-128 ({codes}).",
- "The label's data, consolidated": "Los datos de la etiqueta, consolidados"
+ "The label's data, consolidated": "Los datos de la etiqueta, consolidados",
+ "Printed symbols, checked with a verifier": "Símbolos impresos, comprobados con un verificador",
+ "A phone reads a code but cannot grade its printing. To check a printer with a barcode verifier, print this test sheet at 100 %: 16 symbols at known X-dimensions, the values the verifier should report for each, and a table for the results.": "Un teléfono lee un código, pero no puede calificar su impresión. Para comprobar una impresora con un verificador de códigos de barras, imprima esta hoja de prueba al 100 %: 16 símbolos con dimensiones X conocidas, los valores que el verificador debe indicar para cada uno y una tabla para los resultados.",
+ "Test sheet (PDF)": "Hoja de prueba (PDF)",
+ "Expected values (CSV)": "Valores esperados (CSV)"
 }

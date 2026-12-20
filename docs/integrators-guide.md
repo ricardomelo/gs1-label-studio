@@ -39,6 +39,7 @@ which Node loads from `node_modules`. The examples below write `gs1ls` for `node
 | `gs1ls label <data>` | one label: `--format svg`, `png`, `pdf`, `eps` or a printer's language (`zpl`, `tspl`, `epl2`, `dpl`, `ppla`, `pplb`, at `--dpi`); the symbol the studio's step 2 recommends, or `--symbol`, `--environment`, `--size`, `--hri`, `--stem` | 1 when the data or the design is refused |
 | `gs1ls epc <data>` | the EPC an RFID tag carries: from bit 20h and from 10h with the StoredPC, the StoredCRC, the EPC URIs; `--prefix-length` or `--gcp` (GS1's GCP length table), `--scheme classic\|plus\|plusplus` or a classic scheme by name (`sgtin-198`), `--filter`, `--date`, `--with-data`, `--umi`, `--hazmat`; `--zpl` a label for an RFID printer | 1 when there is no EPC, with the reason |
 | `gs1ls bulk <file>` | a CSV's or workbook's labels as the editor's bulk generation makes them, in a zip with `generated.csv`: `--files`, `--pdf`, `--print --dpi`, `--pattern`, `--rfid` with the EPC options (each row's tag in the ZPL, and `tags.csv`) | 1 when a row was left out |
+| `gs1ls test-sheet` | the verifier test sheet as the Check Studio makes it: an A4 PDF of 16 symbols at known X-dimensions, the values a verifier should report and a results table, or `--format csv` those values | |
 | `gs1ls serve` | the same as a local HTTP API (section 3) | |
 
 Every command takes `<data>` as the studios do: an element string with brackets, a GS1 Digital Link URI, or a

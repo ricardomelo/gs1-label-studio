@@ -81,8 +81,8 @@ const CORE_FORMS = [
   String.raw`:\s*\[\s*${LITERAL}\s*,\s*` + JOINED + String.raw`\s*\]`,
 ];
 
-/** Files whose texts are the content of a file made, not shown on the page (README, SVG description, ZPL notes). */
-const FILE_CONTENT = new Set(["zip.ts", "svg.ts", "pdf.ts", "eps.ts", "png.ts", "checkReport.ts"]);
+/** Files whose texts are the content of a file made, not shown on the page (README, SVG description, ZPL notes, the verifier test sheet). */
+const FILE_CONTENT = new Set(["zip.ts", "svg.ts", "pdf.ts", "eps.ts", "png.ts", "checkReport.ts", "testSheet.ts"]);
 
 /** The core's messages and names, from its sources (comments left out). */
 export function coreTexts(): { text: string; file: string }[] {

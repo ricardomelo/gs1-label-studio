@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { Resvg } from "@resvg/resvg-js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { prepareZXingModule, readBarcodes } from "zxing-wasm/reader";
-import { designFor, fieldsOf, identify, labelFor, printFileFor, syntaxEngine, type SyntaxEngine } from "@gs1-label-studio/core";
+import { designFor, fieldsOf, identify, labelFor, printFileFor, syntaxEngine, testSheet, testSheetCsv, type SyntaxEngine } from "@gs1-label-studio/core";
 import { drawPdf } from "../../core/test/files.ts";
 import { hriFont } from "../../core/test/font.ts";
 import { run } from "../src/main.ts";
@@ -24,6 +24,14 @@ beforeAll(async () => {
   const wasmBinary = readFileSync(require.resolve("zxing-wasm/reader/zxing_reader.wasm")).buffer as ArrayBuffer;
   await prepareZXingModule({ overrides: { wasmBinary }, fireImmediately: true });
 });
+
+/** Every symbol on a page, each once. */
+async function readAll(png: Uint8Array): Promise<string[]> {
+  const results = await readBarcodes(new Blob([png as Uint8Array<ArrayBuffer>], { type: "image/png" }), {
+    formats: [], textMode: "HRI", tryHarder: true, maxNumberOfSymbols: 20,
+  });
+  return [...new Set(results.map((r) => `${r.symbologyIdentifier} ${r.text}`))].sort();
+}
 
 async function read(png: Uint8Array): Promise<string[]> {
   const results = await readBarcodes(new Blob([png as Uint8Array<ArrayBuffer>], { type: "image/png" }), {
@@ -136,6 +144,17 @@ describe("the bundle Node runs", () => {
     const bad = gs1ls("check", "(01)09506000134377");
     expect([bad.status, bad.stdout.toString().split("\n")[0]]).toEqual([1, "Does not follow the GS1 rules."]);
     expect(gs1ls("label", DATA, "--format", "gif").status).toBe(2);
+  });
+
+  it("writes the verifier's test sheet as PDF or CSV, the core's (backlog 8.5)", async () => {
+    const pdf = gs1ls("test-sheet", "-o", "-");
+    expect([pdf.status, pdf.stderr.toString()]).toEqual([0, ""]);
+    const reads = await readAll(drawPdf(new Uint8Array(pdf.stdout), 300, 1));
+    expect(reads).toContain("]I1 19506000134359");
+    expect(reads).toContain("]C1 (01)19506000134359");
+    const csv = gs1ls("test-sheet", "--format", "csv", "-o", "-");
+    expect(csv.stdout.toString()).toBe(testSheetCsv(testSheet(engine, hriFont())));
+    expect(gs1ls("test-sheet", "--format", "svg").status).toBe(2);
   });
 
   it("writes a tag's EPC with the schemes bundled (backlog 5.1 b)", () => {

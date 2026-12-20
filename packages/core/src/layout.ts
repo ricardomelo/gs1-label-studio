@@ -49,6 +49,16 @@ export const HRI_GAP_MM = 1.02; // section 5.3.2.2: from the bearer bar to the t
 export type Bearer = "frame" | "bars";
 
 /**
+ * A linear symbol's bars and spaces as drawn, in modules: ITF-14's wide elements at ITF14_RATIO (the encoder writes
+ * them at 2), and no space after the last bar (ITF-14's stop pattern ends with one: the quiet zone's).
+ */
+export function drawnWidths(symbology: SymbologyId, widths: readonly number[]): number[] {
+  const drawn = widths.map((w) => (symbology === "itf14" && w > 1 ? ITF14_RATIO : w));
+  if (drawn.length % 2 === 0) drawn.pop();
+  return drawn;
+}
+
+/**
  * Where the human readable text goes (General Specifications 26.0, section 4.14, rule 1): below the symbol, or above,
  * left or right of it where space asks; split, the key below and its attributes above (rule 1d).
  */
@@ -498,8 +508,7 @@ function layoutBars(options: LabelOptions, font: HriFont, size: number): Layout 
   let bands: { height: number; runs: [number, number][] }[];
   let symbolWidth: number;
   if (geometry.kind === "linear") {
-    const widths = geometry.widths.map((w) => (symbology === "itf14" && w > 1 ? ITF14_RATIO : w));
-    if (widths.length % 2 === 0) widths.pop(); // a space after ITF-14's stop pattern: the quiet zone's
+    const widths = drawnWidths(symbology, geometry.widths);
     const runs: [number, number][] = [];
     let x = 0;
     widths.forEach((w, i) => {

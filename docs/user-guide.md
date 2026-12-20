@@ -216,6 +216,12 @@ another studio. The installed app, which has no browser buttons, shows its own b
 
 ![Size estimates under a picture, with one symbol's printed width typed](images/guide/check-estimates.png)
 
+15. **A test sheet for a verifier.** At the foot of the Check Studio, **Printed symbols, checked with a verifier** gives
+    **Test sheet (PDF)**: A4 pages with a 100 mm ruler and 16 symbols at known X-dimensions, the values a barcode
+    verifier should report for each, and a table for the results; **Expected values (CSV)** gives those values to fill
+    in a spreadsheet. Print the PDF at 100 % (*actual size*), measure the ruler, then verify each symbol: the
+    [printing guide](printing-guide.md#a-test-sheet-for-a-verifier) has the steps, printer and verifier.
+
 In the editor, once the data is checked, **Check this in the Check Studio** under the Identify step opens the studio
 with that data, as a GS1 DataMatrix would carry it. Nothing you check leaves the page.
 
@@ -1214,6 +1220,7 @@ command); from a clone of the repository, after `pnpm install` and `pnpm build`,
   `--print <language> --dpi` one print file, `--pattern` the files' names (`{row}`, `{symbol}`, `{key}`, an AI such as
   `{10}`, a column's header). `--rfid` with the EPC options writes each row's tag in the ZPL file and lists the tags
   in `tags.csv` for an encoder. The exit status is 1 when a row was left out (its reason is in `generated.csv`).
+- `gs1ls test-sheet -o sheet.pdf` writes the Check Studio's verifier test sheet; `--format csv` its expected values.
 - `gs1ls serve` offers the same as a local HTTP API on `http://127.0.0.1:8080/v1/` (`--port`, `--host`), for a system
   that would rather call it than start a command: `POST /v1/check`, `/v1/label` and `/v1/epc` take JSON with the
   options above (`{"data": "(01)…", "format": "zpl", "dpi": 300}`), `/v1/bulk` takes the CSV or workbook itself as the

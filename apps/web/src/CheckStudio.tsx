@@ -28,6 +28,7 @@ import { Segmented } from "./Segmented.tsx";
 import { scaledReadings } from "./estimates.ts";
 import { SizeEstimates } from "./SizeEstimates.tsx";
 import { Tag } from "./Tag.tsx";
+import { VerifierSheet } from "./VerifierSheet.tsx";
 import { layoutRepairs, WedgeListener } from "./wedge.ts";
 import { aiTitle, ENVIRONMENT_NAMES } from "./texts.ts";
 
@@ -827,6 +828,7 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
         {groupCard}
         {!engine && reading && <p className="hint">{t("Loading…")}</p>}
         {history}
+        <VerifierSheet engine={engine} />
       </main>
     );
   }

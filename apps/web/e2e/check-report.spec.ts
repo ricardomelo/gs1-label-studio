@@ -159,3 +159,23 @@ test("the report and the history's ZIP carry the pictures of the item (8.12 c)",
   expect(names).toEqual(["readings.csv", expect.stringMatching(/^pictures\/2-\d{14}-read\.jpg$/), expect.stringMatching(/^pictures\/2-\d{14}-1\.jpg$/)]);
   await expect(history(page)).toContainText("2 readings exported, 2 pictures.");
 });
+
+test("the verifier's test sheet (backlog 8.5): the PDF with every symbol, the expected values and a results table, and the CSV", async ({ page }) => {
+  await page.goto("/#/check");
+  const card = studio(page).locator(".verifier-sheet");
+  await expect(card.getByRole("heading", { name: "Printed symbols, checked with a verifier" })).toBeVisible();
+  const sheet = await downloaded(page, () => card.getByRole("button", { name: "Test sheet (PDF)" }).click());
+  expect(sheet.name).toBe("verifier-test-sheet.pdf");
+  const { pages, text } = pdfOf(sheet.bytes);
+  expect(pages).toBe(5);
+  expect(text).toContain("Verifier test sheet");
+  expect(text).toContain("Ruler: 100 mm");
+  for (let n = 1; n <= 16; n++) expect(text).toContain(`T${String(n).padStart(2, "0")} `);
+  expect(text).toContain("Expected values: sizes");
+  expect(text).toContain("Results");
+  const csv = await downloaded(page, () => card.getByRole("button", { name: "Expected values (CSV)" }).click());
+  expect(csv.name).toBe("verifier-test-sheet.csv");
+  const lines = csv.bytes.toString("utf8").trim().split(/\r?\n/);
+  expect(lines).toHaveLength(17);
+  expect(lines[2]).toMatch(/^T02,EAN-13,retail,1,100,\]E0,9506000134352,0\.330,13\.0,95,/);
+});

@@ -140,6 +140,75 @@ written in a format of its own stays as encoded, with its AI, as the printer fil
 - **Quality**: the tables of the General Specifications set a minimum print quality grade (ISO/IEC 15416 and 15415)
   for each application, measured with a barcode verifier. A scanner reading the symbol is not a verification.
 
+### A test sheet for a verifier
+
+A verifier grades the printing (reflectance, contrast, defects), which depends on the printer, the paper and the ink;
+it also measures the symbol's structure, which should be what the studio drew. The **verifier test sheet** (the Check
+Studio's *Printed symbols, checked with a verifier*: *Test sheet (PDF)* and *Expected values (CSV)*; or
+`gs1ls test-sheet -o sheet.pdf`, `gs1ls test-sheet --format csv -o expected.csv`; backlog 8.5) checks both the printer
+and the files: A4 pages with a 100 mm ruler and 16 symbols at known X-dimensions at real size (EAN-13 at 80, 100 and
+150 %, UPC-A, EAN-8, UPC-E, ITF-14 with bearer bars, GS1-128, GS1 DataBar Omnidirectional and Expanded, GS1 DataMatrix at
+0.304, 0.380 and 0.495 mm, the GS1 Digital Link's QR code at 0.396 and 0.495 mm and its Data Matrix), then the values a
+verifier should report for each and a table for the results. Each symbol is the studio's own label, made with the
+environment and size its caption gives (the Barcode Studio makes it again), and each fits, with its quiet zones, a
+handheld verifier's field of view (the Microscan LVS-9580's is 76 by 57 mm, and it grades symbols up to 76 by 51 mm
+with their quiet zones, its manual says): a longer symbol, such as a logistic label's SSCC, needs the verifier's
+stitching. The sheet is in English, as every file the studio makes.
+
+**Printing it (an inkjet or laser printer).**
+
+1. Open the PDF in a PDF reader (not the browser's preview, which may fit the page) and choose *Print*.
+2. Set the size to **Actual size** or **100 %**: never *Fit*, *Shrink oversized pages* or *Scale to fit*. On an Epson
+   printer, in the driver's own settings, also turn off *Borderless* (it enlarges the page) and any *Reduce/Enlarge*
+   or *Fit to Page*.
+3. Choose plain white A4 paper and the driver's best quality for plain paper (on an Epson: *Quality* or *High*, and
+   *Black/Grayscale* if offered, so that black is printed with black ink alone). Note the settings: they go in the
+   results.
+4. Print, let the ink dry, and measure the ruler on the first page with a good ruler: it must be **100 mm**. A printer
+   that scales shows here first (99 mm is 1 % smaller: every X-dimension 1 % smaller too).
+
+**Verifying each symbol (the Microscan LVS-9580, from its operating instructions and the LVS-95XX operations
+manual).**
+
+1. Start the LVS-95XX software and log in (*Setup* tab, operator *admin* until you have your own). In *Setup*, choose
+   the camera *9580/9585* and *Auto-Sector* in *Grading mode*; choose *Metric* in *System Settings* so that sizes are
+   in micrometres and millimetres.
+2. **Calibrate** (*Calibration* tab) with the calibrated conformance test card packed with the verifier, as its
+   instructions say, until *Calibration OK*; the card is replaced every two years.
+3. Choose the **application standard** *GS1 General Specifications* (Shift+G; the title bar names it). The sheet says
+   which table each symbol was made for and the minimum grade that table asks for (grade/aperture/wavelength, such as
+   1.5/06/660: grade 1.5 or better at a 0.15 mm aperture and 660 nm light, the LVS-9580's red light).
+4. On the *Grading* tab, hold the trigger, place the window flat on the sheet over one symbol (the four feet on the
+   paper), move it until the green cross is in the symbol's centre, and release the trigger. If the software frames a
+   neighbour, cover it with a sheet of paper or draw the sector around the right symbol with the mouse.
+5. Read the **overall grade** (4.0 is A, 0.0 is F) and, in the *ISO/IEC parameters* list, the decoded data and the
+   symbol's measures; the *Structure* tab splits the data into its element strings, and *Traditional parameters* and
+   *Dimensional analysis* (on the *SRP View* tab) give the X-dimension and each bar's width. Compare them with the
+   sheet's expected values:
+   - **The data and the symbology identifier** must be exactly the sheet's (an EAN/UPC reads as its GTIN-13; a GS1
+     symbol's element strings are in brackets on the sheet, as the *Structure* tab splits them). A difference is a
+     fault of the file, not of the printer: report it.
+   - **The X-dimension**: the sheet's, in mm and mil. Measured a few micrometres larger, the printer spreads ink
+     (bar gain, *print growth* for a 2D symbol); smaller, it shrinks the bars. Several per cent off on every symbol
+     alike, with the ruler off by as much, the printer scales the page.
+   - **The size in modules** (95 for an EAN-13, 22 x 22 for these GS1 DataMatrix) is the symbol's own; **the size in
+     mm** is the modules times X, without the quiet zones; **the bar height** is the normal bars' (an EAN/UPC's guard
+     bars are longer).
+   - **The quiet zones** the table asks for: the sheet leaves more around each symbol; a quiet zone error then means
+     something printed where it should not (a smudge, the paper's edge).
+   - **ITF-14's wide-to-narrow ratio** is drawn at 2.5:1 (GS1 accepts 2.25 to 3).
+   - **A 2D symbol**, printed as drawn, should report axial non-uniformity 0.00 (A up to 0.06), grid non-uniformity
+     0.00 (A up to 0.38), unused error correction 100 % (A from 62 %), fixed pattern damage A, and a print growth near
+     0 % (positive: ink spread; negative: shrinkage; not graded).
+6. Write each result in the sheet's last table (or the CSV's empty columns: *measured_grade*, *measured_x_mm*,
+   *data_as_expected*, *notes*), with the printer, its settings, the paper, the verifier and its application standard
+   and the date. Print the verifier's report too (*Print* on the *Structure* or *SRP View* tab) and keep it with the
+   sheet.
+
+A grade below the table's minimum on a sheet printed at 100 % with the expected X-dimension is the printer's (its
+resolution, ink spread or contrast on that paper), not the file's; a wrong X-dimension on every symbol is a scaling
+setting; wrong data would be the studio's. The test plan has the steps to record the owner's runs.
+
 ## 7. What ZPL refuses, and why
 
 The studio never prints a symbol wrong: what ZPL cannot print as the standard asks is refused with its reason, and the

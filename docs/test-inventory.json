@@ -1712,6 +1712,10 @@
      "status": "passed"
     },
     {
+     "name": "the bundle Node runs › writes the verifier's test sheet as PDF or CSV, the core's (backlog 8.5)",
+     "status": "passed"
+    },
+    {
      "name": "the bundle Node runs › writes a tag's EPC with the schemes bundled (backlog 5.1 b)",
      "status": "passed"
     },
@@ -11735,6 +11739,34 @@
    "area": "Symbols and the label's layout"
   },
   {
+   "program": "testSheet",
+   "file": "packages/core/test/testSheet.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "the verifier's test sheet (backlog 8.5) › has the symbols the standards count: modules across and down, X-dimension, quiet zones",
+     "status": "passed"
+    },
+    {
+     "name": "the verifier's test sheet (backlog 8.5) › fits every symbol, with the quiet zones it needs, in a handheld verifier's field of view",
+     "status": "passed"
+    },
+    {
+     "name": "the verifier's test sheet (backlog 8.5) › prints every symbol at real size: read back from the PDF with its identifier and data, as wide as expected",
+     "status": "passed"
+    },
+    {
+     "name": "the verifier's test sheet (backlog 8.5) › draws each symbol unscaled, the ruler 100 mm long, and gives the 2D values and a table for the results",
+     "status": "passed"
+    },
+    {
+     "name": "the verifier's test sheet (backlog 8.5) › gives the expected values as CSV, with empty columns for the results",
+     "status": "passed"
+    }
+   ],
+   "area": "Exports and prepress: SVG, PNG, PDF, EPS, zip"
+  },
+  {
    "program": "tour",
    "file": "apps/web/test/tour.test.ts",
    "kind": "unit",
@@ -12297,6 +12329,15 @@
     },
     {
      "name": "the report and the history's ZIP carry the pictures of the item (8.12 c)",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "the verifier's test sheet (backlog 8.5): the PDF with every symbol, the expected values and a results table, and the CSV",
      "status": "listed",
      "projects": [
       "desktop",

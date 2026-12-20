@@ -998,7 +998,12 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   module width, symbol and quiet zone sizes, bar height, number of modules, data and symbology identifier, and for 2D
   symbols grid and axial non-uniformity, fixed pattern damage and print growth — with step-by-step choreographies
   (printer settings with no scaling, how to read each verifier report) and a sheet for the results, in the printing
-  guide and the test plan.
+  guide and the test plan. — *done 20 December 2026 for the sheet and its expected values (the printer and verifier tests are the
+  owner's): mock-ups A and B as Playwright screenshots in Portuguese; A taken under the owner's rule (a card at the Check
+  Studio's foot, Test sheet (PDF) and Expected values (CSV); B a button in the Barcode Studio's Export bar, read as a file
+  of the label shown). 16 symbols at known X-dimensions, each within the LVS-9580's 76 by 51 mm field (its manual), a
+  100 mm ruler, the expected values and a results table; `gs1ls test-sheet`; the choreographies in the printing guide's
+  section 6.*
 - 8.6 The Check Studio's Share as a PDF report (S): 7.1 l's Share already hands the PDF to a phone's share sheet where
   the browser has one; the point is that the report should be what Share gives everywhere — downloaded on a computer,
   the share sheet on a phone (e-mail, WhatsApp, Google Drive, OneDrive…). Check what the owner's device showed first. — *done

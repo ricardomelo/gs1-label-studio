@@ -3,7 +3,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { GcpError, HriFont, InputError, parseGcpTable, syntaxEngine, type BatchFile, type RfidWriteFrom, type SymbologyId, type Translator } from "@gs1-label-studio/core";
+import { GcpError, HriFont, InputError, parseGcpTable, syntaxEngine, testSheet, testSheetCsv, testSheetPdf, type BatchFile, type RfidWriteFrom, type SymbologyId, type Translator } from "@gs1-label-studio/core";
 import {
   bulkFile, checkData, checkStatus, checkText, epcData, epcText, epcZpl, FORMATS, makeLabel, UsageError, type BulkRequest, type EpcRequest, type Format,
 } from "./commands.ts";
@@ -32,6 +32,9 @@ Usage:
       Every row's label, as the editor's bulk generation makes them, in one zip with generated.csv.
       The columns are found from their headers, such as GTIN or (01). With --rfid, each row's tag is
       written by the ZPL file and listed in tags.csv for an encoder.
+  gs1ls test-sheet [--format pdf|csv] [-o <file>|-]
+      A test sheet for a barcode verifier (an A4 PDF of 16 symbols at known X-dimensions, the values the
+      verifier should report and a table for the results), or those values as CSV to fill in.
   gs1ls serve [--port 8080] [--host 127.0.0.1]
       The same as a local HTTP API: POST /v1/check, /v1/label, /v1/epc and /v1/bulk; the OpenAPI document
       at /v1/openapi.json. No authentication: keep it on this machine or behind your own gateway.
@@ -46,6 +49,7 @@ Examples:
   gs1ls label "https://id.gs1.org/01/09506000134376/10/B42" --format zpl --dpi 300 -o label.zpl
   gs1ls epc "(01)09506000134352(21)12345" --prefix-length 7
   gs1ls bulk products.xlsx --files pdf --print zpl -o labels.zip
+  gs1ls test-sheet -o sheet.pdf
 `;
 
 const OPTIONS = {
@@ -127,6 +131,18 @@ export async function run(argv: readonly string[], write: (name: string, bytes: 
       const port = typeof address === "object" && address ? address.port : values.port;
       return { status: 0, stdout: "", stderr: `gs1ls serving on http://${host.includes(":") ? `[${host}]` : host}:${port}/v1/ (the document: /v1/openapi.json); Ctrl+C stops it\n` };
     }
+    if (command === "test-sheet") {
+      const named = argv.some((a) => a === "--format" || a.startsWith("--format="));
+      const format = named ? values.format : "pdf";
+      if (format !== "pdf" && format !== "csv") throw new UsageError("gs1ls test-sheet writes pdf or csv.");
+      const font = loadFont();
+      const items = testSheet(await syntaxEngine(), font);
+      const bytes = format === "pdf" ? await testSheetPdf(items, font, __VERSION__) : new TextEncoder().encode(testSheetCsv(items));
+      if (values.output === "-") return { status: 0, stdout: bytes, stderr: "" };
+      const name = values.output ?? `verifier-test-sheet.${format}`;
+      write(name, bytes);
+      return { status: 0, stdout: "", stderr: `${name}\n` };
+    }
     const data = rest.join(" ");
     if (!data.trim()) throw new UsageError(`gs1ls ${command} needs the data: an element string, a GS1 Digital Link URI or a scanner's text.`);
     const engine = await syntaxEngine();
@@ -158,7 +174,7 @@ export async function run(argv: readonly string[], write: (name: string, bytes: 
       write(name, bytes);
       return { status: 0, stdout: "", stderr: `${name}\n` };
     }
-    throw new UsageError(`Unknown command: ${command}. Use check, label, epc, bulk or serve (gs1ls --help).`);
+    throw new UsageError(`Unknown command: ${command}. Use check, label, epc, bulk, test-sheet or serve (gs1ls --help).`);
   } catch (error) {
     if (error instanceof InputError) return { status: 1, stdout: "", stderr: `${lang.tm(error.message)}\n` };
     const message = error instanceof Error ? error.message : String(error);
