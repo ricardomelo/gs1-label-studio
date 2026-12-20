@@ -99,6 +99,22 @@ scan it before a production run.
 To see a ZPL file without a printer, paste it into Labelary's viewer (<https://labelary.com/viewer.html>) with the
 printer's resolution (8 dpmm is 203 dpi, 12 dpmm is 300 dpi).
 
+### Sending the file to the printer
+
+A print file (ZPL, TSPL, EPL2, DPL, PPLA, PPLB) is sent to the printer as it is; nothing is translated. A printer on
+the network takes it on its raw printing port, 9100 on almost every label printer (in its network settings: *raw*,
+*port 9100* or *JetDirect*). `gs1ls`, the command line, sends it (ADR 0011):
+
+1. Find the printer's IP address on its configuration label (on a Zebra, hold the feed button until it prints) or its
+   display, for example `192.168.1.50`.
+2. `gs1ls print label.zpl --printer 192.168.1.50` (with `:port` when it is not 9100). It answers
+   `1234 bytes sent to 192.168.1.50`, and the printer prints the label.
+3. Without a file in between: `gs1ls label "(00)095060001343520000" --format zpl -o - | gs1ls print - --printer
+   192.168.1.50`.
+
+If it says the printer *refused the connection*, raw printing is off or on another port; if it *did not answer*, the
+address is wrong or the printer is on another network.
+
 ### RFID printers
 
 An RFID printer (a Zebra with an RFID encoder) writes a UHF tag while it prints the label. The RFID Studio's step 4

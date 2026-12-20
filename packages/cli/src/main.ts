@@ -8,6 +8,7 @@ import {
   bulkFile, checkData, checkStatus, checkText, epcData, epcText, epcZpl, FORMATS, makeLabel, UsageError, type BulkRequest, type EpcRequest, type Format,
 } from "./commands.ts";
 import { ENGLISH, language, LANGUAGES } from "./lang.ts";
+import { printerAddress, sendToPrinter } from "./print.ts";
 import { serve } from "./serve.ts";
 
 export const HELP = `gs1ls — GS1 Label Studio from the command line (everything stays on this machine)
@@ -35,9 +36,14 @@ Usage:
   gs1ls test-sheet [--format pdf|csv] [-o <file>|-]
       A test sheet for a barcode verifier (an A4 PDF of 16 symbols at known X-dimensions, the values the
       verifier should report and a table for the results), or those values as CSV to fill in.
-  gs1ls serve [--port 8080] [--host 127.0.0.1]
-      The same as a local HTTP API: POST /v1/check, /v1/label, /v1/epc and /v1/bulk; the OpenAPI document
-      at /v1/openapi.json. No authentication: keep it on this machine or behind your own gateway.
+  gs1ls print <file|-> --printer <host[:port]> [--timeout 10]
+      Sends a print file (ZPL, TSPL, EPL2, DPL, PPLA, PPLB) as it is to a network printer, port 9100
+      unless named (raw printing). The file is not changed: print what gs1ls label or the studio made.
+  gs1ls serve [--port 8080] [--host 127.0.0.1] [--origin <url>]...
+      The same as a local HTTP API: POST /v1/check, /v1/label, /v1/epc, /v1/bulk and /v1/print; the
+      OpenAPI document at /v1/openapi.json. No authentication: keep it on this machine or behind your own
+      gateway. Browsers may call it from the studio's site, localhost and each --origin named; only
+      those may print through it.
   gs1ls --help | --version
 
   --lang pt-BR|es|fr|de|it  says what the data's check, refusals and tags mean in that language (findings,
@@ -50,6 +56,7 @@ Examples:
   gs1ls epc "(01)09506000134352(21)12345" --prefix-length 7
   gs1ls bulk products.xlsx --files pdf --print zpl -o labels.zip
   gs1ls test-sheet -o sheet.pdf
+  gs1ls label "(00)095060001343520000" --format zpl -o - | gs1ls print - --printer 192.168.1.50
 `;
 
 const OPTIONS = {
@@ -79,6 +86,9 @@ const OPTIONS = {
   rfid: { type: "boolean" },
   port: { type: "string" },
   host: { type: "string" },
+  printer: { type: "string" },
+  timeout: { type: "string" },
+  origin: { type: "string", multiple: true },
   lang: { type: "string" },
   help: { type: "boolean", short: "h" },
   version: { type: "boolean" },
@@ -126,10 +136,23 @@ export async function run(argv: readonly string[], write: (name: string, bytes: 
     if (command === "bulk") return await bulk(rest, values, write, lang);
     if (command === "serve") {
       const host = values.host ?? "127.0.0.1";
-      const server = await serve(await syntaxEngine(), loadFont(), { host, port: number(values.port, "port") ?? 8080, ...(values.lang ? { lang: values.lang } : {}) });
+      const server = await serve(await syntaxEngine(), loadFont(), {
+        host, port: number(values.port, "port") ?? 8080, ...(values.lang ? { lang: values.lang } : {}), ...(values.origin ? { origins: values.origin } : {}),
+      });
       const address = server.address();
       const port = typeof address === "object" && address ? address.port : values.port;
       return { status: 0, stdout: "", stderr: `gs1ls serving on http://${host.includes(":") ? `[${host}]` : host}:${port}/v1/ (the document: /v1/openapi.json); Ctrl+C stops it\n` };
+    }
+    if (command === "print") {
+      const [path, ...more] = rest;
+      if (!path || more.length) throw new UsageError("gs1ls print needs one print file (- for standard input) and --printer.");
+      if (!values.printer) throw new UsageError("gs1ls print needs --printer: the printer's host name or IP address, with :port when it is not 9100.");
+      const address = printerAddress(values.printer);
+      const timeout = number(values.timeout, "timeout") ?? 10;
+      if (timeout <= 0) throw new UsageError("--timeout is a number of seconds above 0.");
+      const bytes = new Uint8Array(readFileSync(path === "-" ? 0 : path));
+      await sendToPrinter(address, bytes, timeout * 1000);
+      return { status: 0, stdout: "", stderr: `${bytes.length} bytes sent to ${values.printer.trim()}\n` };
     }
     if (command === "test-sheet") {
       const named = argv.some((a) => a === "--format" || a.startsWith("--format="));
@@ -174,7 +197,7 @@ export async function run(argv: readonly string[], write: (name: string, bytes: 
       write(name, bytes);
       return { status: 0, stdout: "", stderr: `${name}\n` };
     }
-    throw new UsageError(`Unknown command: ${command}. Use check, label, epc, bulk, test-sheet or serve (gs1ls --help).`);
+    throw new UsageError(`Unknown command: ${command}. Use check, label, epc, bulk, test-sheet, print or serve (gs1ls --help).`);
   } catch (error) {
     if (error instanceof InputError) return { status: 1, stdout: "", stderr: `${lang.tm(error.message)}\n` };
     const message = error instanceof Error ? error.message : String(error);

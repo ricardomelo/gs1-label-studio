@@ -7,6 +7,16 @@ import { GcpError, InputError, parseGcpTable, type HriFont, type SyntaxEngine } 
 import { bulkFile, checkData, epcData, epcZpl, makeLabel, UsageError, type BulkRequest, type EpcRequest, type LabelRequest } from "./commands.ts";
 import { language } from "./lang.ts";
 import { OPENAPI } from "./openapi.ts";
+import { PrinterError, printerAddress, sendToPrinter } from "./print.ts";
+
+/** The studio's published site, whose pages may call the API from a browser and print through it (ADR 0011). */
+export const STUDIO_ORIGIN = "https://ricardomelo.github.io";
+
+/** Whether a browser's page at this origin may call the API: the studio's site, a development server on this machine, or one named. */
+export function originAllowed(origin: string, named: readonly string[] = []): boolean {
+  if (origin === STUDIO_ORIGIN || named.some((o) => o.replace(/\/$/, "") === origin)) return true;
+  return /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin);
+}
 
 /** A request body larger than this is refused (413): a workbook of many thousand rows fits. */
 export const MAX_BODY = 32 * 1024 * 1024;
@@ -101,9 +111,30 @@ const sendJson = (response: ServerResponse, status: number, value: unknown, head
 const attachment = (name: string) => ({ "Content-Disposition": `attachment; filename="${name.replace(/["\\]/g, "_")}"` });
 
 /** The routes, over the engine and font loaded once. */
-export function apiHandler(engine: SyntaxEngine, font: HriFont, defaultLang?: string): (request: IncomingMessage, response: ServerResponse) => Promise<void> {
+export function apiHandler(engine: SyntaxEngine, font: HriFont, defaultLang?: string, origins: readonly string[] = [],
+  print: typeof sendToPrinter = sendToPrinter): (request: IncomingMessage, response: ServerResponse) => Promise<void> {
   return async (request, response) => {
     const url = new URL(request.url ?? "/", "http://localhost");
+    // A browser's page names its origin: an allowed one is answered with CORS headers (ADR 0011 decision 4)
+    const origin = request.headers.origin;
+    const allowed = origin !== undefined && originAllowed(origin, origins);
+    if (allowed) {
+      response.setHeader("Access-Control-Allow-Origin", origin);
+      response.setHeader("Vary", "Origin");
+      response.setHeader("Access-Control-Expose-Headers", "Content-Disposition, Content-Language, X-Rows, X-Generated, X-Left");
+    }
+    if (request.method === "OPTIONS") {
+      // The preflight a browser asks before a POST of JSON or of a file, and Chromium's before a public page reaches
+      // a local address (Private Network Access)
+      if (!allowed) return send(response, 403, "text/plain; charset=utf-8", "This origin may not call gs1ls serve: start it with --origin to allow it.\n");
+      response.writeHead(204, {
+        "Access-Control-Allow-Methods": "GET, POST",
+        "Access-Control-Allow-Headers": "Content-Type, Accept-Language",
+        "Access-Control-Max-Age": "600",
+        ...(request.headers["access-control-request-private-network"] ? { "Access-Control-Allow-Private-Network": "true" } : {}),
+      });
+      return void response.end();
+    }
     // The language of what is said about the data: the request's Accept-Language, else gs1ls serve's --lang
     // ("*", which fetch sends by default, or a language it does not speak, leaves it to --lang)
     const header = request.headers["accept-language"];
@@ -165,8 +196,19 @@ export function apiHandler(engine: SyntaxEngine, font: HriFont, defaultLang?: st
             ...attachment("labels.zip"), "X-Rows": String(out.rows), "X-Generated": String(out.generated), "X-Left": String(out.left),
           });
         }
+        case "POST /v1/print": {
+          // Printing reaches outside the machine: a browser's page may ask only from an allowed origin; a request
+          // without an Origin is a program's (ADR 0011 decision 4)
+          if (origin !== undefined && !allowed) throw new HttpError(403, `A page at ${origin} may not print through gs1ls serve: start it with --origin ${origin} to allow it.`);
+          const printer = string(url.searchParams.get("printer") ?? undefined, "printer");
+          if (!printer) throw new UsageError("printer is the printer's host name or IP address, with :port when it is not 9100 (?printer=192.168.1.50).");
+          const address = printerAddress(printer);
+          const file = await body(request);
+          await print(address, file);
+          return sendJson(response, 200, { printer: `${address.host.includes(":") ? `[${address.host}]` : address.host}:${address.port}`, bytes: file.length });
+        }
         default:
-          if (["/v1/openapi.json", "/v1/check", "/v1/label", "/v1/epc", "/v1/bulk"].includes(url.pathname.replace(/\/$/, ""))) {
+          if (["/v1/openapi.json", "/v1/check", "/v1/label", "/v1/epc", "/v1/bulk", "/v1/print"].includes(url.pathname.replace(/\/$/, ""))) {
             throw new HttpError(405, `${request.method} is not allowed here.`);
           }
           throw new HttpError(404, `No such route: ${url.pathname}. See /v1/openapi.json.`);
@@ -175,6 +217,7 @@ export function apiHandler(engine: SyntaxEngine, font: HriFont, defaultLang?: st
       const message = error instanceof Error ? error.message : String(error);
       // A usage error is the request's (400), data the GS1 rules refuse 422, anything else the server's (500)
       const status = error instanceof HttpError ? error.status
+        : error instanceof PrinterError ? (error.timedOut ? 504 : 502)
         : error instanceof UsageError || error instanceof GcpError ? 400
         : error instanceof InputError ? 422 : 500;
       sendJson(response, status, { error: status === 422 ? lang.tm(message) : message }, { "Content-Language": lang.locale });
@@ -183,8 +226,9 @@ export function apiHandler(engine: SyntaxEngine, font: HriFont, defaultLang?: st
 }
 
 /** The API listening: on 127.0.0.1 unless `host` says otherwise; port 0 takes a free one (the tests). */
-export function serve(engine: SyntaxEngine, font: HriFont, options: { host?: string; port?: number; lang?: string } = {}): Promise<Server> {
-  const handle = apiHandler(engine, font, options.lang);
+export function serve(engine: SyntaxEngine, font: HriFont,
+  options: { host?: string; port?: number; lang?: string; origins?: readonly string[]; print?: typeof sendToPrinter } = {}): Promise<Server> {
+  const handle = apiHandler(engine, font, options.lang, options.origins, options.print);
   const server = createServer((request, response) => void handle(request, response));
   return new Promise((resolve, reject) => {
     server.once("error", reject);

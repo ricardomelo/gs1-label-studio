@@ -57,6 +57,7 @@ being tested: <https://ricardomelo.github.io/gs1-label-studio/develop/>.
 | [ADR 0007](adr/0007-check-studio.md) | a studio that checks what it is given: its scope and what stays out, one reading record whatever the way in, the symbol's bytes and identifier rather than text, what the decoder cannot read measured, the logic in the core and no server |
 | [ADR 0008](adr/0008-rfid-studio.md) | a studio of its own for RFID: what exists, three options from the ideation round and the one taken, the tag's memory and printing in the core, ZPL's RFID commands only as far as a test proves, nothing pretending to touch a UHF tag |
 | [ADR 0009](adr/0009-command-line-and-local-api.md) | a command line, `gs1ls`, and a local HTTP API from the same core: three options and the one taken, the commands as thin layers over the core, the API on 127.0.0.1 with no authentication, every output read back |
+| [ADR 0011](adr/0011-direct-printing.md) | direct printing: a USB printer from the browser through WebUSB, a network printer through `gs1ls print` and `gs1ls serve`, the bytes the download's, only the studio's pages printing through the local API |
 | [ADR 0010](adr/0010-releases-and-two-sites.md) | releases: main, the last release, at the site's root and develop, the work in progress, under `/develop/`; develop's storage and service worker kept apart; versions and the CHANGELOG cut by a script; a tag's GitHub release with `gs1ls`'s archive; the first release, 1.0.0 |
 
 The documentation is written in British English only.

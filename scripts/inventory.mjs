@@ -26,7 +26,7 @@ export const AREAS = [
   ["RFID, NFC and digital signatures", ["epc", "epcPlus", "epcChoices", "tagMemory", "tagChips", "rfid", "ndef", "sign"]],
   ["The Check Studio: a code read to be checked", ["reading", "faults", "check", "engine-map", "check-group", "check-studio", "camera", "frames", "camera-bench", "wedge", "group", "history", "pictures", "verified", "readings", "checkReport", "reports", "share", "sharing", "estimate", "estimates"]],
   ["The work saved on one's own computer and opened again", ["work", "opened", "lastwork"]],
-  ["The command line and the local API (gs1ls)", ["labelDesign", "cli", "epc-bulk", "serve", "lang"]],
+  ["The command line and the local API (gs1ls)", ["labelDesign", "cli", "epc-bulk", "serve", "print", "lang"]],
   ["The interface's languages: English, Brazilian Portuguese, Spanish, French, German, Italian", ["i18n", "translate"]],
   ["Releases: the last release at the site's root, develop under /develop/", ["release", "channel", "channels"]],
   ["The documents", ["docs"]],

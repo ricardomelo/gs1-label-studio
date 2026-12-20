@@ -38,7 +38,7 @@ export const OPENAPI = {
   info: {
     title: "GS1 Label Studio local API (gs1ls serve)",
     version: "1",
-    description: "GS1 Label Studio's checks, labels, bulk generation and RFID tags on this machine (ADR 0009). No authentication: keep it on 127.0.0.1 or behind the system's own gateway. What is said about the data (plain words, refusals, an EPC's reasons) follows the request's Accept-Language (en, pt-BR, es, fr, de, it), else gs1ls serve's --lang; codes, the catalogue's texts and the files made stay in English.",
+    description: "GS1 Label Studio's checks, labels, bulk generation, RFID tags and printing on this machine (ADR 0009, ADR 0011). No authentication: keep it on 127.0.0.1 or behind the system's own gateway. What is said about the data (plain words, refusals, an EPC's reasons) follows the request's Accept-Language (en, pt-BR, es, fr, de, it), else gs1ls serve's --lang; codes, the catalogue's texts and the files made stay in English.",
     license: { name: "Apache-2.0" },
   },
   paths: {
@@ -127,6 +127,22 @@ export const OPENAPI = {
           },
           ...refusals,
           413: { ...error, description: "A body larger than 32 MB" },
+        },
+      },
+    },
+    "/v1/print": {
+      post: {
+        summary: "A print file sent as it is to a network printer (raw printing, port 9100)",
+        description: "The body is the print file (ZPL, TSPL, EPL2, DPL, PPLA, PPLB), not changed. A browser's page may print only from the studio's site, localhost or an origin gs1ls serve was started with (--origin); a request without an Origin header is a program's and is allowed (ADR 0011).",
+        parameters: [query("printer", { type: "string", examples: ["192.168.1.50", "printer.local:9100"] }, "The printer's host name or IP address, with :port when it is not 9100")],
+        requestBody: { required: true, content: { "application/octet-stream": { schema: { type: "string", format: "binary" } }, "text/plain": { schema: { type: "string" } } } },
+        responses: {
+          200: { description: "Sent", content: { "application/json": { schema: { type: "object", properties: { printer: { type: "string" }, bytes: { type: "integer" } } } } } },
+          400: refusals[400],
+          403: { ...error, description: "A page at an origin not allowed to print" },
+          413: { ...error, description: "A body larger than 32 MB" },
+          502: { ...error, description: "The printer refused the connection or could not be reached" },
+          504: { ...error, description: "The printer did not answer in time" },
         },
       },
     },

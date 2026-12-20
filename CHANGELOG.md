@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- CLI: `gs1ls print <file|-> --printer host[:port]` and `gs1ls serve`'s `POST /v1/print?printer=…` send a print file
+  as it is to a network printer's raw port (9100 unless named); the API answers the studio's pages with CORS headers
+  and refuses printing to pages from other sites unless `--origin` names them (backlog 3.8 a, ADR 0011).
+
 ## 1.12.0 — 2026-12-20
 
 - Web, core, CLI: a verifier test sheet, at the Check Studio's foot and as `gs1ls test-sheet`: an A4 PDF with a 100 mm

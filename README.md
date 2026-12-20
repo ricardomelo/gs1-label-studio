@@ -523,7 +523,13 @@ Engine's releases (0.6, 8 November), then the crop marks 1.5 had left for later,
   (UCC/EAN Code 128, `q`), Data Matrix and QR code with a GS1 Digital Link URI, text in the internal fonts, the test
   label; rows and columns in tenths of a millimetre from the label's bottom left corner. GS1 DataMatrix (no FNC1 in the
   manual), other GS1-128 (Labelize draws neither `&G` nor `W1I`) and GS1 DataBar (`W1k` not drawn) refused*
-- 3.8 Direct printing: WebUSB, Zebra Browser Print; a local agent for network printers
+- 3.8 Direct printing: WebUSB, Zebra Browser Print; a local agent for network printers — *assessed 20 December 2026
+  (ADR 0011, option A of three under the owner's rule: USB through WebUSB in the page, a network printer through
+  `gs1ls`; Zebra Browser Print left until the owner asks, being Zebra's only and under Zebra's licence), split in a and
+  b. a done 20 December: `gs1ls print <file|-> --printer host[:port]` and `gs1ls serve`'s `POST /v1/print` send the
+  print file as it is to the printer's raw port (9100), byte for byte the download's; a page may print through the API
+  only from the studio's site, this machine or an `--origin` named (CORS and Chromium's private network preflight
+  answered); tested against a fake printer. b: the printer section's Send to printer, by USB or through `gs1ls serve`*
 - 3.9 Compatibility matrix from tests on physical printers
 
 **Phase 4 — labels**

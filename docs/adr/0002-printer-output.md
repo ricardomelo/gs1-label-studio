@@ -51,7 +51,7 @@ Facts that shape the design:
    parentheses) and below 2D symbols.
 6. **Delivery of the print file**: download (`.zpl`, `.prn`, `.txt`), copy to clipboard, and direct printing where the
    browser allows it — WebUSB (Chromium), Zebra Browser Print — and later a small local agent for network printers
-   (raw TCP 9100) and Windows shared printers.
+   (raw TCP 9100) and Windows shared printers. *Decided in [ADR 0011](0011-direct-printing.md) (20 December 2026).*
 7. **PDF at the exact label size** for every printer with a driver, and for laser sheets.
 8. **A compatibility matrix** (`docs/printers.md`, later): printer model, firmware, language, symbologies, result,
    date and who tested. It is the evidence behind "works with".

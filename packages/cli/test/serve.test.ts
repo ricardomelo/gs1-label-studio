@@ -113,7 +113,7 @@ describe("gs1ls serve", () => {
     const document = await (await fetch(`${base}/openapi.json`)).json();
     expect(document).toEqual(JSON.parse(JSON.stringify(OPENAPI)));
     expect(document.openapi).toBe("3.1.0");
-    expect(Object.keys(document.paths).sort()).toEqual(["/v1/bulk", "/v1/check", "/v1/epc", "/v1/label", "/v1/openapi.json"]);
+    expect(Object.keys(document.paths).sort()).toEqual(["/v1/bulk", "/v1/check", "/v1/epc", "/v1/label", "/v1/openapi.json", "/v1/print"]);
     const label = document.paths["/v1/label"].post.requestBody.content["application/json"].schema.properties;
     expect(label.format.enum).toEqual([...FORMATS]);
     const print = document.paths["/v1/bulk"].post.parameters.find((p: { name: string }) => p.name === "print");

@@ -9247,6 +9247,54 @@
    "area": "Exports and prepress: SVG, PNG, PDF, EPS, zip"
   },
   {
+   "program": "print",
+   "file": "packages/cli/test/print.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "the printer's address › is a host or IP address, port 9100 unless named, IPv6 in brackets",
+     "status": "passed"
+    },
+    {
+     "name": "gs1ls print › sends the file gs1ls label made, byte for byte",
+     "status": "passed"
+    },
+    {
+     "name": "gs1ls print › says when the printer refuses the connection, and what is missing",
+     "status": "passed"
+    },
+    {
+     "name": "gs1ls print › is done once the printer has the file, though the printer keeps its side open",
+     "status": "passed"
+    },
+    {
+     "name": "gs1ls print › gives up on a printer that stops taking the file",
+     "status": "passed"
+    },
+    {
+     "name": "POST /v1/print › sends the body to the printer as it is, for a program and for the studio's pages",
+     "status": "passed"
+    },
+    {
+     "name": "POST /v1/print › refuses a page from another site, and sends nothing",
+     "status": "passed"
+    },
+    {
+     "name": "POST /v1/print › answers the studio's preflight, Chromium's private network question included",
+     "status": "passed"
+    },
+    {
+     "name": "POST /v1/print › says when the printer refuses, does not answer, or is not named",
+     "status": "passed"
+    },
+    {
+     "name": "POST /v1/print › allows the studio's site, this machine's development servers and the origins named, nothing else",
+     "status": "passed"
+    }
+   ],
+   "area": "The command line and the local API (gs1ls)"
+  },
+  {
    "program": "printer",
    "file": "packages/core/test/printer.test.ts",
    "kind": "unit",
