@@ -126,6 +126,57 @@ export interface PdfPage {
   trim?: readonly [number, number, number, number];
   /** The page's resources, inside its Resources dictionary: a report's fonts (checkReport.ts); a label has none. */
   resources?: string;
+  /** The JPEG pictures the page draws by name (a report's pictures, backlog 8.12 c), each an image XObject. */
+  images?: readonly PdfImage[];
+}
+
+/** A JPEG picture as a PDF image, its bytes kept as they are (DCTDecode): the name the page's content draws it by. */
+export interface PdfImage {
+  name: string;
+  jpeg: Uint8Array;
+  width: number;
+  height: number;
+  /** 1 grey, 3 RGB, 4 CMYK (as Adobe's applications write it, inverted). */
+  components: number;
+}
+
+/** A JPEG's size in pixels and its colour components, read from its frame header; null when the bytes are not one. */
+export function jpegInfo(bytes: Uint8Array): { width: number; height: number; components: number } | null {
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+  let i = 2;
+  while (i + 3 < bytes.length) {
+    if (bytes[i] !== 0xff) return null;
+    const marker = bytes[i + 1]!;
+    if (marker === 0xff) {
+      i += 1; // a fill byte
+      continue;
+    }
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) {
+      i += 2; // no length
+      continue;
+    }
+    // The start of a frame: SOF0 to SOF15, but DHT (C4), JPG (C8) and DAC (CC)
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      if (i + 9 >= bytes.length) return null;
+      const height = (bytes[i + 5]! << 8) | bytes[i + 6]!;
+      const width = (bytes[i + 7]! << 8) | bytes[i + 8]!;
+      const components = bytes[i + 9]!;
+      return width > 0 && height > 0 && [1, 3, 4].includes(components) ? { width, height, components } : null;
+    }
+    if (marker === 0xd9 || marker === 0xda) return null; // the end, or the scan, before any frame
+    i += 2 + ((bytes[i + 2]! << 8) | bytes[i + 3]!);
+  }
+  return null;
+}
+
+/** An image XObject's dictionary and stream, its JPEG kept as it is. */
+function imageObject(image: PdfImage): Uint8Array[] {
+  const space = image.components === 1 ? "/DeviceGray" : image.components === 4 ? "/DeviceCMYK /Decode [1 0 1 0 1 0 1 0]" : "/DeviceRGB";
+  return [
+    latin1(`<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace ${space} /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.jpeg.length} >>\nstream\n`),
+    image.jpeg,
+    latin1("\nendstream"),
+  ];
 }
 
 /**
@@ -136,6 +187,9 @@ export interface PdfPage {
 export async function pdfDocument(pages: readonly PdfPage[], title: string): Promise<Uint8Array<ArrayBuffer>> {
   const ascii = latin1; // the structure is ASCII
   const kids = pages.map((_, i) => `${3 + 2 * i} 0 R`).join(" ");
+  // The pictures follow the pages, each its own object, numbered before the pages that draw them are written
+  let next = 3 + 2 * pages.length;
+  const numbers = pages.map((page) => (page.images ?? []).map(() => next++));
   const objects: Uint8Array[][] = [
     [ascii("<< /Type /Catalog /Pages 2 0 R >>")],
     [ascii(`<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`)],
@@ -146,11 +200,14 @@ export async function pdfDocument(pages: readonly PdfPage[], title: string): Pro
       ? `[${[page.trim[0], page.trim[1], page.trim[0] + page.trim[2], page.trim[1] + page.trim[3]].map((v) => pyFixed(v, 3)).join(" ")}]`
       : "";
     const boxes = box ? ` /TrimBox ${box} /BleedBox ${box}` : "";
+    const images = (page.images ?? []).map((image, k) => `/${image.name} ${numbers[i]![k]} 0 R`).join(" ");
+    const resources = [page.resources, images && `/XObject << ${images} >>`].filter(Boolean).join(" ");
     objects.push(
-      [ascii(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pyFixed(page.width, 3)} ${pyFixed(page.height, 3)}]${boxes} /Contents ${4 + 2 * i} 0 R /Resources ${page.resources ? `<< ${page.resources} >>` : "<< >>"} >>`)],
+      [ascii(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pyFixed(page.width, 3)} ${pyFixed(page.height, 3)}]${boxes} /Contents ${4 + 2 * i} 0 R /Resources ${resources ? `<< ${resources} >>` : "<< >>"} >>`)],
       [ascii(`<< /Length ${stream.length} /Filter /FlateDecode >>\nstream\n`), stream, ascii("\nendstream")],
     );
   }
+  for (const page of pages) for (const image of page.images ?? []) objects.push(imageObject(image));
   objects.push([latin1(`<< /Title ${pdfText(title)} /Producer (${PRODUCER}) >>`)]);
   const parts: Uint8Array[] = [Uint8Array.from([...ascii("%PDF-1.4\n%"), 0xe2, 0xe3, 0xcf, 0xd3, 0x0a])];
   let length = parts[0]!.length;

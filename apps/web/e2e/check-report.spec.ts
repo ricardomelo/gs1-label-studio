@@ -130,3 +130,32 @@ test("an item's report: the matrix of the codes compared", async ({ page }) => {
   expect(text).toContain("09506000134369");
   expect(text).toContain("J1");
 });
+
+test("the report and the history's ZIP carry the pictures of the item (8.12 c)", async ({ page }) => {
+  await page.goto("/#/check");
+  const fixture = (file: string) => new URL(`fixtures/${file}`, import.meta.url).pathname;
+  // Without pictures: no picture in the report, and no ZIP offered
+  await scan(page, "]d20109506000134352");
+  await expect(items(page)).toHaveCount(1);
+  const plain = await downloaded(page, () => studio(page).getByRole("button", { name: "Report (PDF)", exact: true }).click());
+  expect(plain.bytes.toString("latin1")).not.toContain("/Subtype /Image");
+  await expect(history(page).getByRole("button", { name: "Pictures (ZIP)" })).toHaveCount(0);
+  // Kept: the picture it was read in and one added by hand, as JPEGs drawn as they are
+  await history(page).getByRole("checkbox", { name: "Keep the pictures" }).check();
+  await studio(page).getByRole("button", { name: "Picture", exact: true }).click();
+  await studio(page).getByLabel("Picture", { exact: true }).setInputFiles(fixture("ean13.svg"));
+  await expect(items(page)).toHaveCount(2);
+  const pics = studio(page).locator(".check-result .item-pictures");
+  await pics.getByLabel("Add a picture of the item").setInputFiles(fixture("gs1-datamatrix.svg"));
+  await expect(pics.locator("img")).toHaveCount(2);
+  const report = await downloaded(page, () => studio(page).getByRole("button", { name: "Report (PDF)", exact: true }).click());
+  const pdf = report.bytes.toString("latin1");
+  expect(pdf.match(/\/Subtype \/Image [^>]*\/Filter \/DCTDecode/g)).toHaveLength(2);
+  expect(pdf).toContain("/XObject << /Im1");
+  // The ZIP: readings.csv, and each picture named by its reading's row there and its key
+  const zip = await downloaded(page, () => history(page).getByRole("button", { name: "Pictures (ZIP)" }).click());
+  expect(zip.name).toBe("readings-pictures.zip");
+  const names = [...zip.bytes.toString("latin1").matchAll(/PK\x01\x02[\s\S]{42}([\x20-\x7e]+?\.(?:csv|jpg))/g)].map((m) => m[1]);
+  expect(names).toEqual(["readings.csv", expect.stringMatching(/^pictures\/2-\d{14}-read\.jpg$/), expect.stringMatching(/^pictures\/2-\d{14}-1\.jpg$/)]);
+  await expect(history(page)).toContainText("2 readings exported, 2 pictures.");
+});

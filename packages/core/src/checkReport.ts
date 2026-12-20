@@ -1,4 +1,4 @@
-import { pdfDocument, type PdfPage } from "./pdf.ts";
+import { jpegInfo, pdfDocument, type PdfImage, type PdfPage } from "./pdf.ts";
 import { pyFixed } from "./pyformat.ts";
 
 // The Check Studio's reports as PDF (backlog 7.1 k; the check studio's project, section 7.3; ADR 0007 decision 17): one
@@ -19,8 +19,16 @@ export type ReportBlock =
   | { kind: "pairs"; rows: readonly (readonly [string, string])[] }
   /** A table: `widths` are the columns' shares of the line (equal when not given); `bold` marks cells (a matrix's differences). */
   | { kind: "table"; head: readonly string[]; rows: readonly (readonly string[])[]; widths?: readonly number[]; bold?: readonly (readonly boolean[])[]; mono?: readonly number[] }
+  /** Pictures side by side, each in a box of PICTURE_BOX with its caption under it (backlog 8.12 c); a JPEG only. */
+  | { kind: "pictures"; pictures: readonly ReportPicture[] }
   /** The next block starts a new page. */
   | { kind: "page-break" };
+
+/** A picture of a report: a JPEG's bytes, drawn as they are, and the words under it. */
+export interface ReportPicture {
+  jpeg: Uint8Array;
+  caption: string;
+}
 
 export interface ReportDocument {
   /** The document's title, in its properties. */
@@ -32,6 +40,8 @@ export interface ReportDocument {
 
 /** A4 in points, and the margins. */
 export const REPORT_PAGE = { width: 595.28, height: 841.89, margin: 48 } as const;
+/** The box a report's picture is fitted in, its shape kept, in points: three to a line of A4. */
+export const PICTURE_BOX = { width: 150, height: 112.5, gap: 12 } as const;
 
 type Font = "F1" | "F2" | "F3";
 const FONTS = "/Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> "
@@ -117,16 +127,24 @@ const LEADING = 1.3;
 
 /** The pages' content streams, laid out from the blocks. */
 export function reportPages(doc: ReportDocument): string[] {
+  return laidOut(doc).map((page) => page.content);
+}
+
+/** The report's pages: each one's content and the pictures it draws. */
+function laidOut(doc: ReportDocument): { content: string; images: PdfImage[] }[] {
   const { width, height, margin } = REPORT_PAGE;
   const line = width - 2 * margin;
   const bottom = margin + 18; // above the footer
   const pages: string[][] = [];
+  const images: PdfImage[][] = [];
   let ops: string[] = [];
   let y = 0;
+  let pictureCount = 0;
   const f = (v: number) => pyFixed(v, 2);
   const newPage = () => {
     ops = [];
     pages.push(ops);
+    images.push([]);
     y = height - margin;
   };
   const text = (x: number, baseline: number, content: string, font: Font, size: number) =>
@@ -217,6 +235,37 @@ export function reportPages(doc: ReportDocument): string[] {
         y -= 6;
         break;
       }
+      case "pictures": {
+        const { width: boxWidth, height: boxHeight, gap } = PICTURE_BOX;
+        const size = SIZES.small;
+        const perLine = Math.max(1, Math.floor((line + gap) / (boxWidth + gap)));
+        const shown = block.pictures.flatMap((p) => {
+          const info = jpegInfo(p.jpeg);
+          return info ? [{ ...p, ...info, caption: wrapText(p.caption, "F1", size, boxWidth).slice(0, 2) }] : [];
+        });
+        for (let start = 0; start < shown.length; start += perLine) {
+          const row = shown.slice(start, start + perLine);
+          const captionHeight = Math.max(0, ...row.map((p) => p.caption.length)) * size * LEADING;
+          room(boxHeight + captionHeight + 4);
+          const top = y;
+          row.forEach((p, k) => {
+            const scale = Math.min(boxWidth / p.width, boxHeight / p.height);
+            const w = p.width * scale;
+            const h = p.height * scale;
+            const x = margin + k * (boxWidth + gap);
+            const name = `Im${++pictureCount}`;
+            images[images.length - 1]!.push({ name, jpeg: p.jpeg, width: p.width, height: p.height, components: p.components });
+            // Drawn on the box's foot, so its caption sits right under it, with a thin frame
+            const foot = top - boxHeight;
+            ops.push(`q ${f(w)} 0 0 ${f(h)} ${f(x)} ${f(foot)} cm /${name} Do Q`);
+            ops.push(`0.6 G 0.4 w ${f(x)} ${f(foot)} ${f(w)} ${f(h)} re S`);
+            p.caption.forEach((l, i) => text(x, top - boxHeight - (i + 1) * size * LEADING + size * 0.25, l, "F1", size));
+          });
+          y = top - boxHeight - captionHeight - 4 - gap / 2;
+        }
+        y -= 3;
+        break;
+      }
       case "page-break":
         newPage();
         break;
@@ -230,12 +279,12 @@ export function reportPages(doc: ReportDocument): string[] {
       `BT /F1 ${f(SIZES.footer)} Tf ${f(margin)} ${f(foot)} Td ${pdfString(doc.footer)} Tj ET`,
       `BT /F1 ${f(SIZES.footer)} Tf ${f(width - margin - textWidth(number, "F1", SIZES.footer))} ${f(foot)} Td ${pdfString(number)} Tj ET`,
     ];
-    return ["0 g", ...page, ...footer].join("\n");
+    return { content: ["0 g", ...page, ...footer].join("\n"), images: images[i]! };
   });
 }
 
 /** The report as a PDF on A4 pages, its text in the standard fonts. */
 export async function reportPdf(doc: ReportDocument): Promise<Uint8Array<ArrayBuffer>> {
-  const pages: PdfPage[] = reportPages(doc).map((content) => ({ content, width: REPORT_PAGE.width, height: REPORT_PAGE.height, resources: FONTS }));
+  const pages: PdfPage[] = laidOut(doc).map(({ content, images }) => ({ content, width: REPORT_PAGE.width, height: REPORT_PAGE.height, resources: FONTS, images }));
   return pdfDocument(pages, doc.title);
 }

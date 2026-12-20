@@ -166,7 +166,15 @@ to put it right.
    the pictures is on; each is reduced as above and kept in the same store under the key [the reading's id, its
    number], the number one past the highest so never reused, and deleted with its own **Delete**, with its reading
    (every key from [id] to [id, Infinity]), by Delete the pictures or by Delete all (mock-up A of two; B, a button
-   *Pictures (n)* by the report, hid them behind one more press). Pictures in the report and the exports are 8.12 c.
+   *Pictures (n)* by the report, hid them behind one more press). *Amended 20 December 2026 (backlog 8.12 c):* the
+   pictures go where the reading goes: one reading's report has **Pictures of the item** after the simple view and
+   before the expert annex, three to a line in boxes of 150 by 112.5 points, each JPEG embedded as it was kept
+   (an image XObject with DCTDecode, its size and colour space read from its frame header by the core's `jpegInfo`;
+   what is not a JPEG is left out); the history's exports add **Pictures (ZIP)**, offered when a reading listed has a
+   picture: readings.csv with each picture named by its reading's row there and its key (`pictures/2-<key>-read.jpg`,
+   `pictures/2-<key>-1.jpg`). The session's and the item's reports and readings.json carry none, as a thousand
+   pictures would make the one too heavy to send and the other no longer a file to open on any device (mock-up A of
+   two; B, the pictures on a page of their own at the report's end, parted them from the result they show).
 17. **Reports are PDFs the core writes with the standard fonts; files are of what the history lists** (7.1 k, the
    project's sections 7.2 and 7.3, Q5, Q6 and Q9 as recommended). `checkReport.ts` lays out blocks the web builds
    (title, heading, paragraph, label and value lines, tables, page breaks) on A4 pages with Helvetica, Helvetica-Bold

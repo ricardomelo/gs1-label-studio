@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keptSize, nextAdded, pictureKey, PICTURE_SIDE } from "../src/pictures.ts";
+import { keptSize, nextAdded, pictureKey, pictureNames, PICTURE_SIDE } from "../src/pictures.ts";
 
 // The pictures of the codes checked (backlog 8.12 a): kept reduced, their longest side 1024 pixels, the shape kept.
 
@@ -30,5 +30,21 @@ describe("pictureKey and nextAdded", () => {
     expect(nextAdded([])).toBe(1);
     expect(nextAdded([2, 3])).toBe(4);
     expect(nextAdded([5, 1])).toBe(6);
+  });
+});
+
+describe("pictureNames", () => {
+  it("names a reading's pictures in the ZIP by its row in readings.csv and its key, the picture read in first", () => {
+    expect(pictureNames(3, "09506000134352", { picture: true, added: [2, 5] })).toEqual([
+      { name: "pictures/3-09506000134352-read.jpg" },
+      { added: 2, name: "pictures/3-09506000134352-2.jpg" },
+      { added: 5, name: "pictures/3-09506000134352-5.jpg" },
+    ]);
+  });
+
+  it("gives a key a file system takes, a reading without one a word, and nothing to a reading without pictures", () => {
+    expect(pictureNames(1, "ABC/12 3", { added: [1] })).toEqual([{ added: 1, name: "pictures/1-ABC-12-3-1.jpg" }]);
+    expect(pictureNames(7, null, { picture: true })).toEqual([{ name: "pictures/7-reading-read.jpg" }]);
+    expect(pictureNames(2, "x", {})).toEqual([]);
   });
 });

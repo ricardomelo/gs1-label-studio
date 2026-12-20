@@ -1,6 +1,6 @@
 import {
   bytesToHex, bytesToText, fault, RECORD_VERDICTS, recordVerdict, symbologyName, keyOf, type CheckedRecord, type CheckResult, type GroupKind, type GroupResult,
-  type Reading, type RecordVerdict, type ReportBlock, type ReportDocument, type SurveyCounts,
+  type Reading, type RecordVerdict, type ReportBlock, type ReportDocument, type ReportPicture, type SurveyCounts,
 } from "@gs1-label-studio/core";
 import { SIMPLE_TEXTS } from "./checkTexts.ts";
 import { B3_KEYBOARD, detailLines, NOT_CHECKED, readable, SEVERITIES, SOURCE_NAMES, VERDICTS } from "./checkWords.ts";
@@ -129,12 +129,16 @@ function expertBlocks(reading: Reading, result: CheckResult, releases: Releases)
   return blocks;
 }
 
-/** The report of one reading (section 7.3): the simple view, then the expert annex, in one or two pages. */
-export function readingReport(reading: Reading, result: CheckResult, environment: string | null, releases: Releases, now = new Date()): ReportDocument {
+/**
+ * The report of one reading (section 7.3): the simple view, the pictures of the item when it has some (backlog
+ * 8.12 c: the picture it was read in and those added by hand), then the expert annex.
+ */
+export function readingReport(reading: Reading, result: CheckResult, environment: string | null, releases: Releases, now = new Date(), pictures: readonly ReportPicture[] = []): ReportDocument {
+  const shown: ReportBlock[] = pictures.length ? [{ kind: "heading", text: t("Pictures of the item") }, { kind: "pictures", pictures }] : [];
   return {
     title: t("Check report"),
     footer: footer(releases, now),
-    blocks: [{ kind: "title", text: `${t("Check report")}: ${readingName(reading)}` }, ...simpleBlocks(reading, result, environment), ...expertBlocks(reading, result, releases)],
+    blocks: [{ kind: "title", text: `${t("Check report")}: ${readingName(reading)}` }, ...simpleBlocks(reading, result, environment), ...shown, ...expertBlocks(reading, result, releases)],
   };
 }
 

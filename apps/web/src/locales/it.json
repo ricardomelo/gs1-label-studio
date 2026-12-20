@@ -1608,5 +1608,7 @@
  "Picture {n} of the item": "Foto {n} dell’articolo",
  "Delete picture {n}": "Elimina la foto {n}",
  "Add a picture of the item": "Aggiungi una foto dell’articolo",
- "Its label, its pack, where it was found: kept reduced on this device with the reading.": "La sua etichetta, la confezione, dove è stato trovato: conservata ridotta su questo dispositivo con la lettura."
+ "Its label, its pack, where it was found: kept reduced on this device with the reading.": "La sua etichetta, la confezione, dove è stato trovato: conservata ridotta su questo dispositivo con la lettura.",
+ "Pictures (ZIP)": "Foto (ZIP)",
+ "{n} readings exported, {p} pictures.": "{n} letture esportate, {p} foto."
 }

@@ -4,6 +4,9 @@
 
 - Web: a Check Studio result shows *Pictures of the item*: the picture the code was read in and, while *Keep the
   pictures* is on, pictures of the item added by hand, kept with the reading on the device (backlog 8.12 b).
+- Web, core: a reading's PDF report shows its pictures after the result (the core embeds JPEGs as they are,
+  `jpegInfo`, `PICTURE_BOX`), and the history's exports add *Pictures (ZIP)*: readings.csv with each picture named by
+  its reading's row and key (backlog 8.12 c).
 
 ## 1.8.0 — 2026-12-19
 

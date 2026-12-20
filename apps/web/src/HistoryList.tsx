@@ -57,13 +57,15 @@ interface Props {
 }
 
 /** What the history exports (section 7.2 and 7.3). */
-export type ExportKind = "report" | "readings" | "findings" | "json";
+export type ExportKind = "report" | "readings" | "findings" | "json" | "pictures";
 
 const EXPORTS: readonly { kind: ExportKind; text: string }[] = [
   { kind: "report", text: en("Session report (PDF)") },
   { kind: "readings", text: en("Readings (CSV)") },
   { kind: "findings", text: en("Findings (CSV)") },
   { kind: "json", text: en("All the data (JSON)") },
+  /** Offered when a reading listed has pictures (8.12 c). */
+  { kind: "pictures", text: en("Pictures (ZIP)") },
 ];
 
 export function HistoryList({ entries, sessions, kept, off, onOff, session, onSession, verdictNow, releases, onOpen, onNoBarcode, onDelete, onDeleteAll, onExport, onImport, onShare, message, pictures, onPictures, onDeletePictures }: Props) {
@@ -161,7 +163,7 @@ export function HistoryList({ entries, sessions, kept, off, onOff, session, onSe
       <div className="history-export" role="group" aria-label={t("Export what is listed")}>
         <p className="hint">{t("Export what is listed ({n} readings): the report counts what the filters show.", { n: String(listed.length) })}</p>
         <div className="check-row">
-          {EXPORTS.map((e) => (
+          {EXPORTS.filter((e) => e.kind !== "pictures" || listed.some((l) => l.picture || l.added?.length)).map((e) => (
             <button key={e.kind} type="button" className="btn" disabled={!listed.length} onClick={() => run(e.kind)}>{t(e.text)}</button>
           ))}
           <ShareButton report

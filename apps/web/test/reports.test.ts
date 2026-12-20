@@ -37,6 +37,22 @@ describe("the report of one reading", () => {
   });
 });
 
+describe("the report of one reading with its pictures (8.12 c)", () => {
+  it("puts the pictures of the item after the simple view, before the expert annex, and none when there are none", () => {
+    const reading = text("]d20109506000134352");
+    const result = check(engine, reading, {});
+    const jpeg = Uint8Array.from([0xff, 0xd8]);
+    const doc = readingReport(reading, result, null, releases, new Date(), [{ jpeg, caption: "The picture it was read in" }]);
+    const kinds = doc.blocks.map((b) => (b.kind === "heading" ? b.text : b.kind));
+    const at = kinds.indexOf("Pictures of the item");
+    expect(at).toBeGreaterThan(kinds.indexOf("What was not checked"));
+    expect(kinds[at + 1]).toBe("pictures");
+    expect(at).toBeLessThan(kinds.indexOf("For experts"));
+    expect(doc.blocks[at + 1]).toEqual({ kind: "pictures", pictures: [{ jpeg, caption: "The picture it was read in" }] });
+    expect(readingReport(reading, result, null, releases).blocks.some((b) => b.kind === "pictures" || (b.kind === "heading" && b.text === "Pictures of the item"))).toBe(false);
+  });
+});
+
 describe("the report of an item", () => {
   it("has the matrix with the differing cells in bold, the group's faults and each code", () => {
     const a = text("]E09506000134352");

@@ -263,7 +263,7 @@ export {
 export { aidcRow, decodeEpcPlus, epcCarries, encodeEpcPlus, PLUS_KEYS, PRIORITISED_DATES, type DecodedEpcPlus, type EpcPlus, type EpcPlusElements, type EpcPlusOptions, type EpcPlusScheme } from "./epcPlus.ts";
 export { GcpError, gcpLengthOf, GcpTable, parseGcpTable } from "./gcp.ts";
 export { crc32, deflate } from "./deflate.ts";
-export { CMYK_BLACK, CMYK_BLACK_STROKE, CMYK_WHITE, CROP_MARKS, labelPdf, pdfContent, pdfDocument, type PdfPage } from "./pdf.ts";
+export { CMYK_BLACK, CMYK_BLACK_STROKE, CMYK_WHITE, CROP_MARKS, labelPdf, pdfContent, jpegInfo, pdfDocument, type PdfImage, type PdfPage } from "./pdf.ts";
 export { labelEps } from "./eps.ts";
 export { fillOutlines, labelPixels, labelPng, PNG_PIXELS_PER_MODULE, pngAt, pngDpi } from "./png.ts";
 export { fileName, labelReadme, labelZip, zipArchive } from "./zip.ts";
@@ -376,7 +376,7 @@ export {
   FINDINGS_COLUMNS, findingsCsv, KEY_AIS, keyOf, parseReadingsJson, READINGS_COLUMNS, READINGS_FORMAT, READINGS_VERSION, readingsCsv, readingsJson,
   RECORD_VERDICTS, recordVerdict, surveyCounts, symbologyName, type CheckedRecord, type ReadingRecord, type RecordVerdict, type SurveyCounts,
 } from "./readings.ts";
-export { REPORT_PAGE, reportPages, reportPdf, textWidth, winAnsiCode, wrapText, type ReportBlock, type ReportDocument } from "./checkReport.ts";
+export { PICTURE_BOX, REPORT_PAGE, reportPages, reportPdf, textWidth, winAnsiCode, wrapText, type ReportBlock, type ReportDocument, type ReportPicture } from "./checkReport.ts";
 export { distanceBetween, ESTIMATE_CODES, ESTIMATE_NOTE, estimateRules, measureSymbol, modulesAcross, RULER_MM, scaleFromWidth, type Pixels, type SizeEstimate } from "./estimate.ts";
 export { chipEpcLimit, LOCK_ACTIONS, reservedBank, type LockAction, type ReservedPassword, chipHolds, chipLayout, chipMisfit, chipName, chipsHolding, NFC_CHIPS, nfcChip, nfcMisfit, ndefLayout, UHF_CHIPS, uhfChip, type NdefLayout, type NfcChip, type UhfChip } from "./tagChips.ts";
 export { compareReadBack, crc16, EPC_MEMORY_LIMITS, epcBank, pcWord, readEpcBank, readPc, type BankRead, type BankWord, type EpcBank, type PcFields, type PcRead, type ReadComparison, type ReadDifference } from "./tagMemory.ts";

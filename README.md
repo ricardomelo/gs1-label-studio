@@ -1054,7 +1054,9 @@ no wholly new feature. Refinements, in this order: 8.3 and 8.8 (suspected bugs),
   picture kept with it, reduced to 1024 px as a JPEG (about 100 KB), shown small beside the reading, deleted with it;
   **Delete the pictures** for those kept before. b done 20 December 2026 (mock-up A of two): **Pictures of the item**
   under a result, the picture it was read in and pictures added by hand with **Add a picture of the item**, each kept
-  under [the reading's id, its number] and deleted on its own or with the reading. c left for a later session.*
+  under [the reading's id, its number] and deleted on its own or with the reading. c done 20 December 2026 (mock-up A
+  of two): a reading's report shows its pictures after the simple view, each JPEG embedded as kept (DCTDecode), and
+  **Pictures (ZIP)** among the history's exports saves readings.csv with each picture named by its row and key.*
 - 8.13 The RFID Studio by kind of tag (L; an assessment amending ADR 0008): UHF and NFC apart, each with its own
   information and requirements. UHF (Gen2): the banks a person writes — EPC, user memory, and the reserved bank's kill
   and access passwords with locking — and each bank's size from the chip chosen (common chips: 96 or 128 bits of EPC,

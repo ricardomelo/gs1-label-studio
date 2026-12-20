@@ -1,3 +1,6 @@
+import { fileName, type ReportPicture } from "@gs1-label-studio/core";
+import type { HistoryEntry } from "./history.ts";
+import { t } from "./i18n.ts";
 import { openDatabase } from "./keep.ts";
 import { stored } from "./channel.ts";
 
@@ -148,4 +151,28 @@ export function setKeepPictures(on: boolean) {
   } catch {
     // not remembered: it lasts for the visit
   }
+}
+
+/** Every picture of a reading kept, the picture it was read in first, each with the words a report puts under it (8.12 c). */
+export async function entryPictures(entry: Pick<HistoryEntry, "id" | "picture" | "added">): Promise<ReportPicture[]> {
+  const wanted: { added?: number; caption: string }[] = [
+    ...(entry.picture ? [{ caption: t("The picture it was read in") }] : []),
+    ...(entry.added ?? []).map((n) => ({ added: n, caption: t("Picture {n} of the item", { n: String(n) }) })),
+  ];
+  const found = await Promise.all(
+    wanted.map(async ({ added, caption }) => {
+      const blob = await loadPicture(entry.id, added);
+      return blob ? { jpeg: new Uint8Array(await blob.arrayBuffer()), caption } : null;
+    }),
+  );
+  return found.flatMap((p) => (p ? [p] : []));
+}
+
+/**
+ * The names of a reading's pictures in the history's ZIP (8.12 c): the reading's row in readings.csv, then its key's
+ * value, then "read" for the picture it was read in or the number of a picture added by hand.
+ */
+export function pictureNames(row: number, key: string | null, entry: Pick<HistoryEntry, "picture" | "added">): { added?: number; name: string }[] {
+  const stem = `${row}-${key ? fileName(key) : "reading"}`;
+  return [...(entry.picture ? [{ name: `pictures/${stem}-read.jpg` }] : []), ...(entry.added ?? []).map((n) => ({ added: n, name: `pictures/${stem}-${n}.jpg` }))];
 }

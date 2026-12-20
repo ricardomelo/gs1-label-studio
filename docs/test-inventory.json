@@ -1654,6 +1654,26 @@
     {
      "name": "the lines › encode WinAnsi: Latin-1, the Windows-1252 punctuation, and ? for the rest",
      "status": "passed"
+    },
+    {
+     "name": "jpegInfo › reads a JPEG's size and colour components from its frame header, baseline or progressive",
+     "status": "passed"
+    },
+    {
+     "name": "jpegInfo › refuses what is not a JPEG, or one cut before its frame",
+     "status": "passed"
+    },
+    {
+     "name": "a report's pictures › keeps each JPEG's bytes as they are, with its size and colour space",
+     "status": "passed"
+    },
+    {
+     "name": "a report's pictures › draws each picture in its box, its shape kept, where the layout puts it",
+     "status": "passed"
+    },
+    {
+     "name": "a report's pictures › puts three to a line, the fourth on the next, and leaves out what is not a JPEG",
+     "status": "passed"
     }
    ],
    "area": "The Check Studio: a code read to be checked"
@@ -9090,6 +9110,14 @@
     {
      "name": "pictureKey and nextAdded › numbers a picture added one past the highest, so a number deleted is not used again",
      "status": "passed"
+    },
+    {
+     "name": "pictureNames › names a reading's pictures in the ZIP by its row in readings.csv and its key, the picture read in first",
+     "status": "passed"
+    },
+    {
+     "name": "pictureNames › gives a key a file system takes, a reading without one a word, and nothing to a reading without pictures",
+     "status": "passed"
     }
    ],
    "area": "The Check Studio: a code read to be checked"
@@ -10185,6 +10213,10 @@
    "tests": [
     {
      "name": "the report of one reading › has the verdict, what the code says, each fault with what, where, why and fix, the print quality sentence and the expert annex, in two pages",
+     "status": "passed"
+    },
+    {
+     "name": "the report of one reading with its pictures (8.12 c) › puts the pictures of the item after the simple view, before the expert annex, and none when there are none",
      "status": "passed"
     },
     {
@@ -12187,6 +12219,15 @@
     },
     {
      "name": "an item's report: the matrix of the codes compared",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "the report and the history's ZIP carry the pictures of the item (8.12 c)",
      "status": "listed",
      "projects": [
       "desktop",

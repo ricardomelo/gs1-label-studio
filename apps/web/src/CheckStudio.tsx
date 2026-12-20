@@ -1,5 +1,5 @@
 import {
-  findingsCsv, parseReadingsJson, readingFromParam, readingParam, readingsCsv, readingsJson, reportPdf, surveyCounts, type CheckedRecord, type ReportDocument,
+  findingsCsv, parseReadingsJson, readingFromParam, readingParam, readingsCsv, readingsJson, reportPdf, surveyCounts, zipArchive, type CheckedRecord, type ReportDocument,
   bytesToHex, check, checkGroup, measureSymbol, epcSchemes, fault, formatDate, readingFromDecoder, readingFromText, SYNTAX_ENGINE, type CheckContext, type CheckResult,
   type Finding, type EpcScheme, type GroupKind, type GroupResult, type Reading, type SyntaxEngine, type Verdict,
 } from "@gs1-label-studio/core";
@@ -13,7 +13,7 @@ import {
 } from "./history.ts";
 import { HistoryList, type ExportKind } from "./HistoryList.tsx";
 import { verifiedByGs1 } from "./verified.ts";
-import { deleteAdded, deletePictures, keepPictures, nextAdded, savePicture, setKeepPictures, shrink, shrinkFile } from "./pictures.ts";
+import { deleteAdded, deletePictures, entryPictures, keepPictures, loadPicture, nextAdded, pictureNames, savePicture, setKeepPictures, shrink, shrinkFile } from "./pictures.ts";
 import { ItemPictures } from "./ItemPictures.tsx";
 import { download } from "./download.ts";
 import { itemReport, itemShareText, readingName, readingReport, readingShareText, sessionReport, sessionShareText } from "./reports.ts";
@@ -458,6 +458,22 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
     if (kind === "report") savePdf(sessionReport(title, records, surveyCounts(records), releases), "session-report.pdf");
     else if (kind === "readings") download("readings.csv", readingsCsv(records, delimiter), "text/csv;charset=utf-8");
     else if (kind === "findings") download("findings.csv", findingsCsv(records, delimiter), "text/csv;charset=utf-8");
+    else if (kind === "pictures") {
+      // The pictures of what is listed with readings.csv, each named by its reading's row there (8.12 c)
+      void (async () => {
+        const oldest = [...listed].reverse();
+        const files: { name: string; bytes: Uint8Array }[] = [{ name: "readings.csv", bytes: new TextEncoder().encode(readingsCsv(records, delimiter)) }];
+        for (const [i, e] of oldest.entries()) {
+          for (const { added, name } of pictureNames(i + 1, e.key?.value ?? null, e)) {
+            const blob = await loadPicture(e.id, added);
+            if (blob) files.push({ name, bytes: new Uint8Array(await blob.arrayBuffer()) });
+          }
+        }
+        download("readings-pictures.zip", await zipArchive(files), "application/zip");
+        setExportMessage(t("{n} readings exported, {p} pictures.", { n: String(records.length), p: String(files.length - 1) }));
+      })();
+      return;
+    }
     else download("readings.json", readingsJson(records), "application/json");
     setExportMessage(t("{n} readings exported.", { n: String(records.length) }));
   };
@@ -830,6 +846,10 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
     />
   );
 
+  /** The reading's report, with the pictures of the item kept with it (8.12 c). */
+  const reportWithPictures = async () =>
+    readingReport(reading, result, environment ?? null, releases, new Date(), shownEntry && !off ? await entryPictures(shownEntry) : []);
+
   const today = new Date(reading.at);
   const judged = result.findings.filter((f) => f.severity !== "not-assessed");
   const notAssessed = [...result.findings.filter((f) => f.severity === "not-assessed").map((f) => f.code), ...result.notChecked];
@@ -961,7 +981,7 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
         {view === "simple" ? simple : <>{another}<Expert result={result} reading={reading} environment={environment} /></>}
         {itemPictures}
         <div className="check-row check-report">
-          <button type="button" className="btn" onClick={() => savePdf(readingReport(reading, result, environment ?? null, releases), "check-report.pdf")}>
+          <button type="button" className="btn" onClick={() => void reportWithPictures().then((doc) => savePdf(doc, "check-report.pdf"))}>
             {t("Report (PDF)")}
           </button>
           <ShareButton report
@@ -973,7 +993,7 @@ export function CheckStudio({ engine, onMakeRight, params = {} }: Props) {
                 text: readingShareText(reading, result),
                 link,
                 linkTooLong: !link,
-                file: await pdfFile(readingReport(reading, result, environment ?? null, releases), "check-report.pdf"),
+                file: await pdfFile(await reportWithPictures(), "check-report.pdf"),
               };
             }}
           />

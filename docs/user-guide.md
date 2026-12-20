@@ -171,7 +171,9 @@ another studio. The installed app, which has no browser buttons, shows its own b
     **Delete the pictures** removes those kept before, the readings staying. Under a result, **Pictures of the item**
     shows the picture it was read in, larger (press it to see it whole), and, while Keep the pictures is on, **Add a
     picture of the item** keeps more pictures of it with the reading (its label, its pack, where it was found), each
-    with its own **Delete**. In a private window, or where the browser keeps nothing, the history lasts only for the visit and the
+    with its own **Delete**. A reading's **Report (PDF)** then shows its pictures after the result, and **Pictures
+    (ZIP)**, among the history's exports, saves the pictures of what is listed with readings.csv, each picture named
+    by its reading's row there and its key. In a private window, or where the browser keeps nothing, the history lasts only for the visit and the
     studio says so.
 
 ![The history: a session named, four readings, one with no barcode, one marked as carrying a serial number](images/guide/check-history.png)
