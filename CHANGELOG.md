@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.16.0 — 2026-12-21
+
 - Core, web: patients' wristbands as a wristband printer prints them: pages 25 mm across its head, everything turned a
   quarter, an adult's (25 × 150 mm), a child's (25 × 100 mm) and a newborn's (25 × 75 mm, with baby of (7259), the
   birth sequence (7258) and the date and time of birth (7251)); ZPL and TSPL print them, EPL2 and DPL say why they
