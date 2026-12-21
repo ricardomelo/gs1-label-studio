@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.17.0 — 2026-12-21
+
 - Core, web: **CPCL** for Zebra's portable printers (ZQ, QLn, RW, ZR): profiles at 203 dpi, 48, 72 and 104 mm wide,
   whose file prints EAN, UPC, ITF-14, GS1-128 for an SSCC, and the QR code and Data Matrix with a GS1 Digital Link URI,
   text, lines, boxes and images, checked in Labelize 1.14.0; what no test has read back (a GS1 DataMatrix, another
