@@ -835,6 +835,11 @@ a.studio:focus-visible { outline: 2px solid var(--focus, #1a73e8); outline-offse
 .direct-print { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 /* Copies and series (backlog 8.21): how many labels and what each carries, set apart above the buttons */
 .print-series { margin: 10px 0; padding-left: 10px; border-left: 3px solid var(--line); min-width: 0; }
+/* The print log (backlog 8.23): the last prints, each on two lines, the data in monospace and free to wrap */
+.print-log { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.print-log-list { margin: 6px 0; padding-left: 1.2em; font-size: 13px; }
+.print-log-list li { margin-bottom: 4px; }
+.print-log-list li span { display: block; overflow-wrap: anywhere; }
 .btn.danger { border-color: var(--error); color: var(--error); }
 /* On a phone the matrix is a card per detail, each code's value on its own line (mock-up B of 7.1 i): nothing scrolls sideways */
 @media (max-width: 700px) {

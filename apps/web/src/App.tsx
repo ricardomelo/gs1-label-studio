@@ -27,6 +27,7 @@ import {
   HriFont,
   identify,
   printFileBytes,
+  seriesIdentifications,
   seriesPrintFile,
   seriesProblem,
   type PrintSeries,
@@ -120,6 +121,7 @@ import { EPC_CHOICES, epcFor, EpcSection, useEpc, type EpcChoices } from "./EpcS
 import { bankOf, RfidEncodingCard, RfidMany, RfidPrinter, RfidTagCard, tagOf } from "./RfidStudio.tsx";
 import { SignSection } from "./SignSection.tsx";
 import { keepProfiles, keptProfiles, PrinterSection } from "./PrinterSection.tsx";
+import { logPrint, type PrintEntry } from "./printLog.ts";
 import { DEFAULT_STEM, openedSettings, savedSettings, START_SETTINGS } from "./work.ts";
 import { CHANNEL, stored, versionLabel } from "./channel.ts";
 import { keptWork, LAST_WORK, workKey, workSummary, workToKeep, type KeptWork } from "./lastwork.ts";
@@ -615,6 +617,7 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
       if (!out) return;
       download(out.name, out.file, printFileType(out.file));
       setFileError(null);
+      logged({ how: "downloaded", what: template ? "template" : "label", labels: 1, file: out.name, bytes: printFileBytes(out.file).length });
     } catch (error) {
       setFileError(tm(errorText(error)));
     }
@@ -657,6 +660,29 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
       setFileError(tm(errorText(error)));
       return null;
     }
+  }
+
+  /**
+   * The print log (backlog 8.23): a printer's file downloaded or sent, with the label's data (a series' first and last
+   * labels'), the printer's language, resolution and profile unless the printer it went to is named.
+   */
+  function logged(entry: Pick<PrintEntry, "how" | "what" | "labels" | "bytes"> & Partial<Pick<PrintEntry, "file" | "printer" | "data" | "last" | "language" | "dpi">> & { series?: PrintSeries }) {
+    let data = entry.data ?? checked.identified?.elementString ?? "";
+    let last = entry.last ?? "";
+    if (entry.series && entry.series.kind !== "copies" && engine) {
+      try {
+        const ids = seriesIdentifications(id, entry.series);
+        const stem = settings.stem.trim() || DEFAULT_STEM;
+        data = identify(engine, ids[0]!, stem).elementString;
+        last = ids.length > 1 ? identify(engine, ids.at(-1)!, stem).elementString : "";
+      } catch {
+        // The label's own data then
+      }
+    }
+    void logPrint({
+      how: entry.how, what: entry.what, labels: entry.labels, data, last, language: entry.language ?? language.name, dpi: entry.dpi ?? settings.dpi,
+      printer: entry.printer ?? profile.name, file: entry.file ?? "", bytes: entry.bytes,
+    });
   }
 
   /** The label as ZPL for the RFID Studio's printer (backlog 6.12 c), whatever language the printer's profile names. */
@@ -705,6 +731,7 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
       if (!out) return;
       download(out.name, out.file, printFileType(out.file));
       setFileError(null);
+      logged({ how: "downloaded", what: "test", labels: 1, file: out.name, bytes: printFileBytes(out.file).length });
     } catch (error) {
       setFileError(tm(errorText(error)));
     }
@@ -777,6 +804,15 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
       } else {
         const stem = source.replace(/\.[^.]+$/, "").replace(/[^\w-]+/g, "_") || "rows";
         download(`${stem}_labels.zip`, message.zip, "application/zip");
+        // A printer's file in the zip: the bulk run in the print log, its first and last labels' data
+        if (choice.zplDpi && message.generated) {
+          const made = only.filter((row) => row.identified && !row.skipped);
+          logged({
+            how: "downloaded", what: "bulk", labels: message.generated, file: `${stem}_labels.zip`, bytes: message.zip.length,
+            language: PRINTER_LANGUAGES[choice.printLanguage ?? language.id].name, dpi: choice.zplDpi,
+            data: made[0]?.identified?.elementString ?? "", last: made.length > 1 ? made.at(-1)!.identified!.elementString : "",
+          });
+        }
         setGenerated({
           result: (message.generated === 1 ? t("1 label generated") : t("{n} labels generated", { n: message.generated })) +
             (message.left ? (message.left === 1 ? t("; 1 row left out, with its reason in generated.csv.") : t("; {n} rows left out, each with its reason in generated.csv.", { n: message.left })) : "."),
@@ -1601,6 +1637,7 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
             canDownload={Boolean(view.svg)}
             printFile={directPrintFile}
             {...(bulk ? {} : { series: { key: id.key, value: id.value.trim(), file: directPrintSeries } })}
+            onSent={(sent) => logged(sent)}
           />
           }
         >

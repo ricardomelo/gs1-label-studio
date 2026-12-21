@@ -1168,7 +1168,12 @@ before its screen:
   such as LOT-{HHHH}-BR), the first number written in its base, the suffix held to set 82 and counted in AI (21)'s 20
   characters; capitals only, as people and scanners' keyboards confuse small letters more.*
 - 8.23 A local print log (M; review item 9): what was printed (downloaded or sent), when, how many copies, kept in
-  IndexedDB and exported as CSV; not 21 CFR Part 11 (no identity, no signature).
+  IndexedDB and exported as CSV; not 21 CFR Part 11 (no identity, no signature). — *done 20 December 2026: at the foot of the printer's
+  section (mock-up A of two, the entries on two lines rather than a wide table; B, a dialog with a search): the label's
+  and the test label's printer files and the ZPL template downloaded, Send to printer's label, test label, copies and
+  series, and a bulk run's printer file, each with its time, way, labels, first and last labels' element strings,
+  language, resolution, printer and file; the last five shown, newest first; kept in IndexedDB (10,000 at most, the
+  oldest dropped), as CSV, deleted on confirmation; the screen says it is no record under 21 CFR Part 11.*
 - 8.24 Two labels or two versions of a work compared (S to M; review item 8): two work files, their data, symbols and
   drawing side by side, the differences marked; local, no server.
 - 8.25 A finished label's PDF or image turned into the printer's file and sent (M; review item 7): rasterised to the

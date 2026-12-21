@@ -97,7 +97,7 @@ test("version 1 of the database is upgraded keeping what it held; Delete all lea
   await history(page).getByRole("button", { name: "Start a session" }).click();
   await expect(history(page)).toContainText("Session: Ward 3");
   const db = await stored(page);
-  expect([db.stores.sort(), db.readings, db.sessions, db.kept]).toEqual([["kept", "pictures", "readings", "sessions"], 1, 1, "the table"]);
+  expect([db.stores.sort(), db.readings, db.sessions, db.kept]).toEqual([["kept", "pictures", "prints", "readings", "sessions"], 1, 1, "the table"]);
   await history(page).getByRole("button", { name: "Delete all" }).click();
   await history(page).getByRole("button", { name: "Yes, delete all" }).click();
   await expect(items(page)).toHaveCount(0);

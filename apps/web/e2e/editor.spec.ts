@@ -2510,7 +2510,7 @@ test("a label of one's own: barcodes and text placed and moved, read back, expor
   // Deleting the selected element takes it off the page
   await on(page, "label");
   await page.locator(".design-list button", { hasText: "GS1-128" }).click();
-  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.locator(".caption")).toHaveText("A label of my own 150 × 90 mm · QR code (GS1 Digital Link)");
   // On a 100 mm label the QR code, at 112 mm, would print past the edge: refused; moved inside, the ZPL has the printer's
   // own commands, each element where the page puts it
@@ -3707,7 +3707,7 @@ test("a label of one's own: an element resized held within the label, never furt
   await expect(width).toHaveValue("45");
   await expect(handle).not.toHaveClass(/past/);
   // The QR code dragged far on: the largest size whose box, its text included, stays on the label, and no larger
-  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
   await page.locator(".design-list button", { hasText: "QR code" }).press("Enter");
   const size = page.locator("#el-size");
   await expect(size).toHaveValue("100");
@@ -4613,7 +4613,7 @@ test("the medical device's UDI template shows the UDI's element strings under it
   await page.fill("#el-x", "2");
   await page.fill("#el-y", "8");
   await expect(page.locator(".design-problems")).toContainText("Pictogram MD");
-  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(list).toHaveCount(4);
   // Printed as a box and its letters
   const [zpl] = await Promise.all([page.waitForEvent("download"), (await printFile(page, "ZPL (203 dpi)")).click()]);
@@ -4675,7 +4675,7 @@ test("+ Pictogram's arrow lists the pictograms by segment: the one chosen is add
   await page.selectOption("#el-pictogram", "sterile-r");
   await expect(chosen).toHaveText("▭ Pictogram STERILE R");
   await expect(page.locator(".designer")).toContainText("ISO 15223-1:2021, symbol 5.2.4: the letters in a frame, as the standard draws them.");
-  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
   // The two hourglasses side by side within the label, printed as images; the other pictograms as boxes and text
   await hourglasses.nth(0).press("Enter");
   await page.fill("#el-x", "30");

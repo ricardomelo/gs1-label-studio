@@ -1,5 +1,5 @@
 {
- "date": "2026-12-20",
+ "date": "2026-12-21",
  "skipped": 1,
  "programs": [
   {
@@ -9963,6 +9963,22 @@
    "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
   },
   {
+   "program": "printLog",
+   "file": "apps/web/test/printLog.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "the print log › is written as CSV oldest first, each way and kind in words, commas quoted",
+     "status": "passed"
+    },
+    {
+     "name": "the print log › drops the oldest entries past the limit, as many as are over",
+     "status": "passed"
+    }
+   ],
+   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
+  },
+  {
    "program": "printSeries",
    "file": "packages/core/test/printSeries.test.ts",
    "kind": "unit",
@@ -14160,6 +14176,41 @@
     },
     {
      "name": "the installed app opens on the icon with the name until the page is drawn; a browser's tab never shows it",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    }
+   ],
+   "area": "The editor in the browser (Playwright, desktop, phone and tablet)"
+  },
+  {
+   "program": "print-log",
+   "file": "apps/web/e2e/print-log.spec.ts",
+   "kind": "browser",
+   "tests": [
+    {
+     "name": "the label, the test label and a series are logged newest first, kept across visits, exported as CSV and deleted",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "a bulk run with a printer's file is logged with its first and last labels",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "past 10,000 prints the oldest is dropped as a new one is kept",
      "status": "listed",
      "projects": [
       "desktop",

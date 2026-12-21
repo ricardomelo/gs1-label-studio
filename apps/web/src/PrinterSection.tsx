@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { GENERIC_PROFILES, languageOf, PRINTER_LANGUAGES, profileProblem, type ModuleChoice, type PrinterLanguage, type PrinterProfile } from "@gs1-label-studio/core";
 import { PRINTER_TEXTS } from "./texts.ts";
 import { formatNumber, t, tm } from "./i18n.ts";
 import { stored } from "./channel.ts";
 import { DirectPrint, type SeriesSource } from "./DirectPrint.tsx";
+import { PrintLog } from "./PrintLog.tsx";
 
 // Printer profiles (backlog 3.1, mock-up A of two, 31 October 2026), above the EPC section: the printer the print files
 // are for — its language (ZPL, TSPL, EPL2, DPL, PPLA or PPLB; ADR 0002), resolution and print width —, the whole dots a module takes
@@ -51,9 +52,10 @@ interface Props {
   printFile: (kind: "label" | "test") => Uint8Array | null;
   /** Copies and series on Send to printer (backlog 8.21), for the code typed (not in bulk, whose rows are the series). */
   series?: SeriesSource;
+  onSent?: ComponentProps<typeof DirectPrint>["onSent"];
 }
 
-export function PrinterSection({ profiles, profile, onProfiles, onProfile, module, dots, onDots, range, widthProblem, onTestPrint, open, onOpen, onDownload, canDownload, printFile, series }: Props) {
+export function PrinterSection({ profiles, profile, onProfiles, onProfile, module, dots, onDots, range, widthProblem, onTestPrint, open, onOpen, onDownload, canDownload, printFile, series, onSent }: Props) {
   const [editing, setEditing] = useState<PrinterProfile | null>(null);
   const all = [...GENERIC_PROFILES, ...profiles];
   const own = profiles.some((p) => p.id === profile.id);
@@ -191,7 +193,8 @@ export function PrinterSection({ profiles, profile, onProfiles, onProfile, modul
         </button>
       </div>
       <p className="hint">{t(PRINTER_TEXTS.testPrint)}</p>
-      <DirectPrint file={printFile} canLabel={canDownload} canTest={Boolean(module) && !widthProblem} {...(series ? { series } : {})} />
+      <DirectPrint file={printFile} canLabel={canDownload} canTest={Boolean(module) && !widthProblem} {...(series ? { series } : {})} {...(onSent ? { onSent } : {})} />
+      <PrintLog />
     </details>
   );
 }

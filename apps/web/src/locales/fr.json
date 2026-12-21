@@ -1699,5 +1699,21 @@
  "The first number is written in the characters it counts in: {characters}.": "Le premier numéro s’écrit avec les caractères dans lesquels il compte : {characters}.",
  "Digits (0–9)": "Chiffres (0–9)",
  "Hexadecimal (0–9, A–F)": "Hexadécimal (0–9, A–F)",
- "Letters and digits (0–9, A–Z)": "Lettres et chiffres (0–9, A–Z)"
+ "Letters and digits (0–9, A–Z)": "Lettres et chiffres (0–9, A–Z)",
+ "1 print kept in this browser": "1 impression conservée dans ce navigateur",
+ "{n} prints kept in this browser": "{n} impressions conservées dans ce navigateur",
+ "{n} prints this visit: this browser keeps nothing": "{n} impressions pendant cette visite : ce navigateur ne conserve rien",
+ "Bulk run": "Lot",
+ "Copies": "Copies",
+ "Series": "Série",
+ "Test label": "Étiquette de test",
+ "Downloaded": "Téléchargé",
+ "Sent by USB": "Envoyé par USB",
+ "Sent over the network": "Envoyé par le réseau",
+ "Delete the log…": "Effacer le journal…",
+ "Delete the whole print log from this browser?": "Effacer tout le journal d’impression de ce navigateur ?",
+ "Download the log (CSV)": "Télécharger le journal (CSV)",
+ "Nothing printed yet.": "Rien d’imprimé pour l’instant.",
+ "Print log": "Journal d’impression",
+ "What was downloaded for a printer or sent to one, when, how many labels and with what data. It is no record under 21 CFR Part 11: it says neither who printed nor carries a signature.": "Ce qui a été téléchargé pour une imprimante ou envoyé à une imprimante, quand, combien d’étiquettes et avec quelles données. Ce n’est pas un enregistrement au sens du 21 CFR Part 11 : il ne dit pas qui a imprimé et ne porte pas de signature."
 }

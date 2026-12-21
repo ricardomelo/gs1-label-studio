@@ -1699,5 +1699,21 @@
  "The first number is written in the characters it counts in: {characters}.": "Die erste Nummer wird in den Zeichen geschrieben, in denen gezählt wird: {characters}.",
  "Digits (0–9)": "Ziffern (0–9)",
  "Hexadecimal (0–9, A–F)": "Hexadezimal (0–9, A–F)",
- "Letters and digits (0–9, A–Z)": "Buchstaben und Ziffern (0–9, A–Z)"
+ "Letters and digits (0–9, A–Z)": "Buchstaben und Ziffern (0–9, A–Z)",
+ "1 print kept in this browser": "1 Druck in diesem Browser gespeichert",
+ "{n} prints kept in this browser": "{n} Drucke in diesem Browser gespeichert",
+ "{n} prints this visit: this browser keeps nothing": "{n} Drucke bei diesem Besuch: dieser Browser speichert nichts",
+ "Bulk run": "Stapel",
+ "Copies": "Kopien",
+ "Series": "Serie",
+ "Test label": "Testetikett",
+ "Downloaded": "Heruntergeladen",
+ "Sent by USB": "Per USB gesendet",
+ "Sent over the network": "Über das Netzwerk gesendet",
+ "Delete the log…": "Protokoll löschen…",
+ "Delete the whole print log from this browser?": "Das gesamte Druckprotokoll aus diesem Browser löschen?",
+ "Download the log (CSV)": "Protokoll herunterladen (CSV)",
+ "Nothing printed yet.": "Noch nichts gedruckt.",
+ "Print log": "Druckprotokoll",
+ "What was downloaded for a printer or sent to one, when, how many labels and with what data. It is no record under 21 CFR Part 11: it says neither who printed nor carries a signature.": "Was für einen Drucker heruntergeladen oder an einen gesendet wurde, wann, wie viele Etiketten und mit welchen Daten. Es ist kein Protokoll im Sinne von 21 CFR Part 11: Es sagt weder, wer gedruckt hat, noch trägt es eine Signatur."
 }

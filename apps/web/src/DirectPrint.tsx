@@ -5,6 +5,7 @@ import { stored } from "./channel.ts";
 import { DirectPrintError, printNetwork, printUsb, webUsb } from "./directPrint.ts";
 import { MAX_PRINT_SERIES, serialNumber, serialText, seriesNext, sequenceValues, takesSerial, type PrintSeries, type Sequence, type SerialBase } from "@gs1-label-studio/core";
 import { BASES } from "./SequenceForm.tsx";
+import type { PrintHow, PrintWhat } from "./printLog.ts";
 
 // Send to printer (backlog 3.8 b, ADR 0011, mock-up A of two: a block in the printer's section with USB or Network
 // (gs1ls), the label and the test label; B, a split button Print now with a menu, left aside). The file is the one the
@@ -101,9 +102,11 @@ interface Props {
   canLabel: boolean;
   canTest: boolean;
   series?: SeriesSource;
+  /** Told what was sent, for the print log (backlog 8.23). */
+  onSent?: (sent: { how: PrintHow; what: PrintWhat; labels: number; printer: string; bytes: number; series?: PrintSeries }) => void;
 }
 
-export function DirectPrint({ file, canLabel, canTest, series: source }: Props) {
+export function DirectPrint({ file, canLabel, canTest, series: source, onSent }: Props) {
   const [settings, setSettings] = useState<Kept>(kept);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -179,6 +182,10 @@ export function DirectPrint({ file, canLabel, canTest, series: source }: Props) 
       const printer = settings.way === "usb"
         ? await printUsb(usb!, bytes, choose)
         : await printNetwork(settings.agent, settings.printer, bytes);
+      onSent?.({
+        how: settings.way, what: kind === "test" ? "test" : !many ? "label" : many.kind === "copies" ? "copies" : "series",
+        labels: many?.count ?? 1, printer, bytes: bytes.length, ...(many ? { series: many } : {}),
+      });
       if (many && many.kind !== "copies") {
         // The next series starts after this one's last number
         const kept = { ...nexts, [counter]: seriesNext(many as Sequence) };

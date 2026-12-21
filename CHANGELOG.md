@@ -9,6 +9,9 @@
 - Web, core: serial numbers count in hexadecimal (0–9, A–F) or in letters and digits (0–9, A–Z) as well as in digits,
   with a suffix after the number, in bulk's sequences and in Send to printer's series (`serialText`, `serialNumber`;
   backlog 8.22).
+- Web: a print log at the foot of the printer's section: each printer's file downloaded or sent to a printer, when,
+  how, how many labels and with what data, kept in this browser, the last five shown and the whole as CSV; it is no
+  record under 21 CFR Part 11 (backlog 8.23).
 
 ## 1.14.0 — 2026-12-20
 

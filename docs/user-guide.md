@@ -893,6 +893,14 @@ prints is what *Download* saves):
    or give it the WinUSB driver); *gs1ls serve did not answer* means it is not running; a printer that *refused the
    connection* has raw printing off or on another port.
 
+**Print log**, at the section's foot, keeps what was printed on this device: each printer's file downloaded (the
+label, the test label, the ZPL template, a bulk run's) or sent to a printer (the label, the test label, copies, a
+series), with when, how, how many labels, the first and last labels' data, the language, the resolution and the
+printer. The last five are shown, newest first, e.g. *20/12/2026 23:41 · Sent by USB · Series · 3 labels · ZPL 203 dpi
+· Zebra Technologies ZTC ZD421-203dpi ZPL*, the data on the line below. **Download the log (CSV)** gives the whole log
+(10,000 prints at most; the oldest are then dropped); **Delete the log…** deletes it once confirmed. It says neither
+who printed nor carries a signature: it is no record under 21 CFR Part 11.
+
 The way and the addresses are kept in this browser.
 
 ## 11. RFID and NFC (EPC), and NFC tags

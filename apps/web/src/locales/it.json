@@ -1699,5 +1699,21 @@
  "The first number is written in the characters it counts in: {characters}.": "Il primo numero si scrive con i caratteri in cui conta: {characters}.",
  "Digits (0–9)": "Cifre (0–9)",
  "Hexadecimal (0–9, A–F)": "Esadecimale (0–9, A–F)",
- "Letters and digits (0–9, A–Z)": "Lettere e cifre (0–9, A–Z)"
+ "Letters and digits (0–9, A–Z)": "Lettere e cifre (0–9, A–Z)",
+ "1 print kept in this browser": "1 stampa conservata in questo browser",
+ "{n} prints kept in this browser": "{n} stampe conservate in questo browser",
+ "{n} prints this visit: this browser keeps nothing": "{n} stampe in questa visita: questo browser non conserva nulla",
+ "Bulk run": "Lotto",
+ "Copies": "Copie",
+ "Series": "Serie",
+ "Test label": "Etichetta di prova",
+ "Downloaded": "Scaricato",
+ "Sent by USB": "Inviato via USB",
+ "Sent over the network": "Inviato in rete",
+ "Delete the log…": "Elimina il registro…",
+ "Delete the whole print log from this browser?": "Eliminare tutto il registro di stampa da questo browser?",
+ "Download the log (CSV)": "Scarica il registro (CSV)",
+ "Nothing printed yet.": "Ancora nulla stampato.",
+ "Print log": "Registro di stampa",
+ "What was downloaded for a printer or sent to one, when, how many labels and with what data. It is no record under 21 CFR Part 11: it says neither who printed nor carries a signature.": "Ciò che è stato scaricato per una stampante o inviato a una stampante, quando, quante etichette e con quali dati. Non è una registrazione ai sensi del 21 CFR Part 11: non dice chi ha stampato né porta una firma."
 }

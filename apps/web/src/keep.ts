@@ -7,10 +7,10 @@ import { stored } from "./channel.ts";
 const DATABASE = stored("gs1-label-studio");
 const STORE = "kept";
 /**
- * Version 2 (backlog 7.1 j) adds the history's stores, version 3 (8.12 a) the pictures of the codes checked; each
- * upgrade leaves the earlier stores and what they hold.
+ * Version 2 (backlog 7.1 j) adds the history's stores, version 3 (8.12 a) the pictures of the codes checked, version 4
+ * (8.23) the print log; each upgrade leaves the earlier stores and what they hold.
  */
-const VERSION = 3;
+const VERSION = 4;
 
 /** Opens the application's database, creating or upgrading its stores. */
 export function openDatabase(): Promise<IDBDatabase> {
@@ -22,6 +22,7 @@ export function openDatabase(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains("readings")) db.createObjectStore("readings", { keyPath: "id", autoIncrement: true });
       if (!db.objectStoreNames.contains("sessions")) db.createObjectStore("sessions", { keyPath: "id", autoIncrement: true });
       if (!db.objectStoreNames.contains("pictures")) db.createObjectStore("pictures");
+      if (!db.objectStoreNames.contains("prints")) db.createObjectStore("prints", { keyPath: "id", autoIncrement: true });
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
