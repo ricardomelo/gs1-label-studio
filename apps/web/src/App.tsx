@@ -123,6 +123,7 @@ import { SignSection } from "./SignSection.tsx";
 import { keepProfiles, keptProfiles, PrinterSection } from "./PrinterSection.tsx";
 import { logPrint, type PrintEntry } from "./printLog.ts";
 import { CompareSection } from "./CompareSection.tsx";
+import { readWebSheet, SheetError, sheetName, type WebSheet } from "./webSheet.ts";
 import { DEFAULT_STEM, openedSettings, savedSettings, START_SETTINGS } from "./work.ts";
 import { CHANNEL, stored, versionLabel } from "./channel.ts";
 import { keptWork, LAST_WORK, workKey, workSummary, workToKeep, type KeptWork } from "./lastwork.ts";
@@ -254,6 +255,8 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
   const [mode, setMode] = useState<"one" | "bulk">("one");
   const [dataTable, setDataTable] = useState<Table | null>(null);
   const [source, setSource] = useState("");
+  // The spreadsheet on the web the rows came from (backlog 8.26), read again before each run
+  const [webSheet, setWebSheet] = useState<WebSheet | null>(null);
   const [mapping, setMapping] = useState<ColumnMapping>([]);
   const [fixed, setFixed] = useState<FixedValue[]>([]);
   const [rowIndex, setRowIndex] = useState(0);
@@ -319,7 +322,8 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
   // What the steps after the first work from: the identification typed, or the row shown.
   const active: Identification = bulk ? (current?.id ?? id) : id;
 
-  function takeTable(next: Table, name: string) {
+  function takeTable(next: Table, name: string, web: WebSheet | null = null) {
+    setWebSheet(web);
     const kept = rememberedColumns(next.headers);
     setDataTable(next);
     setSource(name);
@@ -784,6 +788,36 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
     ...(skipped.has(index) ? { skipped: true } : {}), cells: cellsOf(index),
   }));
   const readyRows = batchRows.filter((row) => row.identified && !row.skipped);
+  /** A spreadsheet on the web read as the rows (backlog 8.26). */
+  async function takeWebSheet(given: string) {
+    try {
+      const { sheet, table } = await readWebSheet(given);
+      takeTable(table, sheetName(sheet.address), sheet);
+    } catch (error) {
+      setTableError(error instanceof SheetError ? t(error.message, error.params) : tm(errorText(error)));
+    }
+  }
+  /**
+   * A run from a spreadsheet on the web reads it again first (backlog 8.26): the same rows, the run goes on; other
+   * rows, they are taken and the person checks them before running again; unreadable, nothing is made.
+   */
+  async function generateFresh(choice: GenerateChoice, only?: BatchRow[]) {
+    if (!webSheet) return generate(choice, only);
+    setGenerated({ result: t("Reading the spreadsheet again…"), error: null });
+    try {
+      const { sheet, table } = await readWebSheet(webSheet.given);
+      if (sheet.bytes !== webSheet.bytes) {
+        takeTable(table, sheetName(sheet.address), sheet);
+        setGenerated({ result: null, error: t("The spreadsheet changed since it was read: its {n} rows were read again. Check them and run again.", { n: table.rows.length }) });
+        return;
+      }
+    } catch (error) {
+      setGenerated({ result: null, error: error instanceof SheetError ? t(error.message, error.params) : tm(errorText(error)) });
+      return;
+    }
+    generate(choice, only);
+  }
+
   // Generated in a worker (backlog 2.5): the page stays usable, the progress shows, and Cancel ends the worker.
   const [worker, setWorker] = useState<Worker | null>(null);
   function generate(choice: GenerateChoice, only: BatchRow[] = batchRows) {
@@ -840,7 +874,7 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
       if (!tag?.bank) return { row: row.row, error: tag?.error ?? "No EPC" };
       return { ...row, rfid: zplRfidCommands(tag.bank, rfidFrom) };
     });
-    generate({ files: [], pattern: "{row}", pdf: false, zplDpi: settings.dpi, printLanguage: "zpl" }, tagged);
+    void generateFresh({ files: [], pattern: "{row}", pdf: false, zplDpi: settings.dpi, printLanguage: "zpl" }, tagged);
   }
   // The destination shown on a phone or a tablet (backlog 1.21, layout.ts); a computer shows them all. Each keeps
   // where it was scrolled to, as the tabs of phone apps do; a link to a part of another destination opens it.
@@ -1350,6 +1384,8 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
                   .then((bytes) => parseTableFile(new Uint8Array(bytes)))
                   .then((next) => takeTable(next, file.name), (error: unknown) => setTableError(tm(errorText(error))));
               }}
+              onAddress={takeWebSheet}
+              {...(webSheet ? { address: webSheet.given } : {})}
               onPaste={(text) => {
                 try {
                   takeTable(parseDelimited(text), t("Pasted rows"));
@@ -1610,7 +1646,7 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
                   progress={progress}
                   result={generated.result}
                   error={blocked ?? generated.error}
-                  onGenerate={generate}
+                  onGenerate={(choice) => void generateFresh(choice)}
                   onCancel={cancelGeneration}
                   languageName={language.name}
                 />

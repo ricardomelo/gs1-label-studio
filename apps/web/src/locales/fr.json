@@ -1761,5 +1761,14 @@
  "✓ The {n} barcodes read the same on the printer's dots: it can be printed.": "✓ Les {n} codes se lisent de même sur les points de l’imprimante : elle peut être imprimée.",
  "✓ the same": "✓ identique",
  "✗ not read": "✗ non lu",
- "draws a finished label's PDF": "dessine le PDF d’une étiquette finie"
+ "draws a finished label's PDF": "dessine le PDF d’une étiquette finie",
+ "Address (a Google Sheets spreadsheet or a CSV)": "Adresse (une feuille Google Sheets ou un CSV)",
+ "Read the spreadsheet": "Lire la feuille",
+ "Reading the spreadsheet again…": "Nouvelle lecture de la feuille…",
+ "The rows are fetched from that address, outside this computer, and read again before each run. A Google Sheets spreadsheet must be shared with anyone with the link or published to the web.": "Les lignes sont récupérées à cette adresse, hors de cet ordinateur, et relues avant chaque génération. Une feuille Google Sheets doit être partagée avec toute personne disposant du lien ou publiée sur le web.",
+ "The spreadsheet changed since it was read: its {n} rows were read again. Check them and run again.": "La feuille a changé depuis sa lecture : ses {n} lignes ont été relues. Vérifiez-les et relancez.",
+ "{address} answered {status}: is the address right, and the spreadsheet shared or published?": "{address} a répondu {status} : l’adresse est-elle juste, et la feuille partagée ou publiée ?",
+ "{address} could not be read ({reason}). A Google Sheets spreadsheet must be shared with anyone with the link or published to the web; another site must let other pages read it. Otherwise download it as CSV and choose the file.": "{address} n’a pas pu être lu ({reason}). Une feuille Google Sheets doit être partagée avec toute personne disposant du lien ou publiée sur le web ; un autre site doit laisser d’autres pages le lire. Sinon, téléchargez-la en CSV et choisissez le fichier.",
+ "{address} gave a web page, not the rows: share the spreadsheet with anyone with the link, or publish it to the web as CSV.": "{address} a renvoyé une page web, pas les lignes : partagez la feuille avec toute personne disposant du lien, ou publiez-la sur le web en CSV.",
+ "…or a spreadsheet on the web": "…ou une feuille sur le web"
 }

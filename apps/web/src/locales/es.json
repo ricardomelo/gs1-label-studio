@@ -1761,5 +1761,14 @@
  "✓ The {n} barcodes read the same on the printer's dots: it can be printed.": "✓ Los {n} códigos se leen igual en los puntos de la impresora: se puede imprimir.",
  "✓ the same": "✓ igual",
  "✗ not read": "✗ no leído",
- "draws a finished label's PDF": "dibuja el PDF de una etiqueta terminada"
+ "draws a finished label's PDF": "dibuja el PDF de una etiqueta terminada",
+ "Address (a Google Sheets spreadsheet or a CSV)": "Dirección (una hoja de Google Sheets o un CSV)",
+ "Read the spreadsheet": "Leer la hoja",
+ "Reading the spreadsheet again…": "Leyendo la hoja de nuevo…",
+ "The rows are fetched from that address, outside this computer, and read again before each run. A Google Sheets spreadsheet must be shared with anyone with the link or published to the web.": "Las filas se obtienen de esa dirección, fuera de este ordenador, y se leen de nuevo antes de cada generación. Una hoja de Google Sheets debe estar compartida con cualquier persona con el enlace o publicada en la web.",
+ "The spreadsheet changed since it was read: its {n} rows were read again. Check them and run again.": "La hoja cambió desde que se leyó: sus {n} filas se leyeron de nuevo. Revíselas y genere de nuevo.",
+ "{address} answered {status}: is the address right, and the spreadsheet shared or published?": "{address} respondió {status}: ¿la dirección es correcta y la hoja está compartida o publicada?",
+ "{address} could not be read ({reason}). A Google Sheets spreadsheet must be shared with anyone with the link or published to the web; another site must let other pages read it. Otherwise download it as CSV and choose the file.": "{address} no se pudo leer ({reason}). Una hoja de Google Sheets debe estar compartida con cualquier persona con el enlace o publicada en la web; otro sitio debe permitir que otras páginas lo lean. Si no, descárguela como CSV y elija el archivo.",
+ "{address} gave a web page, not the rows: share the spreadsheet with anyone with the link, or publish it to the web as CSV.": "{address} devolvió una página web, no las filas: comparta la hoja con cualquier persona con el enlace o publíquela en la web como CSV.",
+ "…or a spreadsheet on the web": "…o una hoja en la web"
 }

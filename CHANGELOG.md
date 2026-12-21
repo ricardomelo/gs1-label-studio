@@ -18,6 +18,9 @@
 - Web, core: a finished label's PDF or image to the printer: laid on the printer's dots at its resolution, its barcodes
   read in the file and in the dots, and the printer's file downloaded or sent only when they read the same; a PDF is
   drawn by pdf.js, loaded only then (`finishedBitmap`, `finishedPrintFile`; backlog 8.25).
+- Web, core, CLI: a spreadsheet on the web as the bulk source: a Google Sheets spreadsheet's address (shared with
+  anyone with the link or published) or a CSV's, read again before each run; `gs1ls bulk` takes an address, and `-`
+  for rows piped in, such as a database's CSV export (`sheetAddress`; backlog 8.26).
 
 ## 1.14.0 — 2026-12-20
 

@@ -208,6 +208,14 @@ describe("the bundle Node runs", () => {
     expect(gs1ls("label", DATA, "--format", "gif").status).toBe(2);
   });
 
+  it("takes bulk's rows from standard input, as a database's CSV export piped in (backlog 8.26)", () => {
+    const out = spawnSync(process.execPath, [BUNDLE, "bulk", "-", "--files", "svg", "-o", "-"], {
+      encoding: "buffer", env, input: Buffer.from("GTIN,Batch\n09506000134376,B42\n09506000134352,L-7\n"),
+    });
+    expect([out.status, out.stderr.toString()]).toEqual([0, "2 of 2 rows generated\n"]);
+    expect(out.stdout.subarray(0, 2).toString("latin1")).toBe("PK");
+  });
+
   it("writes the verifier's test sheet as PDF or CSV, the core's (backlog 8.5)", async () => {
     const pdf = gs1ls("test-sheet", "-o", "-");
     expect([pdf.status, pdf.stderr.toString()]).toEqual([0, ""]);

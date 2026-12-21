@@ -1720,6 +1720,10 @@
      "status": "passed"
     },
     {
+     "name": "the bundle Node runs › takes bulk's rows from standard input, as a database's CSV export piped in (backlog 8.26)",
+     "status": "passed"
+    },
+    {
      "name": "the bundle Node runs › writes the verifier's test sheet as PDF or CSV, the core's (backlog 8.5)",
      "status": "passed"
     },
@@ -2941,6 +2945,10 @@
     },
     {
      "name": "gs1ls bulk › makes every row's label as the editor's bulk generation does, each read back, the row in error left out",
+     "status": "passed"
+    },
+    {
+     "name": "gs1ls bulk › reads the rows from an address at each run, or from standard input, and says what the address answered",
      "status": "passed"
     },
     {
@@ -11003,6 +11011,26 @@
    "area": "The Check Studio: a code read to be checked"
   },
   {
+   "program": "sheetAddress",
+   "file": "packages/core/test/sheetAddress.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "a spreadsheet's address › turns a Google Sheets spreadsheet's address into its CSV's, its tab kept",
+     "status": "passed"
+    },
+    {
+     "name": "a spreadsheet's address › turns a spreadsheet published to the web into its CSV, one tab when named",
+     "status": "passed"
+    },
+    {
+     "name": "a spreadsheet's address › takes another https address as it is and refuses the rest",
+     "status": "passed"
+    }
+   ],
+   "area": "In bulk: rows, the report, sequences, generation"
+  },
+  {
    "program": "sheetCompare",
    "file": "packages/core/test/sheetCompare.test.ts",
    "kind": "unit",
@@ -14501,6 +14529,32 @@
     },
     {
      "name": "the installed application offers each studio as a shortcut",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    }
+   ],
+   "area": "The editor in the browser (Playwright, desktop, phone and tablet)"
+  },
+  {
+   "program": "web-sheet",
+   "file": "apps/web/e2e/web-sheet.spec.ts",
+   "kind": "browser",
+   "tests": [
+    {
+     "name": "a Google Sheets spreadsheet's rows, read again before each run",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "an address that cannot be read, answers an error or gives a web page is said; http is refused",
      "status": "listed",
      "projects": [
       "desktop",

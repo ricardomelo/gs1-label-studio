@@ -1761,5 +1761,14 @@
  "✓ The {n} barcodes read the same on the printer's dots: it can be printed.": "✓ Die {n} Codes lesen sich auf den Punkten des Druckers gleich: Es kann gedruckt werden.",
  "✓ the same": "✓ gleich",
  "✗ not read": "✗ nicht gelesen",
- "draws a finished label's PDF": "zeichnet das PDF eines fertigen Etiketts"
+ "draws a finished label's PDF": "zeichnet das PDF eines fertigen Etiketts",
+ "Address (a Google Sheets spreadsheet or a CSV)": "Adresse (eine Google-Tabelle oder eine CSV)",
+ "Read the spreadsheet": "Tabelle lesen",
+ "Reading the spreadsheet again…": "Tabelle wird erneut gelesen…",
+ "The rows are fetched from that address, outside this computer, and read again before each run. A Google Sheets spreadsheet must be shared with anyone with the link or published to the web.": "Die Zeilen werden von dieser Adresse geholt, außerhalb dieses Computers, und vor jedem Lauf erneut gelesen. Eine Google-Tabelle muss für alle mit dem Link freigegeben oder im Web veröffentlicht sein.",
+ "The spreadsheet changed since it was read: its {n} rows were read again. Check them and run again.": "Die Tabelle hat sich seit dem Lesen geändert: ihre {n} Zeilen wurden erneut gelesen. Prüfen Sie sie und starten Sie erneut.",
+ "{address} answered {status}: is the address right, and the spreadsheet shared or published?": "{address} antwortete {status}: Stimmt die Adresse, und ist die Tabelle freigegeben oder veröffentlicht?",
+ "{address} could not be read ({reason}). A Google Sheets spreadsheet must be shared with anyone with the link or published to the web; another site must let other pages read it. Otherwise download it as CSV and choose the file.": "{address} konnte nicht gelesen werden ({reason}). Eine Google-Tabelle muss für alle mit dem Link freigegeben oder im Web veröffentlicht sein; eine andere Website muss anderen Seiten das Lesen erlauben. Sonst laden Sie sie als CSV herunter und wählen die Datei.",
+ "{address} gave a web page, not the rows: share the spreadsheet with anyone with the link, or publish it to the web as CSV.": "{address} lieferte eine Webseite, nicht die Zeilen: Geben Sie die Tabelle für alle mit dem Link frei oder veröffentlichen Sie sie im Web als CSV.",
+ "…or a spreadsheet on the web": "…oder eine Tabelle im Web"
 }

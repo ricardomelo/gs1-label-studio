@@ -1761,5 +1761,14 @@
  "✓ The {n} barcodes read the same on the printer's dots: it can be printed.": "✓ Os {n} códigos leem igual nos pontos da impressora: pode ser impressa.",
  "✓ the same": "✓ igual",
  "✗ not read": "✗ não lido",
- "draws a finished label's PDF": "desenha o PDF de uma etiqueta pronta"
+ "draws a finished label's PDF": "desenha o PDF de uma etiqueta pronta",
+ "Address (a Google Sheets spreadsheet or a CSV)": "Endereço (uma planilha do Google Planilhas ou um CSV)",
+ "Read the spreadsheet": "Ler a planilha",
+ "Reading the spreadsheet again…": "Lendo a planilha de novo…",
+ "The rows are fetched from that address, outside this computer, and read again before each run. A Google Sheets spreadsheet must be shared with anyone with the link or published to the web.": "As linhas são buscadas nesse endereço, fora deste computador, e lidas de novo antes de cada geração. Uma planilha do Google Planilhas precisa estar compartilhada com qualquer pessoa com o link ou publicada na web.",
+ "The spreadsheet changed since it was read: its {n} rows were read again. Check them and run again.": "A planilha mudou desde que foi lida: suas {n} linhas foram lidas de novo. Confira-as e gere de novo.",
+ "{address} answered {status}: is the address right, and the spreadsheet shared or published?": "{address} respondeu {status}: o endereço está certo, e a planilha compartilhada ou publicada?",
+ "{address} could not be read ({reason}). A Google Sheets spreadsheet must be shared with anyone with the link or published to the web; another site must let other pages read it. Otherwise download it as CSV and choose the file.": "{address} não pôde ser lido ({reason}). Uma planilha do Google Planilhas precisa estar compartilhada com qualquer pessoa com o link ou publicada na web; outro site precisa permitir que outras páginas o leiam. Senão, baixe-a como CSV e escolha o arquivo.",
+ "{address} gave a web page, not the rows: share the spreadsheet with anyone with the link, or publish it to the web as CSV.": "{address} devolveu uma página da web, não as linhas: compartilhe a planilha com qualquer pessoa com o link ou publique-a na web como CSV.",
+ "…or a spreadsheet on the web": "…ou uma planilha na web"
 }

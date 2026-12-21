@@ -331,7 +331,7 @@ table.mapping th:nth-child(2) { width: 30%; }
 .other-keys .link { text-align: left; }
 
 /* In bulk, sequences made in the studio (backlog 2.3, mock-up A) */
-.sequence { border: 1px dashed var(--line); border-radius: 8px; padding: 10px; margin-top: 12px; text-align: left; }
+.sequence, .web-sheet { border: 1px dashed var(--line); border-radius: 8px; padding: 10px; margin-top: 12px; text-align: left; }
 .sequence-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
 .sequence-go { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 

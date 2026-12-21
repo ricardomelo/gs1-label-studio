@@ -39,6 +39,10 @@ interface Props {
   error: string | null;
   onFile: (file: File) => void;
   onPaste: (text: string) => void;
+  /** A spreadsheet on the web (backlog 8.26): its address, read; resolves when done. */
+  onAddress?: (address: string) => Promise<void>;
+  /** The address the rows were read from, when they came from the web. */
+  address?: string;
   /** A sequence made in the studio (backlog 2.3): rows of its own, or a column added to the rows loaded. */
   onSequence: (sequence: Sequence, as: "rows" | "column") => void;
   onMapping: (mapping: ColumnMapping) => void;
@@ -94,7 +98,7 @@ function AiSelect({ id, value, onChange, label, header }: {
 }
 
 export function BulkCard(props: Props) {
-  const { table, source, mapping, fixed, rows, error, onFile, onPaste, onSequence, onMapping, onFixed } = props;
+  const { table, source, mapping, fixed, rows, error, onFile, onPaste, onSequence, onMapping, onFixed, onAddress } = props;
   const [pasted, setPasted] = useState("");
   const [dragging, setDragging] = useState(false);
 
@@ -143,6 +147,7 @@ export function BulkCard(props: Props) {
         <button type="button" className="btn" disabled={!pasted.trim()} onClick={() => onPaste(pasted)}>
           {t("Use the pasted rows")}
         </button>
+        {onAddress && <WebSheetForm onAddress={onAddress} {...(props.address ? { address: props.address } : {})} />}
         <SequenceForm
           loaded={table?.rows.length ?? 0}
           onRows={(sequence) => onSequence(sequence, "rows")}
@@ -374,6 +379,36 @@ function Report({ table, mapping, fixed, rows, edits, skipped, onShow, onEdit, o
         </button>
       </div>
       <div className="hint">{t(BULK_TEXTS.report)}</div>
+    </div>
+  );
+}
+
+/**
+ * "…or a spreadsheet on the web" (backlog 8.26, mock-up A of two): a Google Sheets spreadsheet's address or a CSV's,
+ * read now and again before each run; the page says the rows are fetched from outside the computer.
+ */
+function WebSheetForm({ onAddress, address }: { onAddress: (address: string) => Promise<void>; address?: string }) {
+  const [given, setGiven] = useState(address ?? "");
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="web-sheet">
+      <b>{t("…or a spreadsheet on the web")}</b>
+      <div>
+        <label htmlFor="sheet-address">{t("Address (a Google Sheets spreadsheet or a CSV)")}</label>
+        <input id="sheet-address" className="mono" value={given} placeholder="https://docs.google.com/spreadsheets/d/…" spellCheck={false} autoComplete="off"
+          onChange={(e) => setGiven(e.target.value)} />
+      </div>
+      <div className="sequence-go">
+        <button type="button" className="btn" disabled={busy || !given.trim()} onClick={() => {
+          setBusy(true);
+          void onAddress(given).finally(() => setBusy(false));
+        }}>
+          {busy ? t("Reading…") : t("Read the spreadsheet")}
+        </button>
+      </div>
+      <p className="hint">
+        {t("The rows are fetched from that address, outside this computer, and read again before each run. A Google Sheets spreadsheet must be shared with anyone with the link or published to the web.")}
+      </p>
     </div>
   );
 }

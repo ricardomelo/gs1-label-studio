@@ -1088,7 +1088,15 @@ its preview steps through the rows.
 ![In bulk: drop a file, paste rows or make a sequence](images/guide/bulk-start.png)
 
 1. **Drop a CSV or Excel file**, **Choose a file**, or paste rows copied from a spreadsheet (the header row first) and
-   **Use the pasted rows**. CSV with comma, semicolon or tab; Excel's first worksheet (`.xlsx`).
+   **Use the pasted rows**. CSV with comma, semicolon or tab; Excel's first worksheet (`.xlsx`). Or, under **…or a
+   spreadsheet on the web**, give the **Address** of a Google Sheets spreadsheet (as the browser's address bar or
+   Share gives it, `https://docs.google.com/spreadsheets/d/…/edit#gid=0`, its tab kept) or of a CSV, and **Read the
+   spreadsheet**: the source reads *Google Sheets · 2 rows*. The rows are fetched from that address, so they come from
+   outside the computer; the spreadsheet must be shared with anyone with the link or published to the web (File,
+   Share, Publish to the web), and another site must let other pages read it, else download the CSV and choose the
+   file. Each run reads the spreadsheet again first: when its rows changed, they are taken and *The spreadsheet changed
+   since it was read: its 3 rows were read again. Check them and run again.* says so, and nothing is made until you run
+   again. A database's rows come in as a CSV its own tools export, or through `gs1ls bulk` (the integrators' guide).
 2. Each column's AI is guessed from its header — an AI (`(01)`, `(17) Expiry` always go to that AI), a GS1 data title,
    or a common word in English, Portuguese, Spanish, French, German or Italian (*Lote*, *Validade*, *Código de barras*,
    *Numéro de lot*, *Verfallsdatum*, *Scadenza*). Change it under **Goes

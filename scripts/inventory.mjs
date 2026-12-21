@@ -21,7 +21,7 @@ export const AREAS = [
   ["Where it is scanned: the assistant, the guided choice and the symbol specification tables", ["assistant", "guide", "specifications", "environments", "page-symbols"]],
   ["Symbols and the label's layout", ["layout", "labelsvg", "bars", "hriplace", "hriFormat", "uritext", "gs1128", "qrmode", "logistic", "design", "designSymbol", "templates", "place", "picture", "imagefile", "resize", "said", "guides", "pyformat"]],
   ["Exports and prepress: SVG, PNG, PDF, EPS, zip", ["render", "prepress", "roundtrip", "testSheet"]],
-  ["In bulk: rows, the report, sequences, generation", ["table", "bulk", "report", "sequence", "batch"]],
+  ["In bulk: rows, the report, sequences, generation", ["table", "bulk", "report", "sequence", "batch", "sheetAddress"]],
   ["Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB", ["dots", "printer", "zpl", "labelary", "printlangs", "argox", "directPrint", "zplRead", "printSeries", "printLog", "finishedLabel"]],
   ["RFID, NFC and digital signatures", ["epc", "epcPlus", "epcChoices", "tagMemory", "tagChips", "rfid", "ndef", "sign"]],
   ["The Check Studio: a code read to be checked", ["reading", "faults", "check", "engine-map", "check-group", "check-studio", "camera", "frames", "camera-bench", "wedge", "group", "history", "pictures", "verified", "readings", "checkReport", "reports", "share", "sharing", "estimate", "estimates", "sheetCompare"]],
@@ -30,7 +30,7 @@ export const AREAS = [
   ["The interface's languages: English, Brazilian Portuguese, Spanish, French, German, Italian", ["i18n", "translate"]],
   ["Releases: the last release at the site's root, develop under /develop/", ["release", "channel", "channels"]],
   ["The documents", ["docs"]],
-  ["The editor in the browser (Playwright, desktop, phone and tablet)", ["editor", "layouts", "tour", "routes", "studios", "check-result", "check-camera", "check-scan", "check-matrix", "check-history", "check-report", "check-share", "check-estimate", "rfid-studio", "direct-print", "check-printfile", "print-log", "finished-label"]],
+  ["The editor in the browser (Playwright, desktop, phone and tablet)", ["editor", "layouts", "tour", "routes", "studios", "check-result", "check-camera", "check-scan", "check-matrix", "check-history", "check-report", "check-share", "check-estimate", "rfid-studio", "direct-print", "check-printfile", "print-log", "finished-label", "web-sheet"]],
 ];
 
 const programOf = (file) => basename(file).replace(/\.(test|spec)\.tsx?$/, "");

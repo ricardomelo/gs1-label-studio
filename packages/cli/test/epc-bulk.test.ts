@@ -1,6 +1,8 @@
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { createRequire } from "node:module";
 import { Resvg } from "@resvg/resvg-js";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -127,6 +129,35 @@ describe("gs1ls bulk", () => {
     expect(await read(svgPng(files.get("Feijao_1001.svg")!))).toEqual(["]d2 (01)09506000134352(21)1001(10)B1"]);
     expect(await read(svgPng(files.get("Arroz_1002.svg")!))).toEqual(["]d2 (01)09506000134352(21)1002(10)B2"]);
     expect(text(files.get("generated.csv")!).split("\r\n")[3]).toBe("4,error,,,,3 digits entered; this identifier has 14.");
+  });
+
+  // An address (backlog 8.26): the rows fetched at each run, as the editor's spreadsheet on the web; standard input too
+  it("reads the rows from an address at each run, or from standard input, and says what the address answered", async () => {
+    let body = "GTIN,Batch\n09506000134376,B42\n";
+    let status = 200;
+    let type = "text/csv";
+    const server = createServer((_request, response) => {
+      response.writeHead(status, { "content-type": type });
+      response.end(body);
+    });
+    const port = await new Promise<number>((resolve) => server.listen(0, "127.0.0.1", () => resolve((server.address() as AddressInfo).port)));
+    try {
+      const url = `http://127.0.0.1:${port}/rows.csv`;
+      const one = await made(["bulk", url, "--files", "svg"]);
+      expect([one.status, one.stderr]).toEqual([0, "labels.zip\n1 of 1 rows generated\n"]);
+      body += "09506000134352,L-7\n";
+      expect((await made(["bulk", url, "--files", "svg"])).stderr).toBe("labels.zip\n2 of 2 rows generated\n");
+      status = 404;
+      expect(await run(["bulk", url])).toEqual({ status: 1, stdout: "", stderr: `${url} answered 404: is the address right, and the spreadsheet shared or published?\n` });
+      [status, type] = [200, "text/html"];
+      expect((await run(["bulk", url])).stderr).toBe(`${url} gave a web page, not the rows: share the spreadsheet with anyone with the link, or publish it to the web as CSV.\n`);
+    } finally {
+      server.close();
+    }
+    const closed = await run(["bulk", `http://127.0.0.1:${port}/rows.csv`]);
+    expect(closed.status).toBe(1);
+    expect(closed.stderr).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/rows\.csv could not be read: /);
+    expect((await run(["bulk", "https://docs.google.com/spreadsheets/u/0/"])).stderr).toBe("This Google Sheets address names no spreadsheet: copy it from the browser's address bar or from Share.\n");
   });
 
   it("reads a workbook, and writes one PDF and one print file for all the rows", async () => {

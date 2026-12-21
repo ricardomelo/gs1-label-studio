@@ -822,5 +822,8 @@
  "At the printer's resolution this barcode no longer reads the same: {lost}. Use a larger picture, another resolution, or print the label from the studio.": "Bei der Auflösung des Druckers liest sich dieser Code nicht mehr gleich: {lost}. Verwenden Sie ein größeres Bild, eine andere Auflösung oder drucken Sie das Etikett aus dem Studio.",
  "At the printer's resolution {lost} barcodes no longer read the same: {lost2}. Use a larger picture, another resolution, or print the label from the studio.": "Bei der Auflösung des Druckers lesen sich {lost} Codes nicht mehr gleich: {lost2}. Verwenden Sie ein größeres Bild, eine andere Auflösung oder drucken Sie das Etikett aus dem Studio.",
  "No barcode was read in the picture: nothing to check it against, so it is not offered for printing.": "Im Bild wurde kein Code gelesen: nichts, womit es verglichen werden kann, daher wird es nicht zum Drucken angeboten.",
- "The label must be from 1 to {MAX_DOTS} dots a side at the printer's resolution.": "Das Etikett muss bei der Auflösung des Druckers 1 bis {MAX_DOTS} Punkte je Seite haben."
+ "The label must be from 1 to {MAX_DOTS} dots a side at the printer's resolution.": "Das Etikett muss bei der Auflösung des Druckers 1 bis {MAX_DOTS} Punkte je Seite haben.",
+ "Give the spreadsheet's address, starting with https://.": "Geben Sie die Adresse der Tabelle an, beginnend mit https://.",
+ "Only an https:// address can be read from this page.": "Von dieser Seite kann nur eine https://-Adresse gelesen werden.",
+ "This Google Sheets address names no spreadsheet: copy it from the browser's address bar or from Share.": "Diese Google-Tabellen-Adresse nennt keine Tabelle: Kopieren Sie sie aus der Adressleiste des Browsers oder aus Freigeben."
 }

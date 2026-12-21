@@ -2,7 +2,7 @@
 // files and the exit status are handled here; what is made is commands.ts's, over the core.
 
 import { readFileSync, writeFileSync } from "node:fs";
-import { compareTestSheet, comparisonCounts, comparisonCsv, type SheetResult } from "@gs1-label-studio/core";
+import { compareTestSheet, comparisonCounts, comparisonCsv, sheetAddress, type SheetResult } from "@gs1-label-studio/core";
 import { parseArgs } from "node:util";
 import { GcpError, HriFont, InputError, parseGcpTable, syntaxEngine, testSheet, testSheetCsv, testSheetPdf, type BatchFile, type RfidWriteFrom, type SymbologyId, type Translator } from "@gs1-label-studio/core";
 import {
@@ -31,10 +31,12 @@ Usage:
                    [--zpl [--dpi 203] [--write-from pc|epc] [-o <file>|-]]
       The EPC an RFID tag carries, as the RFID Studio writes it: the EPC from bit 20h, the StoredPC and EPC
       from bit 10h, the StoredCRC, the EPC URIs. With --zpl, a label for an RFID printer that writes the tag.
-  gs1ls bulk <file.csv|file.xlsx> [--files svg,png,pdf,eps] [--pdf] [--print zpl --dpi 203]
+  gs1ls bulk <file.csv|file.xlsx|https://…|-> [--files svg,png,pdf,eps] [--pdf] [--print zpl --dpi 203]
                    [--pattern "{symbol}_{key}_{row}"] [--symbol <id>] [--environment <name>] [--size 100]
                    [--hri full|key|none] [--stem <domain>] [--rfid [EPC options]] [-o labels.zip]
-      Every row's label, as the editor's bulk generation makes them, in one zip with generated.csv.
+      Every row's label, as the editor's bulk generation makes them, in one zip with generated.csv. The rows
+      come from a file, standard input (-, e.g. a database's CSV export piped in), or an address: a CSV's or a
+      Google Sheets spreadsheet's shared with anyone with the link or published to the web, read at each run.
       The columns are found from their headers, such as GTIN or (01). With --rfid, each row's tag is
       written by the ZPL file and listed in tags.csv for an encoder.
   gs1ls test-sheet [--format pdf|csv] [-o <file>|-]
@@ -257,10 +259,32 @@ function epcRequest(values: Values): EpcRequest {
   };
 }
 
+/**
+ * gs1ls bulk's rows (backlog 8.26): a file's bytes, standard input's (-), or an address's — a Google Sheets spreadsheet's
+ * turned into its CSV's, as the editor does, or any other http(s) address — fetched at each run.
+ */
+async function bulkRows(path: string): Promise<Uint8Array> {
+  if (path === "-") return new Uint8Array(readFileSync(0));
+  if (!/^https?:\/\//i.test(path)) return new Uint8Array(readFileSync(path));
+  const address = path.toLowerCase().startsWith("https:") ? sheetAddress(path).csv : path;
+  let response: Response;
+  try {
+    response = await fetch(address, { redirect: "follow" });
+  } catch (error) {
+    throw new InputError(`${address} could not be read: ${((error as Error).cause as Error | undefined)?.message ?? (error as Error).message}.`);
+  }
+  if (!response.ok) throw new InputError(`${address} answered ${response.status}: is the address right, and the spreadsheet shared or published?`);
+  if ((response.headers.get("content-type") ?? "").includes("text/html")) {
+    throw new InputError(`${address} gave a web page, not the rows: share the spreadsheet with anyone with the link, or publish it to the web as CSV.`);
+  }
+  return new Uint8Array(await response.arrayBuffer());
+}
+
 /** gs1ls bulk: the file read, the zip written (labels.zip unless -o names another; - for standard output). */
 async function bulk(rest: string[], values: Values, write: (name: string, bytes: Uint8Array) => void, lang: Translator): Promise<Run> {
   const [path, ...more] = rest;
   if (!path || more.length) throw new UsageError("gs1ls bulk needs one file: a CSV or an Excel workbook (.xlsx).");
+  const rows = await bulkRows(path);
   const request: BulkRequest = {
     ...(values.files ? { files: values.files.split(",").map((f) => f.trim()).filter(Boolean) as BatchFile[] } : {}),
     ...(values.pdf ? { pdf: true } : {}),
@@ -274,7 +298,7 @@ async function bulk(rest: string[], values: Values, write: (name: string, bytes:
     ...(values.stem ? { stem: values.stem } : {}),
     ...(values.rfid ? { rfid: { ...epcRequest(values), from: writeFrom(values["write-from"]) } } : {}),
   };
-  const out = await bulkFile(await syntaxEngine(), loadFont(), new Uint8Array(readFileSync(path)), request);
+  const out = await bulkFile(await syntaxEngine(), loadFont(), rows, request);
   const counts = { generated: out.generated, rows: out.rows, left: out.left };
   const summary = `${out.left ? lang.t("{generated} of {rows} rows generated; {left} left out (their reasons are in generated.csv)", counts) : lang.t("{generated} of {rows} rows generated", counts)}\n`;
   if (values.output === "-") return { status: out.left ? 1 : 0, stdout: out.zip, stderr: summary };

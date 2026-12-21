@@ -1190,7 +1190,12 @@ before its screen:
   in the dots, and downloaded or sent only when every barcode reads the same; ZPL ^GFA, TSPL BITMAP, EPL2 and PPLB GW;
   DPL and PPLA refused, as their images are untested (ADR 0002); Labelary prints the ^GFA and ZXing reads it.*
 - 8.26 An online spreadsheet as the bulk source (M; review item 14): Google Sheets published as CSV or a CSV by its
-  address, read again before each run; the data then leaves the computer to fetch it, said so; databases through gs1ls.
+  address, read again before each run; the data then leaves the computer to fetch it, said so; databases through gs1ls. — *done 21 December 2026: …or a spreadsheet on the web in bulk's
+  step 1 (mock-up A of two; B, a link beside Choose a file): a Google Sheets address (edit, share or published, its
+  tab kept) turned into its CSV's, or a CSV's, fetched with no cookie or cache; each run reads it again first, and
+  other rows are taken and said, nothing made until the next run; what goes wrong said (unreadable, an error status, a
+  web page, http); `gs1ls bulk` takes an address too, and `-` for a database's CSV export piped in (`sheetAddress`).
+  Whether Google's servers let a page read a sheet depends on its sharing; the tests stand the network in.*
 - 8.27 Patient wristbands (M; review item 13): GSRN with the date of birth and the other attributes the General
   Specifications give for patients, in wristband sizes, in the files and the printer languages.
 - 8.28 More templates by segment (M; review item 12): medicines (ANVISA), medical devices (UDI), food, pallet, each
