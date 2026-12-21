@@ -880,7 +880,11 @@ describe("the patients' wristbands in TSPL, EPL2 and DPL", () => {
     const designed = designLabel(band.page, identify(engine, band.identification, "https://id.gs1.org"), hriFont(), { environment: "gsrn" });
     expect(designed.problems).toEqual([]);
     const printed = printPageFor(designed, dpi);
-    const png = render("tspl", labelizeTurnedTspl(tsplPage(printed) as string, dpi), printed.widthDots, printed.heightDots, dpi);
+    // The symbols alone are read: the turned TEXT lines are left out, as placing each as Labelize does takes two
+    // prints of a large canvas (the text's turned placement is tested above)
+    const file = (tsplPage(printed) as string).split("\r\n").filter((line) => !line.startsWith("TEXT ")).join("\r\n");
+    expect(file).toContain("DMATRIX");
+    const png = render("tspl", labelizeTurnedTspl(file, dpi), printed.widthDots, printed.heightDots, dpi);
     expect(await reads(png)).toEqual(designed.expected);
     expect(designed.expected.length).toBe(2);
   });
