@@ -1735,6 +1735,18 @@
    "area": "The command line and the local API (gs1ls)"
   },
   {
+   "program": "compareFields",
+   "file": "apps/web/test/compareFields.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "a difference's field › is named in the interface's language, an AI or a URI parameter as it is",
+     "status": "passed"
+    }
+   ],
+   "area": "The work saved on one's own computer and opened again"
+  },
+  {
    "program": "design",
    "file": "packages/core/test/design.test.ts",
    "kind": "unit",
@@ -12199,6 +12211,26 @@
    "area": "The work saved on one's own computer and opened again"
   },
   {
+   "program": "workCompare",
+   "file": "packages/core/test/workCompare.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "two works compared › finds nothing between a work and itself, saved and read again",
+     "status": "passed"
+    },
+    {
+     "name": "two works compared › names each difference with both sides, in the editor's order",
+     "status": "passed"
+    },
+    {
+     "name": "two works compared › tells another key, another mode and a work without a printer or a page apart",
+     "status": "passed"
+    }
+   ],
+   "area": "The work saved on one's own computer and opened again"
+  },
+  {
    "program": "zpl",
    "file": "packages/core/test/zpl.test.ts",
    "kind": "unit",
@@ -12910,6 +12942,32 @@
     }
    ],
    "area": "The editor in the browser (Playwright, desktop, phone and tablet)"
+  },
+  {
+   "program": "compare",
+   "file": "apps/web/e2e/compare.spec.ts",
+   "kind": "browser",
+   "tests": [
+    {
+     "name": "the label kept as A and the label changed: the drawing's differences in red, the data's in the table",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "a work file opened as B: its settings and data set against A's",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    }
+   ],
+   "area": "The work saved on one's own computer and opened again"
   },
   {
    "program": "direct-print",

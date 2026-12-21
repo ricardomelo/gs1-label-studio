@@ -122,6 +122,7 @@ import { bankOf, RfidEncodingCard, RfidMany, RfidPrinter, RfidTagCard, tagOf } f
 import { SignSection } from "./SignSection.tsx";
 import { keepProfiles, keptProfiles, PrinterSection } from "./PrinterSection.tsx";
 import { logPrint, type PrintEntry } from "./printLog.ts";
+import { CompareSection } from "./CompareSection.tsx";
 import { DEFAULT_STEM, openedSettings, savedSettings, START_SETTINGS } from "./work.ts";
 import { CHANNEL, stored, versionLabel } from "./channel.ts";
 import { keptWork, LAST_WORK, workKey, workSummary, workToKeep, type KeptWork } from "./lastwork.ts";
@@ -1642,6 +1643,7 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
           }
         >
           {morePane}
+          <CompareSection svg={view.svg} work={currentWork()} name={name} onOpen={() => openInput.current?.click()} />
           <EpcSection id={active} stem={settings.stem} gcp={gcp} onGcp={setGcp} choices={epcChoices} onChoices={setEpcChoices} elements={checked.identified?.elements.map((e) => [e.ai, e.value] as [string, string]) ?? []} {...(checked.identified?.digitalLinkUri ? { uri: checked.identified.digitalLinkUri } : {})} download={download} />
           <SignSection {...(checked.identified ? { identified: checked.identified } : {})} name={name} download={download} />
         </LabelCard>

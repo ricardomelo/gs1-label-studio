@@ -25,7 +25,7 @@ export const AREAS = [
   ["Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB", ["dots", "printer", "zpl", "labelary", "printlangs", "argox", "directPrint", "zplRead", "printSeries", "printLog"]],
   ["RFID, NFC and digital signatures", ["epc", "epcPlus", "epcChoices", "tagMemory", "tagChips", "rfid", "ndef", "sign"]],
   ["The Check Studio: a code read to be checked", ["reading", "faults", "check", "engine-map", "check-group", "check-studio", "camera", "frames", "camera-bench", "wedge", "group", "history", "pictures", "verified", "readings", "checkReport", "reports", "share", "sharing", "estimate", "estimates", "sheetCompare"]],
-  ["The work saved on one's own computer and opened again", ["work", "opened", "lastwork"]],
+  ["The work saved on one's own computer and opened again", ["work", "opened", "lastwork", "workCompare", "compareFields", "compare"]],
   ["The command line and the local API (gs1ls)", ["labelDesign", "cli", "epc-bulk", "serve", "print", "lang"]],
   ["The interface's languages: English, Brazilian Portuguese, Spanish, French, German, Italian", ["i18n", "translate"]],
   ["Releases: the last release at the site's root, develop under /develop/", ["release", "channel", "channels"]],

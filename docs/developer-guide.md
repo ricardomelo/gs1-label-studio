@@ -217,6 +217,7 @@ Each module, in the order of the flow above.
 | `zplRead.ts` | `zplCodes`: the barcode fields of a ZPL file read from its commands as the printer prints them (backlog 8.20), as readings with source `printfile`; where Labelary prints otherwise than Zebra's guide, Labelary's reading and a note |
 | `printSeries.ts` | `seriesPrintFile`: Send to printer's copies and series (backlog 8.21), the label again or with each next serial number (21) or SSCC (00), one print file; `seriesProblem`, `seriesNext` |
 | `sheetCompare.ts` | `compareTestSheet`, `comparisonCounts`, `comparisonCsv`, `parseGrade`: the verifier's results in the test sheet's CSV against its expected values (backlog 8.19) |
+| `workCompare.ts` | `workDifferences`: two works compared field by field — the data by AI, step 2 and the symbol, each setting, a label of one's own element by element, the printer (backlog 8.24) |
 | `repair.ts` | `REPAIR_PROVES` and the named repairs (strip a flag typed as text, assume the FNC1, strip spaces and titles, a stand-in made a separator, the split into element strings bracketed or not), each character keeping the offset of the byte it came from |
 | `sign.ts` | `signedPayload`, `signJws`, `verifyJws`, `hideAuthenticationCode`, `keyCredential`, `productDataCredential`, `signCredential` (Web Crypto, ES256) |
 
@@ -255,6 +256,7 @@ Each module, in the order of the flow above.
 | `src/VerifierSheet.tsx` | The verifier's test sheet and the comparison of its results (8.5, 8.19) |
 | `src/DirectPrint.tsx`, `src/directPrint.ts` | Send to printer (ADR 0011): the print file by USB through WebUSB or to a network printer through `gs1ls serve`; copies and series (8.21), the next number kept in the browser |
 | `src/PrintLog.tsx`, `src/printLog.ts` | The print log (8.23): what was downloaded for a printer or sent to one, kept in IndexedDB (store `prints`, database version 4), the last at the foot of the printer's section, the whole as CSV |
+| `src/CompareSection.tsx` | Two labels or versions compared (8.24): the label kept as A, B the label as it now is, drawn side by side, the pixels that differ in red, the work's differences listed |
 | `src/EpcSection.tsx`, `src/NfcWriter.tsx` | RFID and NFC: the EPC formats, the GCP table, writing an NFC tag through Web NFC or the NDEF file |
 | `src/SignSection.tsx` | The digital signature and credentials |
 | `src/keep.ts` | IndexedDB for the GCP table and the last work |
@@ -281,6 +283,8 @@ develop that changes what it keeps never touches the stable site's:
 | The designer's grid and rulers, on | localStorage | `gs1-label-studio.guides` |
 | Printer profiles of one's own | localStorage | set by `PrinterSection.tsx` |
 | Send to printer's way, the printer's address and gs1ls serve's | localStorage | set by `DirectPrint.tsx` |
+| Send to printer's copies and series, and the number each series starts from next (by key and prefix, or by SSCC extension and company prefix) | localStorage | set by `DirectPrint.tsx` (8.21, 8.22) |
+| The print log | IndexedDB `gs1-label-studio` / `prints` (version 4) | `printLog.ts` (8.23) |
 | GS1's GCP length table | IndexedDB `gs1-label-studio` / `kept` | `gcp` |
 | The last work (its work file), offered on the next visit; emptied by *Example* | IndexedDB `gs1-label-studio` / `kept` | `work` |
 | Every file of the application | Cache Storage | `gs1-label-studio <base path> <hash>`, one per site (`offline.ts`) |
@@ -395,6 +399,7 @@ that say what is true; together they are the [inventory of features](test-invent
 | `table` | CSV and Excel read without a library | 14 |
 | `zpl` | ZPL with the printer's commands, templates, GS1 DataBar, bearer bars | 16 |
 | `work` | the work file and the studio's ZPL carrying it, opened again; what is refused | 4 |
+| `workCompare` | two works compared: nothing between a work and itself or read back, spaces around a value no difference; each difference named with both sides; another key, mode, no printer or page (8.24) | 3 |
 | `i18n` | the interface's languages: every text translated, messages by template (apps/web/test) | 15 |
 | `translate` | the translator the page and `gs1ls` share: exact texts and placeholders, the template with the most fixed text, values translated in turn, hints part by part, English left alone, a language among a browser's or an Accept-Language header's | 4 |
 | `channel` | the two sites (ADR 0010): the stable site's storage names unchanged and develop's its own, the header's release and day or develop's commit (apps/web/test) | 3 |
@@ -421,6 +426,7 @@ that say what is true; together they are the [inventory of features](test-invent
 | `rfid-studio` | The RFID Studio in a browser: step 1's data encoded, the bank's words, the hazardous material bit changing the PC and its CRC, ZPL alone and joined to the label, from bit 20h; a reader's output compared; the editor's card sharing the scheme (Playwright) | 12 |
 | `direct-print` | Send to printer in a browser: by USB (WebUSB stood in for) the label's and the test label's print files as Download saves them, in another language too; without WebUSB the network chosen and USB said why; through the real gs1ls serve to a fake printer's raw port, the bytes Download saves, kept for the next visit; a refusing printer, gs1ls not running and no address said (Playwright) | 6 |
 | `print-log` | The print log in a browser (8.23): the label, the test label, a series by USB and a bulk run logged newest first with their data, kept across visits, exported as CSV, deleted only once confirmed; past 10,000 prints the oldest dropped (Playwright) | 3 |
+| `compare` | Two labels compared in a browser (8.24): the label kept as A and changed, the drawing's pixels in red and the data's difference listed, labels of other sizes said, the same again once A's data is back; a work file opened as B (Playwright) | 2 |
 | `check-printfile` | A label printer's file in the Check Studio (8.20): a pasted ZPL's barcodes listed with their verdicts, one chosen showing its result, field data and the printer's note, a field not read with its reason, the expert view's source; a file chosen in Portuguese; nothing found said so (Playwright) | 2 |
 | `channels` | Both sites built as `pages.yml` builds them and served on one origin: develop's title, theme colour, manifest, header and About, its own worker and storage, both offline each as itself (Playwright) | 1 |
 | `check-share` | Share in a browser: without a share sheet, the menu (WhatsApp with the text and the link, Copy the text, Download, Escape); with one, the PDF and the text together and the link opened in another browser giving the same verdict and faults; a link cut on its way refused; a serial asking once a visit; the editor's Share sending the PNG and a link that opens the same work (Playwright, fakes for the share sheet, the clipboard and window.open) | 6 |
@@ -428,6 +434,7 @@ that say what is true; together they are the [inventory of features](test-invent
 | `argox` | PPLA and PPLB as the DPL and EPL2 files Argox's manual allows, read back; what they refuse | 27 |
 | `directPrint` | Send to printer's ways (apps/web/test): a USB printer through WebUSB sent the file whole on its printer interface's bulk OUT endpoint, the one allowed before or the one picked, what goes wrong said (none chosen, held by another driver, no way in, bytes left); a network printer through gs1ls serve's POST /v1/print, gs1ls down, its refusal and a missing address said | 6 |
 | `printLog` | The print log (8.23, apps/web/test): its CSV oldest first in English, each way and kind in words; the oldest entries past the limit | 2 |
+| `compareFields` | A difference's field in the interface's language (8.24, apps/web/test) | 1 |
 | `zplRead` | The barcodes of a ZPL file read from its commands (8.20): every symbol the studio writes in ZPL read back to what the studio expects a scanner to read; ^BC's modes N, U, A and D, its UCC check digit and invocation codes, ^FH, ^BX's escape character or none, ^BQ's switches, ^CC; what is not read and why; the readings checked | 19 |
 | `printSeries` | Copies and series on Send to printer (8.21): copies of the label drawn once, each label with the next serial number (21) or SSCC (00) checked and drawn again, read back from the ZPL; the labels joined in TSPL and EPL2 too; a series the key cannot take and a sequence that cannot be made refused before anything is drawn | 5 |
 

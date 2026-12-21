@@ -1175,7 +1175,12 @@ before its screen:
   language, resolution, printer and file; the last five shown, newest first; kept in IndexedDB (10,000 at most, the
   oldest dropped), as CSV, deleted on confirmation; the screen says it is no record under 21 CFR Part 11.*
 - 8.24 Two labels or two versions of a work compared (S to M; review item 8): two work files, their data, symbols and
-  drawing side by side, the differences marked; local, no server.
+  drawing side by side, the differences marked; local, no server. — *done 21 December 2026: Compare two labels or versions
+  under the label (More on a phone; mock-up A of two: A and B side by side with the drawing's differences in red and
+  a table; B, a dialog with the drawings laid over each other): the label kept as A, then another work opened (Open B
+  from a file…, the header's Open…) or the label changed, B being the label as the editor now draws it; the pixels that
+  differ in red (labels of other sizes said), and the works' differences field by field — data by AI, step 2, the
+  symbol, each setting, a label of one's own element by element, the printer (`workDifferences`).*
 - 8.25 A finished label's PDF or image turned into the printer's file and sent (M; review item 7): rasterised to the
   printer's dots (^GFA and the other languages' graphics), its barcodes read back by ZXing at that resolution and the
   print refused when they no longer read.

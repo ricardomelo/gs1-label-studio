@@ -12,6 +12,9 @@
 - Web: a print log at the foot of the printer's section: each printer's file downloaded or sent to a printer, when,
   how, how many labels and with what data, kept in this browser, the last five shown and the whole as CSV; it is no
   record under 21 CFR Part 11 (backlog 8.23).
+- Web, core: two labels or two versions of a work compared under the label: the label kept as A, B the label after
+  another work is opened or it is changed, drawn side by side with the pixels that differ in red and the works'
+  differences listed field by field (`workDifferences`; backlog 8.24).
 
 ## 1.14.0 — 2026-12-20
 

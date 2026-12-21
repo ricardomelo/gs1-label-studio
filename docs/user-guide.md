@@ -795,6 +795,22 @@ correctly is refused with the reason, never printed wrong (section 17). How to u
    data, the choices and the label, as **Open…** does with the file. As in the Check Studio, the device's share sheet
    is used where there is one, else WhatsApp, e-mail, copy and download; past 2,000 characters there is no link.
 
+### Comparing two labels or two versions
+
+**Compare two labels or versions**, under the label (under **More** on a phone), sets two labels side by side:
+
+1. With the first label shown — opened with **Open…** or typed — press **Keep this label as A**.
+2. Open the other work with **Open B from a file…** (or the header's **Open…**), or change the label shown: B is the
+   label as it now is.
+3. A and B are drawn side by side, and a third drawing shows B with the pixels that differ from A in red, e.g. *8.8 %
+   of the drawing differs: in red. 1 difference in the work:*; labels of different sizes are said instead
+   (*The labels differ in size: A 32.6 × 32.7 mm, B 36.6 × 36.7 mm.*). The table lists what differs between the two
+   works, with A's and B's values: the data by AI (`(10)` B42, B43), the URI's parameters, step 2's answers, the symbol
+   picked, each label setting, a label of one's own element by element, and the printer. *The drawings are the same,
+   pixel for pixel. The works are the same.* when nothing differs.
+4. **Keep this label as A instead** starts again from the label shown; **Stop comparing** forgets A. A lasts for the
+   visit, and nothing leaves the browser.
+
 ## 9. The GS1 Logistic Label
 
 For an SSCC, the Label Studio offers the card *GS1 Logistic Label* (General Specifications 6.6); **Label size**

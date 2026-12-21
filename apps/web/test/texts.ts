@@ -83,12 +83,14 @@ const CORE_FORMS = [
 
 /** Files whose texts are the content of a file made, not shown on the page (README, SVG description, ZPL notes, the verifier test sheet). */
 const FILE_CONTENT = new Set(["zip.ts", "svg.ts", "pdf.ts", "eps.ts", "png.ts", "checkReport.ts", "testSheet.ts"]);
+/** Files whose texts the page translates itself, field by field (workCompare.ts's differences: CompareSection.tsx). */
+const PAGE_TRANSLATED = new Set(["workCompare.ts"]);
 
 /** The core's messages and names, from its sources (comments left out). */
 export function coreTexts(): { text: string; file: string }[] {
   const dir = join(root, "packages/core/src");
   const out: { text: string; file: string }[] = [];
-  for (const file of readdirSync(dir).filter((f) => f.endsWith(".ts") && !FILE_CONTENT.has(f))) {
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".ts") && !FILE_CONTENT.has(f) && !PAGE_TRANSLATED.has(f))) {
     const source = readFileSync(join(dir, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/\s\/\/ .*$/gm, "");
     for (const form of CORE_FORMS) {
       for (const m of source.matchAll(new RegExp(form, "gm"))) {
