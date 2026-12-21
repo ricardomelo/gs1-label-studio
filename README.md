@@ -1197,7 +1197,13 @@ before its screen:
   web page, http); `gs1ls bulk` takes an address too, and `-` for a database's CSV export piped in (`sheetAddress`).
   Whether Google's servers let a page read a sheet depends on its sharing; the tests stand the network in.*
 - 8.27 Patient wristbands (M; review item 13): GSRN with the date of birth and the other attributes the General
-  Specifications give for patients, in wristband sizes, in the files and the printer languages.
+  Specifications give for patients, in wristband sizes, in the files and the printer languages. — *done 21 December
+  2026: the bands as a wristband printer prints them (mock-up A of two; B kept the pages across with a turn in the
+  printer's section): pages 25 mm across the head, everything turned a quarter, an adult's (25 × 150 mm, Zebra's 1 × 11
+  in band), a child's (25 × 100 mm, 1 × 7 in) and a newborn's (25 × 75 mm, 1 × 6 in: the GSRN, baby of (7259), the
+  birth sequence (7258), the date and time of birth (7251) and sex), a GS1 DataMatrix at each end; ZPL and TSPL print
+  them (Labelary and Labelize at 203 and 300 dpi, both symbols read by ZXing), EPL2 and DPL refuse them with the reason
+  (no GS1 DataMatrix).*
 - 8.28 More templates by segment (M; review item 12): medicines (ANVISA), medical devices (UDI), food, pallet, each
   checked against the General Specifications.
 - 8.29 Portable printers by Bluetooth or Web Serial (M; review item 16): Send to printer's third way, Chromium only,

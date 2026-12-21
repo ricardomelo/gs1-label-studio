@@ -47,7 +47,7 @@ const STEM = "https://id.gs1.org";
 describe("labels by segment", () => {
   it("lists retail, then healthcare, each template with a unique id", () => {
     expect(TEMPLATE_SEGMENTS).toEqual(["retail", "healthcare"]);
-    expect(LABEL_TEMPLATES.map((t) => t.segment)).toEqual(["retail", "retail", "retail", "healthcare", "healthcare", "healthcare"]);
+    expect(LABEL_TEMPLATES.map((t) => t.segment)).toEqual(["retail", "retail", "retail", "healthcare", "healthcare", "healthcare", "healthcare", "healthcare"]);
     expect(new Set(LABEL_TEMPLATES.map((t) => t.id)).size).toBe(LABEL_TEMPLATES.length);
     expect(templateById("healthcare-pack")?.name).toBe("Medicine or medical device");
     expect(templateById("nothing")).toBeUndefined();
@@ -92,11 +92,33 @@ describe("labels by segment", () => {
     expect(texts("healthcare-udi", "healthcare")).toEqual(expect.arrayContaining(["(01)09506000134352", "(17)291231", "(10)ABC123", "(21)1001", "UDI", "MD"]));
     // The wristband: the patient's name, the date of birth in a format of its own without its AI, the GSRN with its AI
     expect(texts("patient-wristband", "gsrn")).toEqual(expect.arrayContaining(["SILVA, MARIA", "DOB 15/03/1980   SEX 2", "GSRN (8018) 950600013435200008"]));
-    const band = templateById("patient-wristband")!;
-    // A GS1 DataMatrix at each end, one past the text's end and at the band's right edge
-    const symbols = designLabel(band.page, identify(engine, band.identification, STEM), font, { environment: "gsrn" }).placed.filter((p) => p.id === "e1" || p.id === "e5");
-    expect(symbols.map((p) => [p.xMm, Math.round((p.xMm + p.widthMm) * 100) / 100])).toEqual([[2, 16.44], [128, 142.44]]);
-    expect(identify(engine, band.identification, STEM).elementString).toBe("(8018)950600013435200008(7253)SILVA(7254)MARIA(7250)19800315(7252)2");
+    expect(identify(engine, templateById("patient-wristband")!.identification, STEM).elementString).toBe("(8018)950600013435200008(7253)SILVA(7254)MARIA(7250)19800315(7252)2");
+    // The newborn's (8.27): baby of, the date and time of birth, the birth sequence
+    expect(texts("newborn-wristband", "gsrn")).toEqual(expect.arrayContaining(["BABY OF SILVA", "BORN 21/12/2026 08:30", "SEX 2   BIRTH 1/2", "950600013435200008"]));
+    expect(identify(engine, templateById("newborn-wristband")!.identification, STEM).elementString).toBe("(8018)950600013435200008(7259)SILVA(7258)1/2(7251)202612210830(7252)2");
+  });
+
+  // The wristbands (8.27): each page as the band comes out of the printer, 25 mm across the head and as long as Zebra's
+  // band's print area, every element turned a quarter, a GS1 DataMatrix at each end within 2 mm of it
+  it.each([["patient-wristband", 150], ["patient-wristband-child", 100], ["newborn-wristband", 75]] as const)("%s: 25 mm across, %i mm long, turned, a GS1 DataMatrix at each end", (id, long) => {
+    const band = templateById(id)!;
+    expect([band.page.widthMm, band.page.heightMm]).toEqual([25, long]);
+    expect(band.page.elements.every((e) => "rotation" in e && e.rotation === 90)).toBe(true);
+    const designed = designLabel(band.page, identify(engine, band.identification, STEM), font, { environment: "gsrn" });
+    const symbols = designed.placed.filter((p) => band.page.elements.find((e) => e.id === p.id)!.kind === "symbol").sort((a, b) => a.yMm - b.yMm);
+    expect(symbols.length).toBe(2);
+    expect(symbols[0]!.yMm).toBeLessThanOrEqual(2);
+    expect(long - (symbols[1]!.yMm + symbols[1]!.heightMm)).toBeLessThanOrEqual(2);
+    for (const s of symbols) expect(Math.abs(s.xMm + s.widthMm / 2 - 12.5)).toBeLessThan(0.01); // across the band's middle
+    // The text between them, within the band
+    for (const p of designed.placed) expect(p.xMm >= 0 && p.xMm + p.widthMm <= 25).toBe(true);
+  });
+
+  it("shows the consumer unit's QR code with the call to scan", () => {
+    const texts = (id: string, environment: string) => {
+      const template = templateById(id)!;
+      return designLabel(template.page, identify(engine, template.identification, STEM), font, { environment }).layout.texts.map((t) => t.text);
+    };
     // The consumer unit: the QR code carries the GTIN alone in GS1 Digital Link, the call to scan under it, and the QR
     // code with its quiet zones within 50 mm of the EAN-13's centre (6.3.3.1)
     const unit = templateById("retail-digital-link")!;

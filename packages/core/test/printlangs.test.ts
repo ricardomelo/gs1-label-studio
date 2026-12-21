@@ -34,6 +34,8 @@ import {
   syntaxEngine,
   printFileBytes,
   turnedRect,
+  templateById,
+  identify,
   type DesignPage,
   type Identified,
   type PrintFile,
@@ -863,6 +865,32 @@ describe("TSPL, EPL2 and DPL rendered by Labelize and read back", () => {
       }
     }
     expect(longest).toBe(400); // 50 mm at 8 dots a millimetre
+  });
+});
+
+// The patients' wristbands (backlog 8.27): each template's page, 25 mm across and turned, as each language prints it:
+// what a language writes, Labelize prints (its turned fields placed as Labelize places them, labelizeTurnedTspl) and
+// ZXing reads, both GS1 DataMatrix with the data; what it cannot write is refused with the reason (EPL2 has no Data
+// Matrix, DPL's has no FNC1). ZPL's are printed by Labelary (labelary.test.ts).
+describe("the patients' wristbands in TSPL, EPL2 and DPL", () => {
+  const BANDS = ["patient-wristband", "patient-wristband-child", "newborn-wristband"] as const;
+  it.each(BANDS.flatMap((id) => [203, 300].map((dpi) => [id, dpi] as const)))("%s in TSPL at %i dpi: both symbols read back", { timeout: 60000 }, async (id, dpi) => {
+    const engine = await syntaxEngine();
+    const band = templateById(id)!;
+    const designed = designLabel(band.page, identify(engine, band.identification, "https://id.gs1.org"), hriFont(), { environment: "gsrn" });
+    expect(designed.problems).toEqual([]);
+    const printed = printPageFor(designed, dpi);
+    const png = render("tspl", labelizeTurnedTspl(tsplPage(printed) as string, dpi), printed.widthDots, printed.heightDots, dpi);
+    expect(await reads(png)).toEqual(designed.expected);
+    expect(designed.expected.length).toBe(2);
+  });
+
+  it.each(BANDS.flatMap((id) => [[id, "EPL2"], [id, "DPL"]] as const))("%s in %s: refused, with the reason", async (id, language) => {
+    const engine = await syntaxEngine();
+    const band = templateById(id)!;
+    const designed = designLabel(band.page, identify(engine, band.identification, "https://id.gs1.org"), hriFont(), { environment: "gsrn" });
+    if (language === "EPL2") expect(() => eplPage(printPageFor(designed, 203))).toThrow(EplUnsupportedError);
+    else expect(() => dplPage(printPageFor(designed, 203.2))).toThrow(/DPL's Data Matrix \(W1c\) has no FNC1/);
   });
 });
 

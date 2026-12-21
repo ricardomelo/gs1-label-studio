@@ -8652,6 +8652,30 @@
      "status": "passed"
     },
     {
+     "name": "ZPL printed by Labelary and read back › the wristband patient-wristband at 203 dpi: both symbols read back",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL printed by Labelary and read back › the wristband patient-wristband at 300 dpi: both symbols read back",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL printed by Labelary and read back › the wristband patient-wristband-child at 203 dpi: both symbols read back",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL printed by Labelary and read back › the wristband patient-wristband-child at 300 dpi: both symbols read back",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL printed by Labelary and read back › the wristband newborn-wristband at 203 dpi: both symbols read back",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL printed by Labelary and read back › the wristband newborn-wristband at 300 dpi: both symbols read back",
+     "status": "passed"
+    },
+    {
      "name": "ZPL printed by Labelary and read back › a finished label's picture as one graphic field: its barcodes read as in the picture",
      "status": "passed"
     },
@@ -9909,6 +9933,54 @@
     },
     {
      "name": "TSPL, EPL2 and DPL rendered by Labelize and read back › dpl: a test label, the symbol read and the ruler 50 mm",
+     "status": "passed"
+    },
+    {
+     "name": "the patients' wristbands in TSPL, EPL2 and DPL › patient-wristband in TSPL at 203 dpi: both symbols read back",
+     "status": "passed"
+    },
+    {
+     "name": "the patients' wristbands in TSPL, EPL2 and DPL › patient-wristband in TSPL at 300 dpi: both symbols read back",
+     "status": "passed"
+    },
+    {
+     "name": "the patients' wristbands in TSPL, EPL2 and DPL › patient-wristband-child in TSPL at 203 dpi: both symbols read back",
+     "status": "passed"
+    },
+    {
+     "name": "the patients' wristbands in TSPL, EPL2 and DPL › patient-wristband-child in TSPL at 300 dpi: both symbols read back",
+     "status": "passed"
+    },
+    {
+     "name": "the patients' wristbands in TSPL, EPL2 and DPL › newborn-wristband in TSPL at 203 dpi: both symbols read back",
+     "status": "passed"
+    },
+    {
+     "name": "the patients' wristbands in TSPL, EPL2 and DPL › newborn-wristband in TSPL at 300 dpi: both symbols read back",
+     "status": "passed"
+    },
+    {
+     "name": "the patients' wristbands in TSPL, EPL2 and DPL › patient-wristband in EPL2: refused, with the reason",
+     "status": "passed"
+    },
+    {
+     "name": "the patients' wristbands in TSPL, EPL2 and DPL › patient-wristband in DPL: refused, with the reason",
+     "status": "passed"
+    },
+    {
+     "name": "the patients' wristbands in TSPL, EPL2 and DPL › patient-wristband-child in EPL2: refused, with the reason",
+     "status": "passed"
+    },
+    {
+     "name": "the patients' wristbands in TSPL, EPL2 and DPL › patient-wristband-child in DPL: refused, with the reason",
+     "status": "passed"
+    },
+    {
+     "name": "the patients' wristbands in TSPL, EPL2 and DPL › newborn-wristband in EPL2: refused, with the reason",
+     "status": "passed"
+    },
+    {
+     "name": "the patients' wristbands in TSPL, EPL2 and DPL › newborn-wristband in DPL: refused, with the reason",
      "status": "passed"
     },
     {
@@ -12024,7 +12096,31 @@
      "status": "passed"
     },
     {
+     "name": "labels by segment › patient-wristband-child: step 2's table offers its symbol for its data, and the page reads back whole",
+     "status": "passed"
+    },
+    {
+     "name": "labels by segment › newborn-wristband: step 2's table offers its symbol for its data, and the page reads back whole",
+     "status": "passed"
+    },
+    {
      "name": "labels by segment › shows each element string the template holds: the lot and expiry under the barcodes, the GTIN, expiry, lot and serial beside the GS1 DataMatrix",
+     "status": "passed"
+    },
+    {
+     "name": "labels by segment › patient-wristband: 25 mm across, 150 mm long, turned, a GS1 DataMatrix at each end",
+     "status": "passed"
+    },
+    {
+     "name": "labels by segment › patient-wristband-child: 25 mm across, 100 mm long, turned, a GS1 DataMatrix at each end",
+     "status": "passed"
+    },
+    {
+     "name": "labels by segment › newborn-wristband: 25 mm across, 75 mm long, turned, a GS1 DataMatrix at each end",
+     "status": "passed"
+    },
+    {
+     "name": "labels by segment › shows the consumer unit's QR code with the call to scan",
      "status": "passed"
     },
     {
@@ -14147,6 +14243,15 @@
     },
     {
      "name": "the patient's wristband template sets step 1 to a GSRN with the patient's data, its two GS1 DataMatrix read back",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "the newborn's wristband template: an infant band as it prints, the baby's data in both GS1 DataMatrix, its ZPL turned",
      "status": "listed",
      "projects": [
       "desktop",

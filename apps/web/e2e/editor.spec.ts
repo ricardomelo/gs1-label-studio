@@ -4413,7 +4413,7 @@ test("each studio starts where its people start: the Barcode Studio the barcode 
   await toStudio(page, "label");
   await expect(page.locator("#opt-label")).toHaveCount(0);
   await expect(kinds.locator(".segment h4")).toHaveText(["Your own", "Logistics", "Retail", "Healthcare"]);
-  await expect(kinds.getByRole("radio")).toHaveCount(9);
+  await expect(kinds.getByRole("radio")).toHaveCount(11);
   await expect(kinds.getByRole("radio").first()).toContainText("A label of my own");
   await expect(card(/^A label of my own/)).toHaveAttribute("aria-checked", "true");
   await expect(page.locator(".designer")).toBeVisible();
@@ -4478,7 +4478,7 @@ test("a template by segment opens its label of one's own, fills steps 1 and 2 wi
   await toStudio(page, "label");
   const kinds = page.getByRole("radiogroup", { name: "Kind of label" });
   const medicine = kinds.locator('[data-template="healthcare-pack"]');
-  await expect(kinds.locator('[data-segment="healthcare"] .kind')).toHaveCount(3);
+  await expect(kinds.locator('[data-segment="healthcare"] .kind')).toHaveCount(5);
   await expect(medicine).toContainText("Medicine or medical device");
   await expect(medicine).toContainText("60 × 18 mm");
   await medicine.click();
@@ -4697,16 +4697,42 @@ test("the patient's wristband template sets step 1 to a GSRN with the patient's 
   const kinds = page.getByRole("radiogroup", { name: "Kind of label" });
   const band = kinds.locator('[data-template="patient-wristband"]');
   await expect(band).toContainText("Patient's wristband");
-  await expect(band).toContainText("150 × 25 mm");
+  await expect(band).toContainText("25 × 150 mm");
   await band.click();
   const ask = page.getByRole("region", { name: "Before the template" });
   await expect(ask).toContainText("The template Patient's wristband is for a GSRN, (8018): step 1's data gives way to its example values, for you to replace.");
   await ask.getByRole("button", { name: "Use the template" }).click();
   await expect(page.locator(".designer")).toBeVisible();
-  await expect(page.locator(".caption")).toContainText("A label of my own 150 × 25 mm · GS1 DataMatrix, GS1 DataMatrix");
+  await expect(page.locator(".caption")).toContainText("A label of my own 25 × 150 mm · GS1 DataMatrix, GS1 DataMatrix");
   await page.getByRole("button", { name: "Scan test" }).click();
   await expect(page.locator(".scan-result")).toContainText("✓ Read as intended", { timeout: 30_000 });
   await expect(page.locator(".scan-result")).toContainText("(8018)950600013435200008(7253)SILVA(7254)MARIA(7250)19800315(7252)2");
+});
+
+test("the newborn's wristband template: an infant band as it prints, the baby's data in both GS1 DataMatrix, its ZPL turned", async ({ page }) => {
+  // Backlog 8.27: 25 mm across the printer's head, every element turned a quarter; the family's name (7259), the birth
+  // sequence (7258) and the date and time of birth (7251)
+  await on(page, "label");
+  await toStudio(page, "label");
+  const kinds = page.getByRole("radiogroup", { name: "Kind of label" });
+  await expect(kinds.locator('[data-template="patient-wristband-child"]')).toContainText("Child's wristband");
+  const band = kinds.locator('[data-template="newborn-wristband"]');
+  await expect(band).toContainText("Newborn's wristband");
+  await expect(band).toContainText("An infant band (1 × 6 in) as it prints");
+  await expect(band).toContainText("25 × 75 mm");
+  await band.click();
+  await page.getByRole("region", { name: "Before the template" }).getByRole("button", { name: "Use the template" }).click();
+  await expect(page.locator(".caption")).toContainText("A label of my own 25 × 75 mm · GS1 DataMatrix, GS1 DataMatrix");
+  await expect(page.locator(".design-problems")).toHaveCount(0);
+  await page.getByRole("button", { name: "Scan test" }).click();
+  await expect(page.locator(".scan-result")).toContainText("✓ Read as intended", { timeout: 30_000 });
+  await expect(page.locator(".scan-result")).toContainText("(8018)950600013435200008(7259)SILVA(7258)1/2(7251)202612210830(7252)2");
+  // The printer's file 25 mm across (200 dots at 203 dpi), its two Data Matrix and its text turned (R)
+  const [zpl] = await Promise.all([page.waitForEvent("download"), (await printFile(page, "ZPL (203 dpi)")).click()]);
+  const file = readFileSync((await zpl.path())!, "utf8");
+  expect(file).toContain("^PW200");
+  expect(file.match(/\^BXR/g)).toHaveLength(2);
+  expect(file).toContain("^A0R");
 });
 
 test("the consumer unit template: an EAN-13 and a QR code with GS1 Digital Link, named once the QR code is more than 50 mm away", async ({ page }) => {

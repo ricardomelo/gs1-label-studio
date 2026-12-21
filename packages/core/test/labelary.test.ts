@@ -46,6 +46,7 @@ import {
   type SymbologyId,
   zplCodes,
   identify,
+  templateById,
   labelFor,
   printFileFor,
   seriesPrintFile,
@@ -696,6 +697,20 @@ describe.skipIf(!enabled)("ZPL printed by Labelary and read back", () => {
       reads.push(`${result?.symbologyIdentifier} ${result?.text}`);
     }
     expect(reads).toEqual(["S098", "S099", "S100"].map((serial) => `]d2 (01)09506000134376(10)B42(21)${serial}`));
+  });
+
+  // The patients' wristbands (backlog 8.27): each template's page, 25 mm across the head and turned, printed by Labelary
+  // at 203 and 300 dpi; both GS1 DataMatrix read back with the data, the text within the band
+  it.each(["patient-wristband", "patient-wristband-child", "newborn-wristband"].flatMap((id) => [[id, 203], [id, 300]] as const))("the wristband %s at %i dpi: both symbols read back", { timeout: 60000 }, async (id, dpi) => {
+    const engine = await syntaxEngine();
+    const band = templateById(id)!;
+    const designed = designLabel(band.page, identify(engine, band.identification, "https://id.gs1.org"), hriFont(), { environment: "gsrn" });
+    expect(designed.problems).toEqual([]);
+    const printed = printPageFor(designed, dpi);
+    const png = await labelaryPng(zplPage(printed), dpi, printed.widthDots, printed.heightDots);
+    const results = await readBarcodes(new Blob([png], { type: "image/png" }), { formats: [], textMode: "HRI", tryHarder: true, maxNumberOfSymbols: 4 });
+    expect(results.map((r) => `${r.symbologyIdentifier} ${r.text}`).sort()).toEqual(designed.expected);
+    expect(designed.expected.length).toBe(2);
   });
 
   // A finished label's picture laid on the printer's dots (backlog 8.25): Labelary prints the ^GFA and ZXing reads it

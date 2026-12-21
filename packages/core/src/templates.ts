@@ -167,10 +167,15 @@ export const LABEL_TEMPLATES: readonly LabelTemplate[] = [
     // each end, so that one faces the scanner however the band curves round the wrist; the name large between them, the
     // date of birth in a format of its own without its AI (4.14.1, figure 4-9) and the GSRN with its AI. B put the GSRN
     // alone in a GS1-128 along the band.
+    // Sizes, newborns and printers (backlog 8.27, mock-up A of two, 21 December 2026): each band's page as it comes out
+    // of a wristband printer, 25 mm across the head and as long as its print area, its text and symbols turned a
+    // quarter (reading downwards), so that the printer's file is the page as it stands. Zebra's bands are 1 inch wide:
+    // adult 1 × 11 in, paediatric 1 × 7 in, infant 1 × 6 in (Zebra's ZD510-HC fact sheet). B kept the pages across
+    // and turned them in the printer's section.
     id: "patient-wristband",
     segment: "healthcare",
     name: "Patient's wristband",
-    line: "The GSRN and the patient's name, date of birth and sex in a GS1 DataMatrix at each end",
+    line: "An adult's band (1 × 11 in) as it prints: the GSRN and the patient's name, date of birth and sex in a GS1 DataMatrix at each end",
     identification: {
       key: "8018", value: EXAMPLE_VALUES["8018"]!, qualifiers: {},
       attributes: [["7253", "SILVA"], ["7254", "MARIA"], ["7250", "19800315"], ["7252", "2"]],
@@ -178,14 +183,65 @@ export const LABEL_TEMPLATES: readonly LabelTemplate[] = [
     answers: {},
     picked: { symbol: "gs1-datamatrix" },
     page: {
-      widthMm: 150,
-      heightMm: 25,
+      widthMm: 25,
+      heightMm: 150,
       elements: [
-        { id: "e1", kind: "symbol", symbology: "gs1-datamatrix", ais: null, size: 100, hri: false, xMm: 2, yMm: 3 },
-        { id: "e2", kind: "text", text: lines("{7253}, {7254}"), heightMm: 4, xMm: 24, yMm: 4 },
-        { id: "e3", kind: "text", text: lines("DOB {7250:DD/MM/YYYY}   SEX {7252}"), heightMm: 2.5, xMm: 24, yMm: 11 },
-        { id: "e4", kind: "text", text: lines("GSRN (8018) {8018}"), heightMm: 2.5, xMm: 24, yMm: 17 },
-        { id: "e5", kind: "symbol", symbology: "gs1-datamatrix", ais: null, size: 100, hri: false, xMm: 128, yMm: 3 },
+        { id: "e1", kind: "symbol", symbology: "gs1-datamatrix", ais: null, size: 100, hri: false, rotation: 90, xMm: 5.28, yMm: 2 },
+        { id: "e2", kind: "text", text: lines("{7253}, {7254}"), heightMm: 4, rotation: 90, xMm: 17, yMm: 24 },
+        { id: "e3", kind: "text", text: lines("DOB {7250:DD/MM/YYYY}   SEX {7252}"), heightMm: 2.5, rotation: 90, xMm: 11.5, yMm: 24 },
+        { id: "e4", kind: "text", text: lines("GSRN (8018) {8018}"), heightMm: 2.5, rotation: 90, xMm: 5.5, yMm: 24 },
+        { id: "e5", kind: "symbol", symbology: "gs1-datamatrix", ais: null, size: 100, hri: false, rotation: 90, xMm: 5.28, yMm: 133.56 },
+      ],
+    },
+    section: "2.5.2, 4.14.1",
+  },
+  {
+    // A child's band (8.27): the adult's data on a paediatric band, its texts smaller and the GSRN on two lines.
+    id: "patient-wristband-child",
+    segment: "healthcare",
+    name: "Child's wristband",
+    line: "A paediatric band (1 × 7 in) as it prints: the patient's data, smaller",
+    identification: {
+      key: "8018", value: EXAMPLE_VALUES["8018"]!, qualifiers: {},
+      attributes: [["7253", "SILVA"], ["7254", "PEDRO"], ["7250", "20190704"], ["7252", "1"]],
+    },
+    answers: {},
+    picked: { symbol: "gs1-datamatrix" },
+    page: {
+      widthMm: 25,
+      heightMm: 100,
+      elements: [
+        { id: "e1", kind: "symbol", symbology: "gs1-datamatrix", ais: null, size: 100, hri: false, rotation: 90, xMm: 5.28, yMm: 2 },
+        { id: "e2", kind: "text", text: lines("{7253}, {7254}"), heightMm: 3.5, rotation: 90, xMm: 17.5, yMm: 23 },
+        { id: "e3", kind: "text", text: lines("DOB {7250:DD/MM/YYYY}   SEX {7252}"), heightMm: 2, rotation: 90, xMm: 12, yMm: 23 },
+        { id: "e4", kind: "text", text: lines("GSRN (8018)", "{8018}"), heightMm: 2, rotation: 90, xMm: 4.2, yMm: 23 },
+        { id: "e5", kind: "symbol", symbology: "gs1-datamatrix", ais: null, size: 100, hri: false, rotation: 90, xMm: 5.28, yMm: 83.56 },
+      ],
+    },
+    section: "2.5.2, 4.14.1",
+  },
+  {
+    // A newborn's band (8.27): before the baby has a given name, the family's name as baby of (7259), the birth sequence
+    // of twins or more (7258, as 1/2) and the date and time of birth (7251), which excludes (7250); the dictionary
+    // requires the GSRN (8018) with each.
+    id: "newborn-wristband",
+    segment: "healthcare",
+    name: "Newborn's wristband",
+    line: "An infant band (1 × 6 in) as it prints: the GSRN, the family's name (7259), the birth sequence (7258), the date and time of birth (7251) and sex",
+    identification: {
+      key: "8018", value: EXAMPLE_VALUES["8018"]!, qualifiers: {},
+      attributes: [["7259", "SILVA"], ["7258", "1/2"], ["7251", "202612210830"], ["7252", "2"]],
+    },
+    answers: {},
+    picked: { symbol: "gs1-datamatrix" },
+    page: {
+      widthMm: 25,
+      heightMm: 75,
+      elements: [
+        { id: "e1", kind: "symbol", symbology: "gs1-datamatrix", ais: null, size: 100, hri: false, rotation: 90, xMm: 5.28, yMm: 1.5 },
+        { id: "e2", kind: "text", text: lines("BABY OF {7259}"), heightMm: 2.5, rotation: 90, xMm: 17.5, yMm: 20 },
+        { id: "e3", kind: "text", text: lines("BORN {7251:DD/MM/YYYY hh:mm}", "SEX {7252}   BIRTH {7258}", "GSRN (8018)", "{8018}"), heightMm: 1.6, rotation: 90, xMm: 6.68, yMm: 20 },
+        { id: "e4", kind: "symbol", symbology: "gs1-datamatrix", ais: null, size: 100, hri: false, rotation: 90, xMm: 5.28, yMm: 59.06 },
       ],
     },
     section: "2.5.2, 4.14.1",

@@ -154,6 +154,25 @@ Labelary prints the label but does not write tags: its linter finds no fault in 
 and the tests read what `^RF` writes back to the same EPC. Lock and passwords are not written: a wrong one makes a tag
 unusable. Before a run, write one tag and read it with a reader: its EPC (from bit 20h) must be the one in step 4.
 
+### Patients' wristbands
+
+A wristband printer (a Zebra ZD510-HC, for one) prints along the band: its print head is as wide as the band, 1 inch,
+and the label as long as the band's print area. The templates *Patient's wristband* (an adult's band, 1 × 11 in),
+*Child's wristband* (paediatric, 1 × 7 in) and *Newborn's wristband* (infant, 1 × 6 in) are therefore pages 25 mm
+wide and 150, 100 and 75 mm long, their text and their two GS1 DataMatrix turned a quarter (backlog 8.27): the
+printer's file is the page as it stands, with nothing to turn in the driver. Set the printer's label length to the
+page's, or let it find the band's gap or black mark.
+
+- **ZPL** writes both symbols as `^BXR` and the text as `^A0R`; Labelary prints the three bands at 203 and 300 dpi
+  and ZXing reads both symbols of each.
+- **TSPL** writes `DMATRIX` and `TEXT` turned 90°; Labelize prints the three bands at 203 and 300 dpi and ZXing reads
+  both symbols of each.
+- **EPL2** and **DPL** refuse them, with the reason: EPL2 has no Data Matrix, and DPL's Data Matrix has no FNC1, so
+  neither can print a GS1 DataMatrix.
+
+The bands' sizes are Zebra's (its ZD510-HC fact sheet); another maker's band of another width takes the page's width
+changed in the designer, the elements moved to fit.
+
 ## 5. ZPL templates for systems
 
 *ZPL template* writes the same label with placeholders where the values go — `{{01}}`, `{{10}}`, `{{17}}`, `{{21}}` or
