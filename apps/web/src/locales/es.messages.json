@@ -835,5 +835,6 @@
  "The label must be from 1 to {MAX_DOTS} dots a side at the printer's resolution.": "La etiqueta debe tener de 1 a {MAX_DOTS} puntos por lado a la resolución de la impresora.",
  "Give the spreadsheet's address, starting with https://.": "Indique la dirección de la hoja, que empiece por https://.",
  "Only an https:// address can be read from this page.": "Solo se puede leer una dirección https:// desde esta página.",
- "This Google Sheets address names no spreadsheet: copy it from the browser's address bar or from Share.": "Esta dirección de Google Sheets no indica ninguna hoja: cópiela de la barra de direcciones del navegador o de Compartir."
+ "This Google Sheets address names no spreadsheet: copy it from the browser's address bar or from Share.": "Esta dirección de Google Sheets no indica ninguna hoja: cópiela de la barra de direcciones del navegador o de Compartir.",
+ "{brand} printer, ZPL by its emulation ({mode}), {dpi} dpi, 104 mm": "Impresora {brand}, ZPL mediante su emulación ({mode}), {dpi} dpi, 104 mm"
 }

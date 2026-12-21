@@ -277,6 +277,21 @@ test("without Web Serial or Web Bluetooth, their ways say why and print nothing"
   await expect(section.getByRole("button", { name: "Print the label", exact: true })).toBeDisabled();
 });
 
+// Other makers' printers by the ZPL they emulate (backlog 8.30): the profile gives the same ZPL as any ZPL printer at
+// its resolution, and the page says the emulation is not what the tests print
+test("a Citizen, Honeywell, SATO or Godex profile gives the ZPL file and says to try the test label on the emulation", async ({ page }) => {
+  const section = await printerSection(page);
+  const generic = await downloaded(page, section.getByRole("button", { name: "Download ZPL (203 dpi)" }));
+  await section.getByLabel("Printer profile").selectOption("sato-zpl-203");
+  await expect(section.getByText("SATO's printers take ZPL by their emulation (SZPL): the studio's ZPL is checked in Labelary, not in the emulation.", { exact: false })).toBeVisible();
+  // The same commands; the work the file carries in ^FX comments names the profile
+  const commands = (bytes: number[]) => Buffer.from(bytes).toString().replace(/\^FX[^^]*/g, "");
+  const emulated = await downloaded(page, section.getByRole("button", { name: "Download ZPL (203 dpi)" }));
+  expect(commands(emulated)).toBe(commands(generic));
+  await section.getByLabel("Printer profile").selectOption("zpl-203");
+  await expect(section.getByText("by their emulation", { exact: false })).toHaveCount(0);
+});
+
 test.describe("through gs1ls serve", () => {
   let printer: Server;
   let printerPort: number;

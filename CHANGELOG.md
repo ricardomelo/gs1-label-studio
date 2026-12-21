@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Core, web: patients' wristbands as a wristband printer prints them: pages 25 mm across its head, everything turned a
+  quarter, an adult's (25 × 150 mm), a child's (25 × 100 mm) and a newborn's (25 × 75 mm, with baby of (7259), the
+  birth sequence (7258) and the date and time of birth (7251)); ZPL and TSPL print them, EPL2 and DPL say why they
+  cannot (backlog 8.27).
+- Core, web: more templates by segment: *Medicine for Brazil (ANVISA)* with its registration (713), *Medical device's
+  box with its UDI in GS1-128*, and a *Food* segment with *Food carton with weight and dates* (backlog 8.28).
+- Web: Send to printer reaches portable printers: **Bluetooth**, to a Zebra printer by Bluetooth Low Energy, and
+  **Serial port**, at the speed chosen, a Bluetooth printer paired with the computer among the ports (Chrome and Edge;
+  backlog 8.29).
+- Web, core: printer profiles for Citizen, Honeywell, SATO and Godex printers by the ZPL they emulate (Cross-Emulation,
+  ZSim, SZPL, GZPL), with the advice to print the test label on the emulation first; their own languages are not
+  written until something can prove them (backlog 8.30, ADR 0002).
+
 ## 1.15.0 — 2026-12-21
 
 - Web, core: Send to printer sends several labels at once: **Labels** up to 1,000, and **Each label** the same, with the

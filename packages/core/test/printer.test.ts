@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GENERIC_PROFILES, joinPrintFiles, moduleChoice, printFileBytes, printWidthProblem, profileProblem, zplLabel, zplTestAreaDots, zplTestLabel } from "../src/index.ts";
+import { EMULATION_PROFILES, GENERIC_PROFILES, joinPrintFiles, moduleChoice, printFileBytes, printWidthProblem, profileProblem, zplLabel, zplTestAreaDots, zplTestLabel } from "../src/index.ts";
 import { fittingFont } from "../src/printers.ts";
 
 // Printer profiles (backlog 3.1): whole dots a module within the table's range, the print width, a test label.
@@ -76,5 +76,20 @@ describe("a fixed-pitch font for a line of text", () => {
     expect(fittingFont(FONTS, "ABCDE", 67, 300, 0.75, pitch, 10)).toEqual({ font: FONTS[0], multiplier: 7 });
     // No room for any: the smallest
     expect(fittingFont(FONTS, "ABCDE", 67, 20, 0.75, pitch, 10)).toEqual({ font: FONTS[0], multiplier: 1 });
+  });
+});
+
+// Other makers' printers by the ZPL they emulate (backlog 8.30): Citizen, Honeywell, SATO and Godex at 203 and 300 dpi,
+// each a ZPL profile that names its emulation, so that the page says to try the test label first
+describe("printers by their ZPL emulation (8.30)", () => {
+  it("lists Citizen, Honeywell, SATO and Godex in ZPL at 203 and 300 dpi, each naming its emulation", () => {
+    expect(EMULATION_PROFILES.map((p) => p.id)).toEqual([
+      "citizen-zpl-203", "citizen-zpl-300", "honeywell-zpl-203", "honeywell-zpl-300", "sato-zpl-203", "sato-zpl-300", "godex-zpl-203", "godex-zpl-300",
+    ]);
+    expect(EMULATION_PROFILES.every((p) => p.language === "zpl" && p.widthMm === 104 && profileProblem(p) === null)).toBe(true);
+    expect(EMULATION_PROFILES.map((p) => p.emulation!.mode)).toEqual(["Cross-Emulation", "Cross-Emulation", "ZSim", "ZSim", "SZPL", "SZPL", "GZPL", "GZPL"]);
+    expect(EMULATION_PROFILES[2]!.name).toBe("Honeywell printer, ZPL by its emulation (ZSim), 203 dpi, 104 mm");
+    // No id shared with the generic profiles, which a saved work names
+    expect(EMULATION_PROFILES.filter((p) => GENERIC_PROFILES.some((g) => g.id === p.id))).toEqual([]);
   });
 });

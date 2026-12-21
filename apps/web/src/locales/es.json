@@ -1787,5 +1787,6 @@
  "{printer} takes nothing (the port is not writable).": "{printer} no admite nada (el puerto no admite escritura).",
  "Bluetooth printer": "Impresora Bluetooth",
  "{printer} cannot be reached by Bluetooth Low Energy.": "No se puede llegar a {printer} por Bluetooth Low Energy.",
- "{printer} could not be reached ({reason}): is it on, near, and its Bluetooth Low Energy on?": "No se pudo llegar a {printer} ({reason}): ¿está encendida, cerca y con Bluetooth Low Energy activado?"
+ "{printer} could not be reached ({reason}): is it on, near, and its Bluetooth Low Energy on?": "No se pudo llegar a {printer} ({reason}): ¿está encendida, cerca y con Bluetooth Low Energy activado?",
+ "{brand}'s printers take ZPL by their emulation ({mode}): the studio's ZPL is checked in Labelary, not in the emulation. Set the printer to it (or to choosing the language by itself), print the test label and scan it before a production run.": "Las impresoras {brand} aceptan ZPL mediante su emulación ({mode}): el ZPL del estudio se comprueba en Labelary, no en la emulación. Configure la impresora en ella (o para que elija el lenguaje sola), imprima la etiqueta de prueba y léala antes de una producción."
 }

@@ -41,6 +41,7 @@ import {
   type DrawnLabel,
   languageOf,
   PRINTER_LANGUAGES,
+  EMULATION_PROFILES,
   GENERIC_PROFILES,
   moduleChoice,
   printWidthProblem,
@@ -996,7 +997,7 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
     setSettings(openedSettings(work.settings, work.page, START_SETTINGS));
     if (work.printer) {
       const saved = work.printer.profile;
-      const known = [...GENERIC_PROFILES, ...profiles].find((p) => p.id === saved.id);
+      const known = [...GENERIC_PROFILES, ...EMULATION_PROFILES, ...profiles].find((p) => p.id === saved.id);
       if (!known) {
         // A profile of another browser: kept here too, so that it can be chosen again
         const next = [...profiles, saved];

@@ -9534,6 +9534,10 @@
     {
      "name": "a fixed-pitch font for a line of text › takes the cell nearest the capitals asked, else the tallest within a tenth of it that keeps the line within its width",
      "status": "passed"
+    },
+    {
+     "name": "printers by their ZPL emulation (8.30) › lists Citizen, Honeywell, SATO and Godex in ZPL at 203 and 300 dpi, each naming its emulation",
+     "status": "passed"
     }
    ],
    "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
@@ -13217,6 +13221,15 @@
     },
     {
      "name": "without Web Serial or Web Bluetooth, their ways say why and print nothing",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "a Citizen, Honeywell, SATO or Godex profile gives the ZPL file and says to try the test label on the emulation",
      "status": "listed",
      "projects": [
       "desktop",

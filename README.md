@@ -1218,7 +1218,13 @@ before its screen:
   (Serial Port Profile); both beside USB and Network, said when the browser lacks the API, kept and named in the print
   log; tested with Web Bluetooth and Web Serial stood in for. A first print on a ZQ printer is the owner's test.*
 - 8.30 More printer languages (M each; review item 15): Honeywell Fingerprint, SATO SBPL, Godex EZPL, Citizen; each
-  only once an emulator or a printer proves its symbols (ADR 0002), so first an assessment of what can test them.
+  only once an emulator or a printer proves its symbols (ADR 0002), so first an assessment of what can test them. — *assessed and done 21 December 2026 (ADR 0002, "More languages"; A of
+  three): no emulator proves Fingerprint, SBPL or EZPL, so they are not written; their printers, and Citizen's, take
+  ZPL by emulation (ZSim, SZPL, GZPL, Cross-Emulation), so profiles for them give the ZPL with a warning to try the
+  test label on the emulation first; CPCL, which Labelize 1.14.0 now renders, is 8.31.*
+- 8.31 CPCL for Zebra's portable printers (M; from 8.30's assessment): a writer from Zebra's CPCL programming guide,
+  proved by Labelize 1.14.0 (upgraded from 1.10.0, every test run again) and read back by ZXing; with 8.29's Bluetooth
+  and serial ways, the portable printers' own language.
 
 Left for later by the owner: 17 (non-Latin scripts) and 5's verifier export once a sample comes. Not to do: 2
 (operator mode), 3 (conditional printing), 4 (calculated fields), 11 (restricted circulation numbers), 18 (composite

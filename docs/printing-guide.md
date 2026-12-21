@@ -289,6 +289,13 @@ PDF offered instead.
 
 ## 8. TSPL, EPL2, DPL, PPLA and PPLB
 
+**Citizen, Honeywell, SATO and Godex printers** (backlog 8.30) take ZPL by their emulation: Citizen's Cross-Emulation,
+Honeywell's ZSim, SATO's SZPL and Godex's GZPL. Their profiles (for example *SATO printer, ZPL by its emulation
+(SZPL), 203 dpi, 104 mm*) give the same ZPL as *Any ZPL printer*; set the printer to that emulation, or to choosing
+the language by itself, and print the test label and scan it first, as the tests print ZPL in Labelary rather than in
+the emulation. Their own languages (Fingerprint, SBPL, EZPL) are not written: nothing yet can prove them ([ADR
+0002](adr/0002-printer-output.md)).
+
 Besides ZPL, the studio writes **TSPL/TSPL2** (TSC and most generic thermal printers; `.prn`), **EPL2** (older
 Zebras and printers that emulate it; `.epl`) and **DPL** (Datamax-O'Neil and Honeywell printers; `.dpl`) with the
 printer's own commands (backlog 3.3 and 3.6, 31 October 2026; 3.7, 2 November 2026), and **PPLA** and **PPLB**

@@ -14,6 +14,11 @@ export interface PrinterProfile {
   widthMm: number;
   /** The printer's language (ADR 0002); ZPL when not given, as profiles kept before 31 October 2026 were. */
   language?: PrinterLanguage;
+  /**
+   * Another maker's printer taking the language by its emulation (backlog 8.30): the maker and the emulation's name.
+   * The studio's tests print the language itself, not the emulation, so the page says to try the test label first.
+   */
+  emulation?: { brand: string; mode: string };
 }
 
 /** A profile's language: ZPL unless it says otherwise. */
@@ -32,6 +37,19 @@ export const GENERIC_PROFILES: readonly PrinterProfile[] = [
     id: `${language}-${dpi}`, name: `Any ${PRINTER_LANGUAGES[language].name} printer, ${dpi} dpi, 104 mm`, dpi, widthMm: 104, language,
   }))),
 ];
+
+/**
+ * Printers of other makers by the ZPL they emulate (backlog 8.30, the assessment in ADR 0002): their own languages
+ * (Honeywell's Fingerprint, SATO's SBPL, Godex's EZPL) have no emulator to prove the studio's commands, but these
+ * printers take ZPL as well — Citizen's Cross-Emulation, Honeywell's ZSim, SATO's SZPL, Godex's GZPL, each in their
+ * makers' documents — so the ZPL file goes to them, at 203 and 300 dpi, four inches wide.
+ */
+export const EMULATION_PROFILES: readonly PrinterProfile[] = ([
+  ["citizen", "Citizen", "Cross-Emulation"], ["honeywell", "Honeywell", "ZSim"], ["sato", "SATO", "SZPL"], ["godex", "Godex", "GZPL"],
+] as const).flatMap(([id, brand, mode]) => [203, 300].map((dpi) => ({
+  id: `${id}-zpl-${dpi}`, name: `${brand} printer, ZPL by its emulation (${mode}), ${dpi} dpi, 104 mm`, dpi, widthMm: 104, language: "zpl" as const,
+  emulation: { brand, mode },
+})));
 
 /** What is wrong with a profile the person described, or null. */
 export function profileProblem(profile: Pick<PrinterProfile, "name" | "dpi" | "widthMm" | "language">): string | null {

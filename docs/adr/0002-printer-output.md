@@ -172,6 +172,31 @@ commands (label length, sensor, speed, heat) are not sent: the printer keeps its
   compatible with DPL and PPLB with EPL2, with the same syntax for every command the studio writes: their files are
   DPL's and EPL2's, checked in Labelize as those languages, refusing what Argox's manual lacks (13 November 2026).
 
+## More languages: an assessment (backlog 8.30, 21 December 2026)
+
+The market review asked for Honeywell's Fingerprint, SATO's SBPL, Godex's EZPL and Citizen's. What could prove each
+(this ADR: a native command only once a test shows the same symbol):
+
+| Language | Emulator or simulator | What the makers' printers also take |
+|---|---|---|
+| Fingerprint (Honeywell, also Direct Protocol and IPL) | none known | ZSim/ZSim2 (ZPL), DPL, ESim (EPL) on the PC42 and PM45 series (Honeywell's product pages) |
+| SBPL (SATO) | none known | SZPL, SDPL, SEPL by auto-switch on the CL4NX Plus (SATO's help centre, "Emulations / languages supported") |
+| EZPL (Godex) | none known | GZPL, GEPL, GDPL by auto-switch on the G500 and RT200i (Godex's data sheets) |
+| Citizen | none of its own language | Zebra ZPL II and Datamax DPL by Cross-Emulation (CL-S521, CL-S621, CL-S631, CL-E700) |
+| CPCL (Zebra's portable printers) | Labelize 1.14.0 (13 December 2026) renders it | ZPL on Link-OS portables |
+
+Decided (the owner's rule: the recommended option, open to change; A of three — B, the assessment only; C, native
+writers untested, which this ADR forbids):
+
+1. **No native Fingerprint, SBPL or EZPL writer** until an emulator or a printer proves it; their printers are reached
+   through the ZPL they emulate.
+2. **Profiles for those printers by their ZPL emulation**: Citizen (Cross-Emulation), Honeywell (ZSim), SATO (SZPL),
+   Godex (GZPL), at 203 and 300 dpi; the file is the ZPL Labelary checks, and the page says that the emulation is not
+   what the tests print, so the test label is printed and scanned first. A symbol an emulation prints wrongly is the
+   open point below.
+3. **CPCL next** (backlog 8.31): Labelize 1.14.0 renders it, Data Matrix included, so a writer can be proved as TSPL's
+   was, from Zebra's CPCL programming guide; Labelize is upgraded from 1.10.0 for it, every test run again.
+
 ## Order of work
 
 ZPL II (done for the symbols above, GS1 DataBar and ITF-14's bearer bars included; the label layout next), then TSPL

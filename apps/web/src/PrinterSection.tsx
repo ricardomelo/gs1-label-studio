@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from "react";
-import { GENERIC_PROFILES, languageOf, PRINTER_LANGUAGES, profileProblem, type ModuleChoice, type PrinterLanguage, type PrinterProfile } from "@gs1-label-studio/core";
+import { EMULATION_PROFILES, GENERIC_PROFILES, languageOf, PRINTER_LANGUAGES, profileProblem, type ModuleChoice, type PrinterLanguage, type PrinterProfile } from "@gs1-label-studio/core";
 import { PRINTER_TEXTS } from "./texts.ts";
 import { formatNumber, t, tm } from "./i18n.ts";
 import { stored } from "./channel.ts";
@@ -60,7 +60,7 @@ interface Props {
 
 export function PrinterSection({ profiles, profile, onProfiles, onProfile, module, dots, onDots, range, widthProblem, onTestPrint, open, onOpen, onDownload, canDownload, printFile, series, onSent, onFinished }: Props) {
   const [editing, setEditing] = useState<PrinterProfile | null>(null);
-  const all = [...GENERIC_PROFILES, ...profiles];
+  const all = [...GENERIC_PROFILES, ...EMULATION_PROFILES, ...profiles];
   const own = profiles.some((p) => p.id === profile.id);
   const problem = editing ? profileProblem(editing) : null;
   const language = PRINTER_LANGUAGES[languageOf(profile)];
@@ -84,6 +84,11 @@ export function PrinterSection({ profiles, profile, onProfiles, onProfile, modul
       {language.as && (
         <p className="hint error">
           {t("{language} files are written with the {base} commands Argox's manual gives alike, and checked in Labelize as {base}, an emulator, not yet on a {language} printer: print the test label and scan it before a production run.", { language: language.name, base: PRINTER_LANGUAGES[language.as].name })}
+        </p>
+      )}
+      {profile.emulation && (
+        <p className="hint error">
+          {t("{brand}'s printers take ZPL by their emulation ({mode}): the studio's ZPL is checked in Labelary, not in the emulation. Set the printer to it (or to choosing the language by itself), print the test label and scan it before a production run.", { brand: profile.emulation.brand, mode: profile.emulation.mode })}
         </p>
       )}
       <div className="grid">
