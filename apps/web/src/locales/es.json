@@ -1771,5 +1771,21 @@
  "{address} answered {status}: is the address right, and the spreadsheet shared or published?": "{address} respondió {status}: ¿la dirección es correcta y la hoja está compartida o publicada?",
  "{address} could not be read ({reason}). A Google Sheets spreadsheet must be shared with anyone with the link or published to the web; another site must let other pages read it. Otherwise download it as CSV and choose the file.": "{address} no se pudo leer ({reason}). Una hoja de Google Sheets debe estar compartida con cualquier persona con el enlace o publicada en la web; otro sitio debe permitir que otras páginas lo lean. Si no, descárguela como CSV y elija el archivo.",
  "{address} gave a web page, not the rows: share the spreadsheet with anyone with the link, or publish it to the web as CSV.": "{address} devolvió una página web, no las filas: comparta la hoja con cualquier persona con el enlace o publíquela en la web como CSV.",
- "…or a spreadsheet on the web": "…o una hoja en la web"
+ "…or a spreadsheet on the web": "…o una hoja en la web",
+ "This browser cannot reach a Bluetooth printer (Web Bluetooth): use Chrome or Edge on a computer or Android.": "Este navegador no llega a una impresora Bluetooth (Web Bluetooth): use Chrome o Edge en un ordenador o en Android.",
+ "This browser cannot reach a serial port (Web Serial): use Chrome or Edge on a computer.": "Este navegador no llega a un puerto serie (Web Serial): use Chrome o Edge en un ordenador.",
+ "Bluetooth": "Bluetooth",
+ "To a Zebra portable printer by Bluetooth Low Energy: Chrome or Edge ask which printer each time.": "A una impresora portátil Zebra por Bluetooth Low Energy: Chrome o Edge preguntan qué impresora cada vez.",
+ "Serial port": "Puerto serie",
+ "To a printer on a serial port, or a Bluetooth printer paired with this computer: Chrome or Edge ask which port the first time.": "A una impresora en un puerto serie, o una impresora Bluetooth emparejada con este ordenador: Chrome o Edge preguntan qué puerto la primera vez.",
+ "Speed (baud)": "Velocidad (baudios)",
+ "Another port…": "Otro puerto…",
+ "Sent by Bluetooth": "Enviado por Bluetooth",
+ "Sent to a serial port": "Enviado a un puerto serie",
+ "Bluetooth printer (serial port)": "Impresora Bluetooth (puerto serie)",
+ "{printer} could not be opened ({reason}): another program may hold it, or a Bluetooth printer is off or out of reach.": "No se pudo abrir {printer} ({reason}): otro programa puede tenerla ocupada, o una impresora Bluetooth está apagada o fuera de alcance.",
+ "{printer} takes nothing (the port is not writable).": "{printer} no admite nada (el puerto no admite escritura).",
+ "Bluetooth printer": "Impresora Bluetooth",
+ "{printer} cannot be reached by Bluetooth Low Energy.": "No se puede llegar a {printer} por Bluetooth Low Energy.",
+ "{printer} could not be reached ({reason}): is it on, near, and its Bluetooth Low Energy on?": "No se pudo llegar a {printer} ({reason}): ¿está encendida, cerca y con Bluetooth Low Energy activado?"
 }

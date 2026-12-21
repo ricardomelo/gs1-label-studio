@@ -7,7 +7,7 @@ import { openDatabase } from "./keep.ts";
 // (version 4 adds the store prints). It says neither who printed nor carries a signature: it is no record under
 // 21 CFR Part 11, and the screen says so. Where the browser keeps nothing the log lasts for the visit.
 
-export type PrintHow = "downloaded" | "usb" | "network";
+export type PrintHow = "downloaded" | "usb" | "bluetooth" | "serial" | "network";
 export type PrintWhat = "label" | "test" | "template" | "copies" | "series" | "bulk" | "finished";
 
 export interface PrintEntry {
@@ -37,7 +37,7 @@ export const PRINT_LOG_LIMIT = 10_000;
 /** Said to the page whenever the log changes, so that what shows it reads it again. */
 export const PRINT_LOGGED = "gs1ls-print-logged";
 
-const HOW: Record<PrintHow, string> = { downloaded: "downloaded", usb: "sent by USB", network: "sent over the network" };
+const HOW: Record<PrintHow, string> = { downloaded: "downloaded", usb: "sent by USB", bluetooth: "sent by Bluetooth", serial: "sent to a serial port", network: "sent over the network" };
 const WHAT: Record<PrintWhat, string> = {
   label: "label", test: "test label", template: "ZPL template", copies: "copies", series: "series", bulk: "bulk run",
   finished: "finished label",

@@ -1771,5 +1771,21 @@
  "{address} answered {status}: is the address right, and the spreadsheet shared or published?": "{address} a répondu {status} : l’adresse est-elle juste, et la feuille partagée ou publiée ?",
  "{address} could not be read ({reason}). A Google Sheets spreadsheet must be shared with anyone with the link or published to the web; another site must let other pages read it. Otherwise download it as CSV and choose the file.": "{address} n’a pas pu être lu ({reason}). Une feuille Google Sheets doit être partagée avec toute personne disposant du lien ou publiée sur le web ; un autre site doit laisser d’autres pages le lire. Sinon, téléchargez-la en CSV et choisissez le fichier.",
  "{address} gave a web page, not the rows: share the spreadsheet with anyone with the link, or publish it to the web as CSV.": "{address} a renvoyé une page web, pas les lignes : partagez la feuille avec toute personne disposant du lien, ou publiez-la sur le web en CSV.",
- "…or a spreadsheet on the web": "…ou une feuille sur le web"
+ "…or a spreadsheet on the web": "…ou une feuille sur le web",
+ "This browser cannot reach a Bluetooth printer (Web Bluetooth): use Chrome or Edge on a computer or Android.": "Ce navigateur ne peut pas joindre une imprimante Bluetooth (Web Bluetooth) : utilisez Chrome ou Edge sur un ordinateur ou sous Android.",
+ "This browser cannot reach a serial port (Web Serial): use Chrome or Edge on a computer.": "Ce navigateur ne peut pas joindre un port série (Web Serial) : utilisez Chrome ou Edge sur un ordinateur.",
+ "Bluetooth": "Bluetooth",
+ "To a Zebra portable printer by Bluetooth Low Energy: Chrome or Edge ask which printer each time.": "Vers une imprimante portable Zebra en Bluetooth Low Energy : Chrome ou Edge demandent quelle imprimante à chaque fois.",
+ "Serial port": "Port série",
+ "To a printer on a serial port, or a Bluetooth printer paired with this computer: Chrome or Edge ask which port the first time.": "Vers une imprimante sur un port série, ou une imprimante Bluetooth appairée avec cet ordinateur : Chrome ou Edge demandent quel port la première fois.",
+ "Speed (baud)": "Vitesse (bauds)",
+ "Another port…": "Un autre port…",
+ "Sent by Bluetooth": "Envoyé en Bluetooth",
+ "Sent to a serial port": "Envoyé à un port série",
+ "Bluetooth printer (serial port)": "Imprimante Bluetooth (port série)",
+ "{printer} could not be opened ({reason}): another program may hold it, or a Bluetooth printer is off or out of reach.": "{printer} n'a pas pu être ouverte ({reason}) : un autre programme l'occupe peut-être, ou une imprimante Bluetooth est éteinte ou hors de portée.",
+ "{printer} takes nothing (the port is not writable).": "{printer} ne reçoit rien (le port n'accepte pas l'écriture).",
+ "Bluetooth printer": "Imprimante Bluetooth",
+ "{printer} cannot be reached by Bluetooth Low Energy.": "{printer} ne peut pas être jointe en Bluetooth Low Energy.",
+ "{printer} could not be reached ({reason}): is it on, near, and its Bluetooth Low Energy on?": "{printer} n'a pas pu être jointe ({reason}) : est-elle allumée, proche, avec le Bluetooth Low Energy activé ?"
 }

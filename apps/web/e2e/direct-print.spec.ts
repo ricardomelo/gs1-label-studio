@@ -177,6 +177,106 @@ test("without WebUSB, the USB way says why and the network is chosen first", asy
   await expect(section.getByRole("button", { name: "Print the label", exact: true })).toBeDisabled();
 });
 
+// Portable printers (backlog 8.29): by a serial port through Web Serial and by Bluetooth Low Energy to a Zebra's parser
+// service through Web Bluetooth, both stood in for (no printer here); the bytes the Download button saves, the serial
+// port at the speed chosen, the Bluetooth writes in order; the print log names the way.
+const FAKE_PORTABLE = () => {
+  const w = window as unknown as { serialSent: number[][]; serialBaud: number[]; bleSent: number[][]; bleAsked: unknown[] };
+  [w.serialSent, w.serialBaud, w.bleSent, w.bleAsked] = [[], [], [], []];
+  let chunks: number[] = [];
+  // As a port does, a new writable stream each time it is opened
+  const port = {
+    writable: null as WritableStream<Uint8Array> | null,
+    getInfo: () => ({ bluetoothServiceClassId: "00001101-0000-1000-8000-00805f9b34fb" }),
+    open: async ({ baudRate }: { baudRate: number }) => {
+      w.serialBaud.push(baudRate);
+      port.writable = new WritableStream<Uint8Array>({ write: (chunk) => void chunks.push(...chunk) });
+    },
+    close: async () => {
+      port.writable = null;
+      w.serialSent.push(chunks.splice(0));
+    },
+  };
+  let allowed = false;
+  Object.defineProperty(Navigator.prototype, "serial", {
+    configurable: true,
+    get: () => ({ getPorts: async () => (allowed ? [port] : []), requestPort: async () => ((allowed = true), port) }),
+  });
+  let writes: number[] = [];
+  Object.defineProperty(Navigator.prototype, "bluetooth", {
+    configurable: true,
+    get: () => ({
+      requestDevice: async (options: unknown) => {
+        w.bleAsked.push(options);
+        return {
+          name: "XXZQN221",
+          gatt: {
+            connected: true,
+            connect: async () => ({
+              getPrimaryService: async () => ({
+                getCharacteristic: async () => ({ writeValueWithResponse: async (value: Uint8Array) => void writes.push(...value) }),
+              }),
+            }),
+            disconnect: () => void w.bleSent.push(writes.splice(0)),
+          },
+        };
+      },
+    }),
+  });
+};
+
+test("by a serial port and by Bluetooth, the printer is sent the Download's file; the print log names the way", async ({ page }) => {
+  await page.addInitScript(FAKE_PORTABLE);
+  const section = await printerSection(page);
+  const way = section.getByRole("radiogroup", { name: "Send to printer" });
+  await expect(way.getByRole("radio")).toHaveText(["USB", "Bluetooth", "Serial port", "Network (gs1ls)"]);
+  // A serial port, at 19200 baud: the port picked the first time, then the one allowed
+  await way.getByRole("radio", { name: "Serial port" }).click();
+  await section.getByLabel("Speed (baud)").selectOption("19200");
+  await section.getByRole("button", { name: "Print the label", exact: true }).click();
+  await expect(section.getByRole("status")).toHaveText(/^✓ [\d,]+ bytes sent to Bluetooth printer \(serial port\)\.$/);
+  await section.getByRole("button", { name: "Print the test label" }).click();
+  await expect(section.getByRole("status")).toHaveText(/bytes sent to Bluetooth printer/);
+  const label = await downloaded(page, section.getByRole("button", { name: "Download ZPL (203 dpi)" }));
+  const testLabel = await downloaded(page, section.getByRole("button", { name: "Test print (ZPL)" }));
+  const serial = await page.evaluate(() => {
+    const w = window as unknown as { serialSent: number[][]; serialBaud: number[] };
+    return { serialSent: w.serialSent, serialBaud: w.serialBaud };
+  });
+  expect(serial.serialSent).toEqual([label, testLabel]);
+  expect(serial.serialBaud).toEqual([19200, 19200]);
+  // Bluetooth: a Zebra's parser service asked for, the file written whole
+  await way.getByRole("radio", { name: "Bluetooth" }).click();
+  await section.getByRole("button", { name: "Print the label", exact: true }).click();
+  await expect(section.getByRole("status")).toHaveText(/^✓ [\d,]+ bytes sent to XXZQN221\.$/);
+  const ble = await page.evaluate(() => {
+    const w = window as unknown as { bleSent: number[][]; bleAsked: unknown[] };
+    return { bleSent: w.bleSent, bleAsked: w.bleAsked };
+  });
+  expect(ble.bleSent).toEqual([label]);
+  expect(ble.bleAsked).toEqual([{ filters: [{ services: ["38eb4a80-c570-11e3-9507-0002a5d5c51b"] }] }]);
+  // The way kept for the next visit; the print log says how each went
+  await page.reload();
+  const again = await printerSection(page);
+  await expect(again.getByRole("radiogroup", { name: "Send to printer" }).getByRole("radio", { name: "Bluetooth" })).toHaveAttribute("aria-checked", "true");
+  await expect(again.locator(".print-log")).toContainText("Sent by Bluetooth");
+  await expect(again.locator(".print-log")).toContainText("Sent to a serial port");
+});
+
+test("without Web Serial or Web Bluetooth, their ways say why and print nothing", async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const api of ["serial", "bluetooth"]) Object.defineProperty(Navigator.prototype, api, { configurable: true, get: () => undefined });
+  });
+  const section = await printerSection(page);
+  const way = section.getByRole("radiogroup", { name: "Send to printer" });
+  await way.getByRole("radio", { name: "Serial port" }).click();
+  await expect(section.getByText("This browser cannot reach a serial port (Web Serial): use Chrome or Edge on a computer.")).toBeVisible();
+  await expect(section.getByRole("button", { name: "Print the label", exact: true })).toBeDisabled();
+  await way.getByRole("radio", { name: "Bluetooth" }).click();
+  await expect(section.getByText("This browser cannot reach a Bluetooth printer (Web Bluetooth): use Chrome or Edge on a computer or Android.")).toBeVisible();
+  await expect(section.getByRole("button", { name: "Print the label", exact: true })).toBeDisabled();
+});
+
 test.describe("through gs1ls serve", () => {
   let printer: Server;
   let printerPort: number;

@@ -833,6 +833,9 @@ a.studio:focus-visible { outline: 2px solid var(--focus, #1a73e8); outline-offse
 .history-off { display: inline-flex; gap: 6px; align-items: center; margin: 0; font-weight: 400; font-size: 14px; }
 .history-off input { width: auto; margin: 0; }
 .direct-print { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+/* Four ways to send (backlog 8.29): on a phone they wrap onto two rows rather than widen the page */
+.direct-print .seg-field .seg { width: auto; max-width: max-content; }
+.direct-print .seg-field .seg button { flex: 1 1 auto; }
 /* Copies and series (backlog 8.21): how many labels and what each carries, set apart above the buttons */
 .print-series { margin: 10px 0; padding-left: 10px; border-left: 3px solid var(--line); min-width: 0; }
 /* The print log (backlog 8.23): the last prints, each on two lines, the data in monospace and free to wrap */

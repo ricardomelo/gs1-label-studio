@@ -1914,6 +1914,26 @@
     {
      "name": "a network printer through gs1ls serve › says when gs1ls does not answer, what it refused, and what is missing",
      "status": "passed"
+    },
+    {
+     "name": "by a serial port and by Bluetooth (8.29) › writes every byte to the port allowed before, at the speed chosen, and closes it",
+     "status": "passed"
+    },
+    {
+     "name": "by a serial port and by Bluetooth (8.29) › asks for a port, Bluetooth's Serial Port Profile among them, when none or another is wanted",
+     "status": "passed"
+    },
+    {
+     "name": "by a serial port and by Bluetooth (8.29) › says when no port was chosen or the port cannot be opened",
+     "status": "passed"
+    },
+    {
+     "name": "by a serial port and by Bluetooth (8.29) › writes the file to Zebra's parser service in chunks, in order, and disconnects",
+     "status": "passed"
+    },
+    {
+     "name": "by a serial port and by Bluetooth (8.29) › says when no printer was chosen or it cannot be reached",
+     "status": "passed"
     }
    ],
    "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
@@ -13179,6 +13199,24 @@
     },
     {
      "name": "without WebUSB, the USB way says why and the network is chosen first",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "by a serial port and by Bluetooth, the printer is sent the Download's file; the print log names the way",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "without Web Serial or Web Bluetooth, their ways say why and print nothing",
      "status": "listed",
      "projects": [
       "desktop",

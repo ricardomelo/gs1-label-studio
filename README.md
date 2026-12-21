@@ -1212,7 +1212,11 @@ before its screen:
   and (10) in two GS1-128 (table 2) on an A6 across. A pallet is the GS1 Logistic Label's, under Logistics. Each
   template's symbols are offered by its step 2 table and read back by ZXing from the SVG and from Labelary's print.*
 - 8.29 Portable printers by Bluetooth or Web Serial (M; review item 16): Send to printer's third way, Chromium only,
-  tested with the APIs stood in for; the physical printers are the owner's.
+  tested with the APIs stood in for; the physical printers are the owner's. — *done 21 December 2026 (mock-up A of two; B, one
+  Portable way with a choice inside it): Bluetooth, to a Zebra printer's Bluetooth Low Energy parser service in writes
+  of 182 bytes, and Serial port, at 9600 to 115200 baud, a Bluetooth printer paired with the computer among the ports
+  (Serial Port Profile); both beside USB and Network, said when the browser lacks the API, kept and named in the print
+  log; tested with Web Bluetooth and Web Serial stood in for. A first print on a ZQ printer is the owner's test.*
 - 8.30 More printer languages (M each; review item 15): Honeywell Fingerprint, SATO SBPL, Godex EZPL, Citizen; each
   only once an emulator or a printer proves its symbols (ADR 0002), so first an assessment of what can test them.
 

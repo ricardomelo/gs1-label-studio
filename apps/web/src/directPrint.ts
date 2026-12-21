@@ -141,3 +141,139 @@ export async function printNetwork(agent: string, printer: string, bytes: Uint8A
   if (!response.ok) throw new DirectPrintError(en("gs1ls serve: {reason}"), { reason: answer.error ?? `HTTP ${response.status}` });
   return answer.printer ?? printer.trim();
 }
+
+// Portable printers (backlog 8.29, mock-up A of two: Bluetooth and Serial port beside USB and Network; B, one Portable
+// way with a choice inside it): the same file, by Web Serial to a serial port — a USB serial adapter, or a Bluetooth
+// printer paired with the computer, whose Serial Port Profile (RFCOMM) Chrome offers among the ports — or by Web
+// Bluetooth to a Zebra printer's Bluetooth Low Energy parser service (Zebra's Link-OS BLE). Chromium browsers only;
+// the tests stand both APIs in, and the physical printers are the owner's to test.
+
+/** The few Web Serial types used here. */
+export interface SerialPortLike {
+  getInfo(): { usbVendorId?: number; usbProductId?: number; bluetoothServiceClassId?: string | number };
+  open(options: { baudRate: number }): Promise<void>;
+  close(): Promise<void>;
+  readonly writable: WritableStream<Uint8Array> | null;
+}
+export interface Serial {
+  getPorts(): Promise<SerialPortLike[]>;
+  requestPort(options?: { allowedBluetoothServiceClassIds?: string[] }): Promise<SerialPortLike>;
+}
+
+/** Bluetooth's Serial Port Profile, which a Bluetooth printer paired with the computer offers as a serial port. */
+export const SERIAL_PORT_PROFILE = "00001101-0000-1000-8000-00805f9b34fb";
+/** The serial speeds a printer's port is set to; 9600 is most printers' default. */
+export const BAUD_RATES = [9600, 19200, 38400, 57600, 115200] as const;
+
+/** The browser's Web Serial, if it has one (Chromium on a computer, in a secure page). */
+export function webSerial(): Serial | null {
+  const serial = (navigator as Navigator & { serial?: Serial }).serial;
+  return serial && typeof serial.requestPort === "function" ? serial : null;
+}
+
+/** A serial port's name as the person knows it: by Bluetooth, or its USB adapter's ids. */
+export function portName(port: SerialPortLike): string {
+  const info = port.getInfo();
+  if (info.bluetoothServiceClassId !== undefined) return en("Bluetooth printer (serial port)");
+  if (info.usbVendorId !== undefined) {
+    return `USB serial ${info.usbVendorId.toString(16).padStart(4, "0")}:${(info.usbProductId ?? 0).toString(16).padStart(4, "0")}`;
+  }
+  return en("Serial port");
+}
+
+/**
+ * The file to a printer on a serial port, at `baudRate`: the port this page was allowed before (the browser remembers
+ * it), else the one the person picks, Bluetooth printers paired with the computer among them. Resolves with its name.
+ */
+export async function printSerial(serial: Serial, bytes: Uint8Array, baudRate: number, choose = false): Promise<string> {
+  const known = choose ? [] : await serial.getPorts();
+  let port: SerialPortLike;
+  if (known.length === 1) port = known[0]!;
+  else {
+    try {
+      port = await serial.requestPort({ allowedBluetoothServiceClassIds: [SERIAL_PORT_PROFILE] });
+    } catch (error) {
+      if ((error as { name?: string }).name === "NotFoundError") throw new DirectPrintError(en("No printer was chosen."));
+      throw error;
+    }
+  }
+  const name = portName(port);
+  try {
+    await port.open({ baudRate });
+  } catch (error) {
+    throw new DirectPrintError(en("{printer} could not be opened ({reason}): another program may hold it, or a Bluetooth printer is off or out of reach."), { printer: name, reason: (error as Error).message });
+  }
+  try {
+    if (!port.writable) throw new DirectPrintError(en("{printer} takes nothing (the port is not writable)."), { printer: name });
+    const writer = port.writable.getWriter();
+    try {
+      await writer.write(bytes);
+      await writer.close();
+    } finally {
+      writer.releaseLock();
+    }
+    return name;
+  } finally {
+    await port.close().catch(() => undefined);
+  }
+}
+
+/** The few Web Bluetooth types used here. */
+export interface BleCharacteristic {
+  writeValueWithResponse(value: BufferSource): Promise<void>;
+}
+export interface BleDevice {
+  name?: string;
+  gatt?: {
+    connected: boolean;
+    connect(): Promise<{ getPrimaryService(uuid: string): Promise<{ getCharacteristic(uuid: string): Promise<BleCharacteristic> }> }>;
+    disconnect(): void;
+  };
+}
+export interface Bluetooth {
+  requestDevice(options: { filters: { services: string[] }[]; optionalServices?: string[] }): Promise<BleDevice>;
+}
+
+/**
+ * Zebra's Bluetooth Low Energy parser service and the characteristic a print file is written to (Zebra's Link-OS
+ * Bluetooth LE documentation: "Parser Service", "Write To Printer").
+ */
+export const ZEBRA_PARSER_SERVICE = "38eb4a80-c570-11e3-9507-0002a5d5c51b";
+export const ZEBRA_WRITE_CHARACTERISTIC = "38eb4a82-c570-11e3-9507-0002a5d5c51b";
+/** The bytes a write carries: the least a Bluetooth LE link takes in one (a 185-byte MTU less its header), in order. */
+export const BLE_CHUNK = 182;
+
+/** The browser's Web Bluetooth, if it has one (Chromium on a computer or Android, in a secure page). */
+export function webBluetooth(): Bluetooth | null {
+  const bluetooth = (navigator as Navigator & { bluetooth?: Bluetooth }).bluetooth;
+  return bluetooth && typeof bluetooth.requestDevice === "function" ? bluetooth : null;
+}
+
+/** The file to a Zebra printer by Bluetooth Low Energy, in writes of `BLE_CHUNK` bytes, in order; its name once sent. */
+export async function printBluetooth(bluetooth: Bluetooth, bytes: Uint8Array): Promise<string> {
+  let device: BleDevice;
+  try {
+    device = await bluetooth.requestDevice({ filters: [{ services: [ZEBRA_PARSER_SERVICE] }] });
+  } catch (error) {
+    if ((error as { name?: string }).name === "NotFoundError") throw new DirectPrintError(en("No printer was chosen."));
+    throw error;
+  }
+  const name = device.name || en("Bluetooth printer");
+  if (!device.gatt) throw new DirectPrintError(en("{printer} cannot be reached by Bluetooth Low Energy."), { printer: name });
+  let characteristic: BleCharacteristic;
+  try {
+    const server = await device.gatt.connect();
+    characteristic = await (await server.getPrimaryService(ZEBRA_PARSER_SERVICE)).getCharacteristic(ZEBRA_WRITE_CHARACTERISTIC);
+  } catch (error) {
+    device.gatt.disconnect();
+    throw new DirectPrintError(en("{printer} could not be reached ({reason}): is it on, near, and its Bluetooth Low Energy on?"), { printer: name, reason: (error as Error).message });
+  }
+  try {
+    for (let at = 0; at < bytes.length; at += BLE_CHUNK) {
+      await characteristic.writeValueWithResponse(bytes.slice(at, at + BLE_CHUNK) as Uint8Array<ArrayBuffer>);
+    }
+    return name;
+  } finally {
+    device.gatt.disconnect();
+  }
+}

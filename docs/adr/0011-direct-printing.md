@@ -50,6 +50,13 @@ asks, once Zebra's licence has been read.
    picks; the first bulk OUT endpoint of its printer interface) or to a network printer through `gs1ls serve` at the
    address the person gives; offered only where it can work, and said why not otherwise.
 6. **No native command without a test** (ADR 0002): direct printing adds no command; it only delivers the file.
+7. **Portable printers** (backlog 8.29, 21 December 2026): two more ways in the page, both Chromium's and both only
+   delivering the file. *Bluetooth*: Web Bluetooth to a Zebra printer's Bluetooth Low Energy parser service
+   (`38eb4a80-c570-11e3-9507-0002a5d5c51b`), the file written to its "write to printer" characteristic
+   (`…4a82…`) in writes of 182 bytes, in order, each acknowledged; other makes' Bluetooth LE services are not
+   published alike, so they are not offered. *Serial port*: Web Serial at the speed the person chooses, which also
+   lists a Bluetooth printer paired with the computer through its Serial Port Profile. Tested with both APIs stood
+   in for; a first print on a physical printer is the owner's (3.9).
 
 ## 4. Consequences
 

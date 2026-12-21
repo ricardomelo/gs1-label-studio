@@ -1771,5 +1771,21 @@
  "{address} answered {status}: is the address right, and the spreadsheet shared or published?": "{address} antwortete {status}: Stimmt die Adresse, und ist die Tabelle freigegeben oder veröffentlicht?",
  "{address} could not be read ({reason}). A Google Sheets spreadsheet must be shared with anyone with the link or published to the web; another site must let other pages read it. Otherwise download it as CSV and choose the file.": "{address} konnte nicht gelesen werden ({reason}). Eine Google-Tabelle muss für alle mit dem Link freigegeben oder im Web veröffentlicht sein; eine andere Website muss anderen Seiten das Lesen erlauben. Sonst laden Sie sie als CSV herunter und wählen die Datei.",
  "{address} gave a web page, not the rows: share the spreadsheet with anyone with the link, or publish it to the web as CSV.": "{address} lieferte eine Webseite, nicht die Zeilen: Geben Sie die Tabelle für alle mit dem Link frei oder veröffentlichen Sie sie im Web als CSV.",
- "…or a spreadsheet on the web": "…oder eine Tabelle im Web"
+ "…or a spreadsheet on the web": "…oder eine Tabelle im Web",
+ "This browser cannot reach a Bluetooth printer (Web Bluetooth): use Chrome or Edge on a computer or Android.": "Dieser Browser erreicht keinen Bluetooth-Drucker (Web Bluetooth): Verwenden Sie Chrome oder Edge auf einem Computer oder unter Android.",
+ "This browser cannot reach a serial port (Web Serial): use Chrome or Edge on a computer.": "Dieser Browser erreicht keine serielle Schnittstelle (Web Serial): Verwenden Sie Chrome oder Edge auf einem Computer.",
+ "Bluetooth": "Bluetooth",
+ "To a Zebra portable printer by Bluetooth Low Energy: Chrome or Edge ask which printer each time.": "An einen mobilen Zebra-Drucker per Bluetooth Low Energy: Chrome oder Edge fragen jedes Mal nach dem Drucker.",
+ "Serial port": "Serielle Schnittstelle",
+ "To a printer on a serial port, or a Bluetooth printer paired with this computer: Chrome or Edge ask which port the first time.": "An einen Drucker an einer seriellen Schnittstelle oder einen mit diesem Computer gekoppelten Bluetooth-Drucker: Chrome oder Edge fragen beim ersten Mal nach der Schnittstelle.",
+ "Speed (baud)": "Geschwindigkeit (Baud)",
+ "Another port…": "Andere Schnittstelle…",
+ "Sent by Bluetooth": "Per Bluetooth gesendet",
+ "Sent to a serial port": "An eine serielle Schnittstelle gesendet",
+ "Bluetooth printer (serial port)": "Bluetooth-Drucker (serielle Schnittstelle)",
+ "{printer} could not be opened ({reason}): another program may hold it, or a Bluetooth printer is off or out of reach.": "{printer} konnte nicht geöffnet werden ({reason}): Ein anderes Programm belegt ihn vielleicht, oder ein Bluetooth-Drucker ist aus oder außer Reichweite.",
+ "{printer} takes nothing (the port is not writable).": "{printer} nimmt nichts an (die Schnittstelle ist nicht beschreibbar).",
+ "Bluetooth printer": "Bluetooth-Drucker",
+ "{printer} cannot be reached by Bluetooth Low Energy.": "{printer} ist per Bluetooth Low Energy nicht erreichbar.",
+ "{printer} could not be reached ({reason}): is it on, near, and its Bluetooth Low Energy on?": "{printer} war nicht erreichbar ({reason}): Ist er eingeschaltet, in der Nähe und Bluetooth Low Energy aktiv?"
 }

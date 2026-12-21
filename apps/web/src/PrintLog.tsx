@@ -8,7 +8,7 @@ import { clearPrints, loadPrints, PRINT_LOGGED, printLogCsv, type PrintEntry, ty
 
 const SHOWN = 5;
 
-const HOW: Record<PrintHow, string> = { downloaded: en("Downloaded"), usb: en("Sent by USB"), network: en("Sent over the network") };
+const HOW: Record<PrintHow, string> = { downloaded: en("Downloaded"), usb: en("Sent by USB"), bluetooth: en("Sent by Bluetooth"), serial: en("Sent to a serial port"), network: en("Sent over the network") };
 const WHAT: Record<PrintWhat, string> = {
   label: en("Label"), test: en("Test label"), template: en("ZPL template"), copies: en("Copies"), series: en("Series"), bulk: en("Bulk run"),
   finished: en("Finished label"),

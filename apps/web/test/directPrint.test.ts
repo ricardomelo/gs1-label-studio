@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agentBase, deviceName, DirectPrintError, printerEndpoint, printNetwork, printUsb, ZEBRA_VENDOR, type Usb, type UsbDevice } from "../src/directPrint.ts";
+import { agentBase, BAUD_RATES, BLE_CHUNK, deviceName, DirectPrintError, printBluetooth, printerEndpoint, printNetwork, printSerial, printUsb, SERIAL_PORT_PROFILE, ZEBRA_PARSER_SERVICE, ZEBRA_VENDOR, ZEBRA_WRITE_CHARACTERISTIC, type BleDevice, type Bluetooth, type Serial, type SerialPortLike, type Usb, type UsbDevice } from "../src/directPrint.ts";
 
 // Send to printer (backlog 3.8 b, ADR 0011): the file to a USB printer through WebUSB — the printer the page was allowed
 // or the one picked, its printer interface's bulk OUT endpoint, every byte taken — and to a network printer through
@@ -152,5 +152,108 @@ describe("a network printer through gs1ls serve", () => {
     expect(await failure(printNetwork("http://127.0.0.1:8080", "192.168.1.50", ZPL, refused))).toEqual(["gs1ls serve: {reason}", { reason: "The printer at 192.168.1.50:9100 refused the connection: is raw printing on port 9100 enabled?" }]);
     expect(await failure(printNetwork("http://127.0.0.1:8080", "  ", ZPL, refused))).toEqual(["Enter the printer's address, such as 192.168.1.50.", {}]);
     expect(await failure(printNetwork("127.0.0.1:8080", "192.168.1.50", ZPL, refused))).toEqual(["gs1ls serve's address is like http://127.0.0.1:8080.", {}]);
+  });
+});
+
+// Portable printers (backlog 8.29): the file to a serial port through Web Serial — the port allowed before or the one
+// picked, Bluetooth's Serial Port Profile offered, at the speed chosen, every byte written and the port closed — and
+// to a Zebra printer by Bluetooth Low Energy, in writes of BLE_CHUNK bytes in order to its parser service, the link
+// closed after. Both APIs stood in for.
+describe("by a serial port and by Bluetooth (8.29)", () => {
+  function port(info: ReturnType<SerialPortLike["getInfo"]>, fail?: "open") {
+    const log: string[] = [];
+    const written: number[] = [];
+    const p: SerialPortLike = {
+      getInfo: () => info,
+      async open({ baudRate }) {
+        log.push(`open ${baudRate}`);
+        if (fail === "open") throw new Error("Failed to open serial port.");
+      },
+      async close() {
+        log.push("close");
+      },
+      writable: new WritableStream<Uint8Array>({ write: (chunk) => void written.push(...chunk) }),
+    };
+    return { p, log, written };
+  }
+
+  it("writes every byte to the port allowed before, at the speed chosen, and closes it", async () => {
+    const { p, log, written } = port({ usbVendorId: 0x0a5f, usbProductId: 0x0080 });
+    const asked: unknown[] = [];
+    const serial: Serial = { getPorts: async () => [p], requestPort: async (o) => (asked.push(o), p) };
+    const bytes = new TextEncoder().encode("^XA^FO10,10^BXN,5,200^FD_101234^FS^XZ");
+    expect(await printSerial(serial, bytes, 19200)).toBe("USB serial 0a5f:0080");
+    expect(written).toEqual([...bytes]);
+    expect(log).toEqual(["open 19200", "close"]);
+    expect(asked).toEqual([]);
+  });
+
+  it("asks for a port, Bluetooth's Serial Port Profile among them, when none or another is wanted", async () => {
+    const { p } = port({ bluetoothServiceClassId: SERIAL_PORT_PROFILE });
+    const asked: unknown[] = [];
+    const serial: Serial = { getPorts: async () => [p], requestPort: async (o) => (asked.push(o), p) };
+    expect(await printSerial(serial, new Uint8Array([1, 2]), 9600, true)).toBe("Bluetooth printer (serial port)");
+    expect(asked).toEqual([{ allowedBluetoothServiceClassIds: ["00001101-0000-1000-8000-00805f9b34fb"] }]);
+    expect(BAUD_RATES[0]).toBe(9600);
+  });
+
+  it("says when no port was chosen or the port cannot be opened", async () => {
+    const none: Serial = { getPorts: async () => [], requestPort: async () => { throw Object.assign(new Error("No port selected by the user."), { name: "NotFoundError" }); } };
+    await expect(printSerial(none, new Uint8Array([1]), 9600)).rejects.toThrow("No printer was chosen.");
+    const { p, log } = port({}, "open");
+    const busy: Serial = { getPorts: async () => [p], requestPort: async () => p };
+    const error = await printSerial(busy, new Uint8Array([1]), 9600).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(DirectPrintError);
+    expect((error as DirectPrintError).params).toEqual({ printer: "Serial port", reason: "Failed to open serial port." });
+    expect(log).toEqual(["open 9600"]);
+  });
+
+  function zebra(fail?: "connect") {
+    const log: string[] = [];
+    const writes: number[][] = [];
+    const device: BleDevice = {
+      name: "XXZQN221",
+      gatt: {
+        connected: false,
+        async connect() {
+          log.push("connect");
+          if (fail === "connect") throw new Error("GATT Server is disconnected.");
+          return {
+            async getPrimaryService(uuid: string) {
+              log.push(`service ${uuid}`);
+              return {
+                async getCharacteristic(c: string) {
+                  log.push(`characteristic ${c}`);
+                  return { async writeValueWithResponse(value: BufferSource) { writes.push([...new Uint8Array(value as ArrayBuffer)]); } };
+                },
+              };
+            },
+          };
+        },
+        disconnect: () => void log.push("disconnect"),
+      },
+    };
+    return { device, log, writes };
+  }
+
+  it("writes the file to Zebra's parser service in chunks, in order, and disconnects", async () => {
+    const { device, log, writes } = zebra();
+    const asked: unknown[] = [];
+    const bluetooth: Bluetooth = { requestDevice: async (o) => (asked.push(o), device) };
+    const bytes = Uint8Array.from({ length: 2 * BLE_CHUNK + 7 }, (_, i) => i % 251);
+    expect(await printBluetooth(bluetooth, bytes)).toBe("XXZQN221");
+    expect(asked).toEqual([{ filters: [{ services: ["38eb4a80-c570-11e3-9507-0002a5d5c51b"] }] }]);
+    expect(writes.map((w) => w.length)).toEqual([BLE_CHUNK, BLE_CHUNK, 7]);
+    expect(writes.flat()).toEqual([...bytes]);
+    expect(log).toEqual(["connect", `service ${ZEBRA_PARSER_SERVICE}`, `characteristic ${ZEBRA_WRITE_CHARACTERISTIC}`, "disconnect"]);
+  });
+
+  it("says when no printer was chosen or it cannot be reached", async () => {
+    const none: Bluetooth = { requestDevice: async () => { throw Object.assign(new Error("User cancelled the requestDevice() chooser."), { name: "NotFoundError" }); } };
+    await expect(printBluetooth(none, new Uint8Array([1]))).rejects.toThrow("No printer was chosen.");
+    const { device, log } = zebra("connect");
+    const error = await printBluetooth({ requestDevice: async () => device }, new Uint8Array([1])).catch((e: unknown) => e);
+    expect((error as DirectPrintError).params).toEqual({ printer: "XXZQN221", reason: "GATT Server is disconnected." });
+    expect(log).toEqual(["connect", "disconnect"]);
   });
 });

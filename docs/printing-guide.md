@@ -121,7 +121,11 @@ address is wrong or the printer is on another network.
 
 From the studio, the printer section's **Send to printer** does the same without a file in between: **USB** (Chrome
 or Edge; the browser asks which printer the first time) or **Network (gs1ls)** with `gs1ls serve` running on the same
-computer and the printer's address ([user guide, section 10](user-guide.md#10-printer-zpl-tspl-epl2-dpl-ppla-pplb)). On Windows a USB printer is usually held
+computer and the printer's address ([user guide, section 10](user-guide.md#10-printer-zpl-tspl-epl2-dpl-ppla-pplb)),
+or, for a portable printer (backlog 8.29), **Bluetooth**, to a Zebra's Bluetooth Low Energy parser service in writes of
+182 bytes (Zebra's Link-OS documentation), or **Serial port**, at the speed chosen, which also reaches a Bluetooth
+printer paired with the computer through its Serial Port Profile. Both are Chromium's (Web Bluetooth, Web Serial); the
+tests stand them in and check that the bytes are the Download's, so a first print on each printer is the owner's test. On Windows a USB printer is usually held
 by its driver, which the browser cannot take over: use the network way, or give the printer the WinUSB driver (Zadig)
 if it is used only from the browser. **Labels** and **Each label** send up to 1,000 labels in one file: the same
 label again, or each with the next serial number (21) or SSCC (00), each label checked and drawn again (backlog

@@ -896,7 +896,12 @@ prints is what *Download* saves):
    Android); other browsers say they cannot reach it. **Network (gs1ls)**, for a printer on the network, needs `gs1ls
    serve` running on this computer ([integrators' guide](integrators-guide.md)): give the **Printer's address** (its IP
    address, such as `192.168.1.50`, with `:port` when it is not 9100) and, if it runs elsewhere than
-   `http://127.0.0.1:8080`, **gs1ls serve**'s.
+   `http://127.0.0.1:8080`, **gs1ls serve**'s. **Bluetooth** (backlog 8.29), for a Zebra portable printer (the ZQ
+   series, for one) with Bluetooth Low Energy on, works in Chrome and Edge on a computer or Android: the browser lists
+   the Zebra printers near and asks which each time. **Serial port** (Chrome and Edge on a computer), for a printer on
+   a serial port or a USB serial adapter, or a Bluetooth printer paired with the computer (its Serial Port Profile is
+   among the ports Chrome lists): choose its **Speed (baud)**, 9600 on most printers; the browser asks which port the
+   first time, **Another port…** asks again.
 2. **Print the label** or **Print the test label**. By USB, the browser asks which printer the first time; later it
    is used at once (**Another USB printer…** asks again). Expected: *✓ 1,234 bytes sent to Zebra Technologies ZTC
    ZD421-203dpi ZPL.* (or to the network printer's address), and the label prints.

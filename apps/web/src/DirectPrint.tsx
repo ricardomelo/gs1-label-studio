@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Segmented } from "./Segmented.tsx";
-import { formatNumber, t, tm } from "./i18n.ts";
+import { en, formatNumber, t, tm } from "./i18n.ts";
 import { stored } from "./channel.ts";
-import { DirectPrintError, printNetwork, printUsb, webUsb } from "./directPrint.ts";
+import { BAUD_RATES, DirectPrintError, printBluetooth, printNetwork, printSerial, printUsb, webBluetooth, webSerial, webUsb } from "./directPrint.ts";
 import { MAX_PRINT_SERIES, serialNumber, serialText, seriesNext, sequenceValues, takesSerial, type PrintSeries, type Sequence, type SerialBase } from "@gs1-label-studio/core";
 import { BASES } from "./SequenceForm.tsx";
 import type { PrintHow, PrintWhat } from "./printLog.ts";
@@ -72,7 +72,10 @@ function ssccReference(value: string, companyPrefix: string): number | null {
     : null;
 }
 
-type Way = "usb" | "network";
+// Portable printers (backlog 8.29, mock-up A of two): Bluetooth and Serial port as two more ways, each offered whatever
+// the browser, and said when the browser lacks its API.
+type Way = "usb" | "bluetooth" | "serial" | "network";
+const WAYS: readonly Way[] = ["usb", "bluetooth", "serial", "network"];
 const KEY = stored("gs1-label-studio.direct-print");
 export const DEFAULT_AGENT = "http://127.0.0.1:8080";
 
@@ -80,6 +83,8 @@ interface Kept {
   way: Way;
   printer: string;
   agent: string;
+  /** The serial port's speed (8.29). */
+  baud: number;
 }
 
 function kept(): Kept {
@@ -87,12 +92,13 @@ function kept(): Kept {
   try {
     const value = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Kept>;
     return {
-      way: value.way === "network" || value.way === "usb" ? value.way : usb ? "usb" : "network",
+      way: value.way && WAYS.includes(value.way) ? value.way : usb ? "usb" : "network",
       printer: typeof value.printer === "string" ? value.printer : "",
       agent: typeof value.agent === "string" && value.agent ? value.agent : DEFAULT_AGENT,
+      baud: (BAUD_RATES as readonly number[]).includes(value.baud as number) ? value.baud! : BAUD_RATES[0],
     };
   } catch {
-    return { way: usb ? "usb" : "network", printer: "", agent: DEFAULT_AGENT };
+    return { way: usb ? "usb" : "network", printer: "", agent: DEFAULT_AGENT, baud: BAUD_RATES[0] };
   }
 }
 
@@ -102,12 +108,25 @@ function kept(): Kept {
  */
 export async function sendKept(bytes: Uint8Array): Promise<{ printer: string; how: Way }> {
   const settings = kept();
-  const usb = webUsb();
-  if (settings.way === "usb") {
-    if (!usb) throw new DirectPrintError("This browser cannot reach a USB printer (WebUSB): use Chrome or Edge, or the network through gs1ls.");
-    return { printer: await printUsb(usb, bytes, false), how: "usb" };
-  }
-  return { printer: await printNetwork(settings.agent, settings.printer, bytes), how: "network" };
+  return { printer: await sendBy(settings, bytes, false), how: settings.way };
+}
+
+/** What each way needs from the browser, said when it lacks it; null when the browser has it. */
+function lacking(way: Way): string | null {
+  if (way === "usb" && !webUsb()) return en("This browser cannot reach a USB printer (WebUSB): use Chrome or Edge, or the network through gs1ls.");
+  if (way === "bluetooth" && !webBluetooth()) return en("This browser cannot reach a Bluetooth printer (Web Bluetooth): use Chrome or Edge on a computer or Android.");
+  if (way === "serial" && !webSerial()) return en("This browser cannot reach a serial port (Web Serial): use Chrome or Edge on a computer.");
+  return null;
+}
+
+/** The bytes the way the settings say; the printer's name. */
+async function sendBy(settings: Kept, bytes: Uint8Array, choose: boolean): Promise<string> {
+  const missing = lacking(settings.way);
+  if (missing) throw new DirectPrintError(missing);
+  if (settings.way === "usb") return printUsb(webUsb()!, bytes, choose);
+  if (settings.way === "bluetooth") return printBluetooth(webBluetooth()!, bytes);
+  if (settings.way === "serial") return printSerial(webSerial()!, bytes, settings.baud, choose);
+  return printNetwork(settings.agent, settings.printer, bytes);
 }
 
 interface Props {
@@ -193,9 +212,7 @@ export function DirectPrint({ file, canLabel, canTest, series: source, onSent }:
     setBusy(true);
     setStatus({ ok: true, text: t("Sending…") });
     try {
-      const printer = settings.way === "usb"
-        ? await printUsb(usb!, bytes, choose)
-        : await printNetwork(settings.agent, settings.printer, bytes);
+      const printer = await sendBy(settings, bytes, choose);
       onSent?.({
         how: settings.way, what: kind === "test" ? "test" : !many ? "label" : many.kind === "copies" ? "copies" : "series",
         labels: many?.count ?? 1, printer, bytes: bytes.length, ...(many ? { series: many } : {}),
@@ -220,7 +237,8 @@ export function DirectPrint({ file, canLabel, canTest, series: source, onSent }:
     }
   }
 
-  const unavailable = settings.way === "usb" && !usb;
+  const missing = lacking(settings.way);
+  const unavailable = missing !== null;
   return (
     <div className="direct-print">
       <Segmented<Way>
@@ -230,10 +248,22 @@ export function DirectPrint({ file, canLabel, canTest, series: source, onSent }:
         onChange={(way) => change({ way })}
         options={[
           { value: "usb", text: t("USB"), detail: t("Through this computer's USB port: Chrome or Edge ask which printer the first time.") },
+          { value: "bluetooth", text: t("Bluetooth"), detail: t("To a Zebra portable printer by Bluetooth Low Energy: Chrome or Edge ask which printer each time.") },
+          { value: "serial", text: t("Serial port"), detail: t("To a printer on a serial port, or a Bluetooth printer paired with this computer: Chrome or Edge ask which port the first time.") },
           { value: "network", text: t("Network (gs1ls)"), detail: t("To a printer on the network, through gs1ls serve running on this computer (the printer's port 9100).") },
         ]}
       />
-      {unavailable && <p className="hint error">{t("This browser cannot reach a USB printer (WebUSB): use Chrome or Edge, or the network through gs1ls.")}</p>}
+      {missing && <p className="hint error">{t(missing)}</p>}
+      {settings.way === "serial" && !missing && (
+        <div className="grid">
+          <div>
+            <label htmlFor="direct-baud">{t("Speed (baud)")}</label>
+            <select id="direct-baud" value={settings.baud} onChange={(e) => change({ baud: Number(e.target.value) })}>
+              {BAUD_RATES.map((rate) => <option key={rate} value={rate}>{rate}</option>)}
+            </select>
+          </div>
+        </div>
+      )}
       {settings.way === "network" && (
         <div className="grid">
           <div>
@@ -321,6 +351,11 @@ export function DirectPrint({ file, canLabel, canTest, series: source, onSent }:
         {settings.way === "usb" && usb && (
           <button type="button" className="btn" disabled={busy || !canLabel} onClick={() => void send("label", true)}>
             {t("Another USB printer…")}
+          </button>
+        )}
+        {settings.way === "serial" && !missing && (
+          <button type="button" className="btn" disabled={busy || !canLabel} onClick={() => void send("label", true)}>
+            {t("Another port…")}
           </button>
         )}
       </div>
