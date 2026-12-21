@@ -47,3 +47,10 @@ export async function scanSvg(svg: string): Promise<string[]> {
   const results = await readBarcodes(pixels, { formats: [], textMode: "HRI", tryHarder: true, maxNumberOfSymbols: 4 });
   return results.map((r) => `${r.symbologyIdentifier} ${r.text}`).sort();
 }
+
+/** What a reader finds in pixels (a finished label, backlog 8.25), as `scanSvg` gives it. */
+export async function scanPixels(pixels: ImageData): Promise<string[]> {
+  const { readBarcodes } = await reader();
+  const results = await readBarcodes(pixels, { formats: [], textMode: "HRI", tryHarder: true, maxNumberOfSymbols: 8 });
+  return results.map((r) => `${r.symbologyIdentifier} ${r.text}`).sort();
+}

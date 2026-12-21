@@ -15,6 +15,9 @@
 - Web, core: two labels or two versions of a work compared under the label: the label kept as A, B the label after
   another work is opened or it is changed, drawn side by side with the pixels that differ in red and the works'
   differences listed field by field (`workDifferences`; backlog 8.24).
+- Web, core: a finished label's PDF or image to the printer: laid on the printer's dots at its resolution, its barcodes
+  read in the file and in the dots, and the printer's file downloaded or sent only when they read the same; a PDF is
+  drawn by pdf.js, loaded only then (`finishedBitmap`, `finishedPrintFile`; backlog 8.25).
 
 ## 1.14.0 — 2026-12-20
 

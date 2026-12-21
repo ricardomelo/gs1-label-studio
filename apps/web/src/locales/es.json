@@ -1744,5 +1744,22 @@
  "no": "no",
  "yes": "sí",
  "recommended": "el recomendado",
- "{percent} % of the drawing differs: in red.": "{percent} % del dibujo difiere: en rojo."
+ "{percent} % of the drawing differs: in red.": "{percent} % del dibujo difiere: en rojo.",
+ "A finished label (PDF or image)": "Una etiqueta terminada (PDF o imagen)",
+ "A label another program made, laid on the printer's dots and its barcodes read again before it is offered.": "Una etiqueta hecha con otro programa, puesta en los puntos de la impresora y con sus códigos leídos de nuevo antes de ofrecerla.",
+ "Choose a PDF or an image…": "Elegir un PDF o una imagen…",
+ "Finished label": "Etiqueta terminada",
+ "Give the label's width in millimetres.": "Indique el ancho de la etiqueta en milímetros.",
+ "No barcode read.": "Ningún código leído.",
+ "Read in the dots": "Leído en los puntos",
+ "Read in the file": "Leído en el archivo",
+ "The label on the printer's dots": "La etiqueta en los puntos de la impresora",
+ "page 1 of {n}": "página 1 de {n}",
+ "{file} could not be read as a PDF or an image.": "{file} no se pudo leer como PDF o imagen.",
+ "{w} × {h} mm: {dw} × {dh} dots at {dpi} dpi": "{w} × {h} mm: {dw} × {dh} puntos a {dpi} dpi",
+ "✓ The barcode reads the same on the printer's dots: it can be printed.": "✓ El código se lee igual en los puntos de la impresora: se puede imprimir.",
+ "✓ The {n} barcodes read the same on the printer's dots: it can be printed.": "✓ Los {n} códigos se leen igual en los puntos de la impresora: se puede imprimir.",
+ "✓ the same": "✓ igual",
+ "✗ not read": "✗ no leído",
+ "draws a finished label's PDF": "dibuja el PDF de una etiqueta terminada"
 }

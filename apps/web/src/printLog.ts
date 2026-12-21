@@ -8,7 +8,7 @@ import { openDatabase } from "./keep.ts";
 // 21 CFR Part 11, and the screen says so. Where the browser keeps nothing the log lasts for the visit.
 
 export type PrintHow = "downloaded" | "usb" | "network";
-export type PrintWhat = "label" | "test" | "template" | "copies" | "series" | "bulk";
+export type PrintWhat = "label" | "test" | "template" | "copies" | "series" | "bulk" | "finished";
 
 export interface PrintEntry {
   id: number;
@@ -40,6 +40,7 @@ export const PRINT_LOGGED = "gs1ls-print-logged";
 const HOW: Record<PrintHow, string> = { downloaded: "downloaded", usb: "sent by USB", network: "sent over the network" };
 const WHAT: Record<PrintWhat, string> = {
   label: "label", test: "test label", template: "ZPL template", copies: "copies", series: "series", bulk: "bulk run",
+  finished: "finished label",
 };
 
 /** The log as CSV, oldest first, in English as every file the studio makes. */

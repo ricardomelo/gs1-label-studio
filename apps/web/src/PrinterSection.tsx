@@ -5,6 +5,7 @@ import { formatNumber, t, tm } from "./i18n.ts";
 import { stored } from "./channel.ts";
 import { DirectPrint, type SeriesSource } from "./DirectPrint.tsx";
 import { PrintLog } from "./PrintLog.tsx";
+import { FinishedLabel } from "./FinishedLabel.tsx";
 
 // Printer profiles (backlog 3.1, mock-up A of two, 31 October 2026), above the EPC section: the printer the print files
 // are for — its language (ZPL, TSPL, EPL2, DPL, PPLA or PPLB; ADR 0002), resolution and print width —, the whole dots a module takes
@@ -53,9 +54,11 @@ interface Props {
   /** Copies and series on Send to printer (backlog 8.21), for the code typed (not in bulk, whose rows are the series). */
   series?: SeriesSource;
   onSent?: ComponentProps<typeof DirectPrint>["onSent"];
+  /** A finished label's file downloaded or sent (backlog 8.25), for the print log. */
+  onFinished?: ComponentProps<typeof FinishedLabel>["onLogged"];
 }
 
-export function PrinterSection({ profiles, profile, onProfiles, onProfile, module, dots, onDots, range, widthProblem, onTestPrint, open, onOpen, onDownload, canDownload, printFile, series, onSent }: Props) {
+export function PrinterSection({ profiles, profile, onProfiles, onProfile, module, dots, onDots, range, widthProblem, onTestPrint, open, onOpen, onDownload, canDownload, printFile, series, onSent, onFinished }: Props) {
   const [editing, setEditing] = useState<PrinterProfile | null>(null);
   const all = [...GENERIC_PROFILES, ...profiles];
   const own = profiles.some((p) => p.id === profile.id);
@@ -194,6 +197,7 @@ export function PrinterSection({ profiles, profile, onProfiles, onProfile, modul
       </div>
       <p className="hint">{t(PRINTER_TEXTS.testPrint)}</p>
       <DirectPrint file={printFile} canLabel={canDownload} canTest={Boolean(module) && !widthProblem} {...(series ? { series } : {})} {...(onSent ? { onSent } : {})} />
+      <FinishedLabel profile={profile} language={languageOf(profile)} onLogged={(entry) => onFinished?.(entry)} />
       <PrintLog />
     </details>
   );

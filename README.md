@@ -1183,7 +1183,12 @@ before its screen:
   symbol, each setting, a label of one's own element by element, the printer (`workDifferences`).*
 - 8.25 A finished label's PDF or image turned into the printer's file and sent (M; review item 7): rasterised to the
   printer's dots (^GFA and the other languages' graphics), its barcodes read back by ZXing at that resolution and the
-  print refused when they no longer read.
+  print refused when they no longer read. — *done 21 December 2026: A finished label (PDF or image) in the printer's
+  section (mock-up A of two; B, a dialog): a PDF's first page drawn by pdf.js at 600 dpi (pdfjs-dist 6.5.438, Apache
+  2.0, loaded only when a PDF is chosen) or a PNG, JPEG, WebP, BMP or GIF, its width from the page or the picture's
+  recorded resolution, laid on the profile's dots (each dot the average grey it covers), read by ZXing in the file and
+  in the dots, and downloaded or sent only when every barcode reads the same; ZPL ^GFA, TSPL BITMAP, EPL2 and PPLB GW;
+  DPL and PPLA refused, as their images are untested (ADR 0002); Labelary prints the ^GFA and ZXing reads it.*
 - 8.26 An online spreadsheet as the bulk source (M; review item 14): Google Sheets published as CSV or a CSV by its
   address, read again before each run; the data then leaves the computer to fetch it, said so; databases through gs1ls.
 - 8.27 Patient wristbands (M; review item 13): GSRN with the date of birth and the other attributes the General

@@ -909,6 +909,21 @@ prints is what *Download* saves):
    or give it the WinUSB driver); *gs1ls serve did not answer* means it is not running; a printer that *refused the
    connection* has raw printing off or on another port.
 
+**A finished label (PDF or image)** prints a label another program made — a PDF or a PNG, JPEG, WebP, BMP or GIF:
+
+1. **Choose a PDF or an image…**. A PDF's first page is used (*page 1 of 3* says when there are more); its width comes
+   from the page, and a picture's from the resolution it records, else give **Label width (mm)**: the line below says
+   the label's size and its dots, e.g. *32.6 × 32.7 mm: 260 × 261 dots at 203 dpi*.
+2. The picture is laid on the printer's dots at the profile's resolution, shown small beside a table of what ZXing reads
+   in the file and in the dots. Expected: *✓ The barcode reads the same on the printer's dots: it can be printed.*
+3. **Download ZPL (203 dpi)** (or the profile's language) or **Send to printer** (the way and printer set in Send to
+   printer above). The file is one graphic covering the label (ZPL ^GFA, TSPL BITMAP, EPL2 and PPLB GW); DPL and PPLA
+   are refused, as their images have not been proven.
+4. When a barcode no longer reads the same on the dots — its modules falling between dots — the print is refused:
+   *At the printer's resolution this barcode no longer reads the same: …*; use a larger picture or a printer of
+   higher resolution, or make the label in the studio, whose barcodes are drawn to whole dots. A picture where no
+   barcode is read is refused too.
+
 **Print log**, at the section's foot, keeps what was printed on this device: each printer's file downloaded (the
 label, the test label, the ZPL template, a bulk run's) or sent to a printer (the label, the test label, copies, a
 series), with when, how, how many labels, the first and last labels' data, the language, the resolution and the

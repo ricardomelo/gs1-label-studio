@@ -49,6 +49,10 @@ import {
   labelFor,
   printFileFor,
   seriesPrintFile,
+  finishedBitmap,
+  finishedPrintFile,
+  labelDots,
+  labelPixels,
   type LabelDesign,
 } from "../src/index.ts";
 
@@ -692,6 +696,22 @@ describe.skipIf(!enabled)("ZPL printed by Labelary and read back", () => {
       reads.push(`${result?.symbologyIdentifier} ${result?.text}`);
     }
     expect(reads).toEqual(["S098", "S099", "S100"].map((serial) => `]d2 (01)09506000134376(10)B42(21)${serial}`));
+  });
+
+  // A finished label's picture laid on the printer's dots (backlog 8.25): Labelary prints the ^GFA and ZXing reads it
+  it("a finished label's picture as one graphic field: its barcodes read as in the picture", { timeout: 60000 }, async () => {
+    const engine = await syntaxEngine();
+    const font = hriFont();
+    const design: LabelDesign = {
+      symbology: "dl-qrcode", hri: "full", version: null, error: "m", environment: "retail", size: 100, linear: "auto",
+      linearSize: null, bearer: "frame", reduction: 0,
+    };
+    const { layout } = labelFor(engine.parse("(01)09506000134376(10)B42") as never, design, font);
+    const image = labelPixels(layout, font, 12);
+    const [w, h] = labelDots(layout.width * layout.xMm, layout.height * layout.xMm, 203);
+    const zpl = finishedPrintFile(finishedBitmap(image, w, h), 203, "zpl") as string;
+    const results = await readBarcodes(new Blob([await labelaryPng(zpl, 203, w + 40, h + 40)], { type: "image/png" }), { formats: [], textMode: "HRI", tryHarder: true, maxNumberOfSymbols: 4 });
+    expect(results.map((r) => `${r.symbologyIdentifier} ${r.text}`).sort()).toEqual(["]E0 9506000134376", "]Q1 https://id.gs1.org/01/09506000134376/10/B42"]);
   });
 
   // The test label of a printer profile (backlog 3.1): its 50 mm ruler measures 400 dots at 8 dots a millimetre.

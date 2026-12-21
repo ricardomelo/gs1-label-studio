@@ -96,6 +96,20 @@ function kept(): Kept {
   }
 }
 
+/**
+ * Sends bytes the way Send to printer was last set to (a finished label, backlog 8.25): the USB printer allowed before
+ * (or the one picked) or the network printer through gs1ls serve; the printer's name, and the way.
+ */
+export async function sendKept(bytes: Uint8Array): Promise<{ printer: string; how: Way }> {
+  const settings = kept();
+  const usb = webUsb();
+  if (settings.way === "usb") {
+    if (!usb) throw new DirectPrintError("This browser cannot reach a USB printer (WebUSB): use Chrome or Edge, or the network through gs1ls.");
+    return { printer: await printUsb(usb, bytes, false), how: "usb" };
+  }
+  return { printer: await printNetwork(settings.agent, settings.printer, bytes), how: "network" };
+}
+
 interface Props {
   /** The print file of the label or of the test label, as the Download buttons give it; null when it cannot be made (the page says why). */
   file: (kind: "label" | "test") => Uint8Array | null;

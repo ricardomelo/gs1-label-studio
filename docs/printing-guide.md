@@ -127,6 +127,12 @@ if it is used only from the browser. **Labels** and **Each label** send up to 1,
 label again, or each with the next serial number (21) or SSCC (00), each label checked and drawn again (backlog
 8.21); the next number is kept in that browser only, so give each computer printing a series its own range.
 
+A label made by another program, as a PDF or an image, prints through **A finished label (PDF or image)** in the same
+section (backlog 8.25): it is laid on the printer's dots as one graphic, and offered only when every barcode ZXing reads
+in the file reads the same in the dots. A graphic is the label's picture, not the printer's own barcode commands: the
+bars fall where the picture's pixels fall, not on whole dots, which is why the reading is checked. Where the studio can
+make the label itself, its own file prints the barcodes as the printer's commands, to whole dots.
+
 ### RFID printers
 
 An RFID printer (a Zebra with an RFID encoder) writes a UHF tag while it prints the label. The RFID Studio's step 4

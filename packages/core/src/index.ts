@@ -370,6 +370,7 @@ export {
 } from "./logistic.ts";
 export { readWork, WORK_FORMAT, WORK_VERSION, workFile, zplWithWork, type Work, type WorkValue } from "./work.ts";
 export { workDifferences, type DifferenceKind, type WorkDifference } from "./workCompare.ts";
+export { FINISHED_THRESHOLD, finishedBitmap, finishedPrintFile, finishedProblem, labelDots, type GreyImage } from "./finishedLabel.ts";
 export { FAULT_GROUPS, FAULTS, fault, SEVERITY_RANK, type Fault, type FaultGroup, type FaultTexts, type Severity } from "./faults.ts";
 export { REPAIR_PROVES, type RepairName } from "./repair.ts";
 export { check, verdictOf, type CheckContext, type CheckedElement, type CheckResult, type Finding, type Verdict } from "./check.ts";

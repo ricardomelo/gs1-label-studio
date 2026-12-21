@@ -29,6 +29,7 @@ themselves decide.
 | [node-qrcode](https://github.com/soldair/node-qrcode) (`qrcode`) and its `dijkstrajs` | 1.5.4 | a QR code in one encoding mode | MIT |
 | [opentype.js](https://github.com/opentypejs/opentype.js) | 2.0.0 | the human readable text as glyph outlines | MIT |
 | [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (zxing-cpp in WebAssembly) | 3.1.6 | the editor's scan test | MIT (zxing-cpp: Apache 2.0) |
+| [pdf.js](https://github.com/mozilla/pdf.js) (`pdfjs-dist`) | 6.5.438 | drawing a finished label's PDF (backlog 8.25), loaded only when a PDF is chosen | Apache 2.0 |
 | [React](https://react.dev) and React DOM | 19.3.1 | the user interface | MIT |
 | Liberation Sans (`packages/core/assets/fonts/`) | — | the human readable text | SIL Open Font License 1.1 (`OFL.txt` beside it) |
 

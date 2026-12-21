@@ -818,5 +818,9 @@
  "This label's key takes no serial number (21): a GTIN (01) does.": "Der Schlüssel dieses Etiketts nimmt keine Seriennummer (21) auf: ein GTIN (01) schon.",
  "A series of SSCCs needs a label whose key is the SSCC (00).": "Eine SSCC-Serie braucht ein Etikett, dessen Schlüssel der SSCC (00) ist.",
  "A serial number counts in decimal, hexadecimal or letters and digits.": "Eine Seriennummer zählt dezimal, hexadezimal oder in Buchstaben und Ziffern.",
- "The suffix may hold letters, digits and ! \" % & ' ) * + , - . / : ; < = > ? _ only (GS1's character set 82, without \"(\").": "Das Suffix darf nur Buchstaben, Ziffern und ! \" % & ' ) * + , - . / : ; < = > ? _ enthalten (GS1-Zeichensatz 82, ohne „(“)."
+ "The suffix may hold letters, digits and ! \" % & ' ) * + , - . / : ; < = > ? _ only (GS1's character set 82, without \"(\").": "Das Suffix darf nur Buchstaben, Ziffern und ! \" % & ' ) * + , - . / : ; < = > ? _ enthalten (GS1-Zeichensatz 82, ohne „(“).",
+ "At the printer's resolution this barcode no longer reads the same: {lost}. Use a larger picture, another resolution, or print the label from the studio.": "Bei der Auflösung des Druckers liest sich dieser Code nicht mehr gleich: {lost}. Verwenden Sie ein größeres Bild, eine andere Auflösung oder drucken Sie das Etikett aus dem Studio.",
+ "At the printer's resolution {lost} barcodes no longer read the same: {lost2}. Use a larger picture, another resolution, or print the label from the studio.": "Bei der Auflösung des Druckers lesen sich {lost} Codes nicht mehr gleich: {lost2}. Verwenden Sie ein größeres Bild, eine andere Auflösung oder drucken Sie das Etikett aus dem Studio.",
+ "No barcode was read in the picture: nothing to check it against, so it is not offered for printing.": "Im Bild wurde kein Code gelesen: nichts, womit es verglichen werden kann, daher wird es nicht zum Drucken angeboten.",
+ "The label must be from 1 to {MAX_DOTS} dots a side at the printer's resolution.": "Das Etikett muss bei der Auflösung des Druckers 1 bis {MAX_DOTS} Punkte je Seite haben."
 }

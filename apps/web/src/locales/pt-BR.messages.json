@@ -818,5 +818,9 @@
  "This label's key takes no serial number (21): a GTIN (01) does.": "A chave desta etiqueta não leva número de série (21): um GTIN (01) leva.",
  "A series of SSCCs needs a label whose key is the SSCC (00).": "Uma série de SSCCs precisa de uma etiqueta cuja chave seja o SSCC (00).",
  "A serial number counts in decimal, hexadecimal or letters and digits.": "Um número de série conta em decimal, hexadecimal ou letras e dígitos.",
- "The suffix may hold letters, digits and ! \" % & ' ) * + , - . / : ; < = > ? _ only (GS1's character set 82, without \"(\").": "O sufixo só pode ter letras, dígitos e ! \" % & ' ) * + , - . / : ; < = > ? _ (o conjunto de caracteres 82 da GS1, sem \"(\")."
+ "The suffix may hold letters, digits and ! \" % & ' ) * + , - . / : ; < = > ? _ only (GS1's character set 82, without \"(\").": "O sufixo só pode ter letras, dígitos e ! \" % & ' ) * + , - . / : ; < = > ? _ (o conjunto de caracteres 82 da GS1, sem \"(\").",
+ "At the printer's resolution this barcode no longer reads the same: {lost}. Use a larger picture, another resolution, or print the label from the studio.": "Na resolução da impressora este código não lê mais igual: {lost}. Use uma imagem maior, outra resolução ou imprima a etiqueta pelo estúdio.",
+ "At the printer's resolution {lost} barcodes no longer read the same: {lost2}. Use a larger picture, another resolution, or print the label from the studio.": "Na resolução da impressora {lost} códigos não leem mais igual: {lost2}. Use uma imagem maior, outra resolução ou imprima a etiqueta pelo estúdio.",
+ "No barcode was read in the picture: nothing to check it against, so it is not offered for printing.": "Nenhum código foi lido na imagem: não há com o que conferir, então ela não é oferecida para impressão.",
+ "The label must be from 1 to {MAX_DOTS} dots a side at the printer's resolution.": "A etiqueta deve ter de 1 a {MAX_DOTS} pontos de lado na resolução da impressora."
 }

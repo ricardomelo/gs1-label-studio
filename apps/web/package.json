@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@gs1-label-studio/core": "workspace:*",
+    "pdfjs-dist": "6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zxing-wasm": "3.1.6"

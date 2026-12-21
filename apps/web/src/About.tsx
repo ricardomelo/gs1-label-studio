@@ -20,6 +20,7 @@ export const MADE_WITH: readonly { name: string; url: string; licence: string; u
   { name: "opentype.js", url: "https://github.com/opentypejs/opentype.js", licence: "MIT", use: en("the human readable text as outlines") },
   { name: "zxing-wasm", url: "https://github.com/Sec-ant/zxing-wasm", licence: "MIT", use: en("the scan test") },
   { name: "zxing-cpp", url: "https://github.com/zxing-cpp/zxing-cpp", licence: "Apache 2.0", use: en("the decoder inside zxing-wasm") },
+  { name: "pdf.js", url: "https://github.com/mozilla/pdf.js", licence: "Apache 2.0", use: en("draws a finished label's PDF") },
   { name: "React", url: "https://github.com/facebook/react", licence: "MIT", use: en("the user interface") },
   { name: "Liberation Sans", url: "https://github.com/liberationfonts/liberation-fonts", licence: "SIL Open Font License 1.1", use: en("the human readable text's font") },
 ];

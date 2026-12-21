@@ -11,6 +11,7 @@ const SHOWN = 5;
 const HOW: Record<PrintHow, string> = { downloaded: en("Downloaded"), usb: en("Sent by USB"), network: en("Sent over the network") };
 const WHAT: Record<PrintWhat, string> = {
   label: en("Label"), test: en("Test label"), template: en("ZPL template"), copies: en("Copies"), series: en("Series"), bulk: en("Bulk run"),
+  finished: en("Finished label"),
 };
 
 export function PrintLog() {

@@ -1639,6 +1639,7 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
             printFile={directPrintFile}
             {...(bulk ? {} : { series: { key: id.key, value: id.value.trim(), file: directPrintSeries } })}
             onSent={(sent) => logged(sent)}
+            onFinished={(entry) => logged(entry)}
           />
           }
         >

@@ -7671,6 +7671,30 @@
    "area": "The Check Studio: a code read to be checked"
   },
   {
+   "program": "finishedLabel",
+   "file": "packages/core/test/finishedLabel.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "a finished label on the printer's dots › reads the same in the dots at 203 and 300 dpi as in the picture",
+     "status": "passed"
+    },
+    {
+     "name": "a finished label on the printer's dots › is refused when a barcode no longer reads the same in the dots, or none was read",
+     "status": "passed"
+    },
+    {
+     "name": "a finished label on the printer's dots › averages the picture over each dot, dark below the threshold",
+     "status": "passed"
+    },
+    {
+     "name": "a finished label on the printer's dots › is written as each language's graphic covering the label",
+     "status": "passed"
+    }
+   ],
+   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
+  },
+  {
    "program": "frames",
    "file": "apps/web/test/frames.test.ts",
    "kind": "unit",
@@ -8617,6 +8641,10 @@
     },
     {
      "name": "ZPL printed by Labelary and read back › a series of labels in one file, each with the next serial number (21)",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL printed by Labelary and read back › a finished label's picture as one graphic field: its barcodes read as in the picture",
      "status": "passed"
     },
     {
@@ -14136,6 +14164,41 @@
     },
     {
      "name": "a 2D barcode on a label of one's own takes an EAN-13 beside it, as the symbol alone does",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    }
+   ],
+   "area": "The editor in the browser (Playwright, desktop, phone and tablet)"
+  },
+  {
+   "program": "finished-label",
+   "file": "apps/web/e2e/finished-label.spec.ts",
+   "kind": "browser",
+   "tests": [
+    {
+     "name": "the label's PNG, laid on 203 dpi dots, reads the same and downloads as ZPL; shrunk too far it is refused",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "the label's PDF, drawn by pdf.js at the page's size, reads the same on the dots",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "a picture without a barcode, and a file that is no picture, are said",
      "status": "listed",
      "projects": [
       "desktop",
