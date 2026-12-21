@@ -700,17 +700,20 @@ describe.skipIf(!enabled)("ZPL printed by Labelary and read back", () => {
   });
 
   // The patients' wristbands (backlog 8.27): each template's page, 25 mm across the head and turned, printed by Labelary
-  // at 203 and 300 dpi; both GS1 DataMatrix read back with the data, the text within the band
-  it.each(["patient-wristband", "patient-wristband-child", "newborn-wristband"].flatMap((id) => [[id, 203], [id, 300]] as const))("the wristband %s at %i dpi: both symbols read back", { timeout: 60000 }, async (id, dpi) => {
+  // at 203 and 300 dpi; both GS1 DataMatrix read back with the data. The templates of 8.28 likewise: every symbol read.
+  it.each([
+    ...["patient-wristband", "patient-wristband-child", "newborn-wristband"].flatMap((id) => [[id, 203, "gsrn"], [id, 300, "gsrn"]] as const),
+    ["healthcare-anvisa", 300, "healthcare"], ["healthcare-udi-128", 203, "pharmacy-gd"], ["food-carton", 203, "distribution"],
+  ] as const)("the wristband or template %s at %i dpi: every symbol read back", { timeout: 60000 }, async (id, dpi, environment) => {
     const engine = await syntaxEngine();
     const band = templateById(id)!;
-    const designed = designLabel(band.page, identify(engine, band.identification, "https://id.gs1.org"), hriFont(), { environment: "gsrn" });
+    const designed = designLabel(band.page, identify(engine, band.identification, "https://id.gs1.org"), hriFont(), { environment });
     expect(designed.problems).toEqual([]);
     const printed = printPageFor(designed, dpi);
     const png = await labelaryPng(zplPage(printed), dpi, printed.widthDots, printed.heightDots);
     const results = await readBarcodes(new Blob([png], { type: "image/png" }), { formats: [], textMode: "HRI", tryHarder: true, maxNumberOfSymbols: 4 });
     expect(results.map((r) => `${r.symbologyIdentifier} ${r.text}`).sort()).toEqual(designed.expected);
-    expect(designed.expected.length).toBe(2);
+    expect(designed.expected.length).toBe(band.page.elements.filter((e) => e.kind === "symbol").length);
   });
 
   // A finished label's picture laid on the printer's dots (backlog 8.25): Labelary prints the ^GFA and ZXing reads it

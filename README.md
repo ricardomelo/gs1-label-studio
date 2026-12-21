@@ -1205,7 +1205,12 @@ before its screen:
   them (Labelary and Labelize at 203 and 300 dpi, both symbols read by ZXing), EPL2 and DPL refuse them with the reason
   (no GS1 DataMatrix).*
 - 8.28 More templates by segment (M; review item 12): medicines (ANVISA), medical devices (UDI), food, pallet, each
-  checked against the General Specifications.
+  checked against the General Specifications. — *done 21 December 2026 (mock-up A of two; B, one card a segment with
+  a choice of variant): Medicine for Brazil (ANVISA), its registration (713) in the GS1 DataMatrix and beside it;
+  Medical device's box with its UDI in GS1-128, two symbols for general distribution (table 8), under the UDI and MD
+  pictograms; and a Food segment with Food carton with weight and dates, a variable measure GTIN, (3103), (11), (15)
+  and (10) in two GS1-128 (table 2) on an A6 across. A pallet is the GS1 Logistic Label's, under Logistics. Each
+  template's symbols are offered by its step 2 table and read back by ZXing from the SVG and from Labelary's print.*
 - 8.29 Portable printers by Bluetooth or Web Serial (M; review item 16): Send to printer's third way, Chromium only,
   tested with the APIs stood in for; the physical printers are the owner's.
 - 8.30 More printer languages (M each; review item 15): Honeywell Fingerprint, SATO SBPL, Godex EZPL, Citizen; each

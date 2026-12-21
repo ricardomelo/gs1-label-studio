@@ -46,8 +46,8 @@ const STEM = "https://id.gs1.org";
 
 describe("labels by segment", () => {
   it("lists retail, then healthcare, each template with a unique id", () => {
-    expect(TEMPLATE_SEGMENTS).toEqual(["retail", "healthcare"]);
-    expect(LABEL_TEMPLATES.map((t) => t.segment)).toEqual(["retail", "retail", "retail", "healthcare", "healthcare", "healthcare", "healthcare", "healthcare"]);
+    expect(TEMPLATE_SEGMENTS).toEqual(["retail", "food", "healthcare"]);
+    expect(LABEL_TEMPLATES.map((t) => t.segment)).toEqual(["retail", "retail", "retail", "food", "healthcare", "healthcare", "healthcare", "healthcare", "healthcare", "healthcare", "healthcare"]);
     expect(new Set(LABEL_TEMPLATES.map((t) => t.id)).size).toBe(LABEL_TEMPLATES.length);
     expect(templateById("healthcare-pack")?.name).toBe("Medicine or medical device");
     expect(templateById("nothing")).toBeUndefined();
@@ -64,7 +64,7 @@ describe("labels by segment", () => {
         expect(option, `${symbol} offered`).toBeDefined();
       }
       // The page: within its edges, nothing over a symbol's quiet zones; each symbol read back from the SVG
-      const environment = Object.entries({ 1: "retail", 6: "healthcare", 11: "gsrn" }).find(([table]) => Number(table) === leaf!.table)?.[1];
+      const environment = Object.entries({ 1: "retail", 2: "distribution", 6: "healthcare", 8: "pharmacy-gd", 11: "gsrn" }).find(([table]) => Number(table) === leaf!.table)?.[1];
       expect(environment, `table ${leaf!.table}`).toBeDefined();
       const label = designLabel(template.page, identified, font, { environment: environment! });
       expect(label.problems).toEqual([]);
@@ -93,6 +93,17 @@ describe("labels by segment", () => {
     // The wristband: the patient's name, the date of birth in a format of its own without its AI, the GSRN with its AI
     expect(texts("patient-wristband", "gsrn")).toEqual(expect.arrayContaining(["SILVA, MARIA", "DOB 15/03/1980   SEX 2", "GSRN (8018) 950600013435200008"]));
     expect(identify(engine, templateById("patient-wristband")!.identification, STEM).elementString).toBe("(8018)950600013435200008(7253)SILVA(7254)MARIA(7250)19800315(7252)2");
+    // More by segment (8.28): Brazil's medicine with ANVISA's registration (713) in its GS1 DataMatrix and beside it; the
+    // medical device's box in two GS1-128; the food carton's variable measure GTIN, weight and dates in two GS1-128
+    const anvisa = templateById("healthcare-anvisa")!;
+    expect(identify(engine, anvisa.identification, STEM).elementString).toBe("(01)09506000134352(17)291231(713)1234567890123(10)ABC123(21)1001");
+    expect(texts("healthcare-anvisa", "healthcare")).toEqual(expect.arrayContaining(["NHRN DRN (713) 1234567890123", "EXPIRY (17) 291231"]));
+    const box = templateById("healthcare-udi-128")!;
+    expect(designLabel(box.page, identify(engine, box.identification, STEM), font, { environment: "pharmacy-gd" }).expected).toEqual(["]C1 (01)19506000134359(17)291231", "]C1 (10)ABC123(21)1001"]);
+    const carton = templateById("food-carton")!;
+    expect(designLabel(carton.page, identify(engine, carton.identification, STEM), font, { environment: "distribution" }).expected.sort()).toEqual([
+      `]C1 (01)${carton.identification.value}(3103)012345`, "]C1 (11)261101(15)291231(10)ABC123"]);
+    expect(texts("food-carton", "distribution")).toEqual(expect.arrayContaining(["NET WEIGHT (3103) 012345", "PROD DATE (11) 01/11/2026", "BEST BEFORE (15) 31/12/2029", "LOT (10) ABC123"]));
     // The newborn's (8.27): baby of, the date and time of birth, the birth sequence
     expect(texts("newborn-wristband", "gsrn")).toEqual(expect.arrayContaining(["BABY OF SILVA", "BORN 21/12/2026 08:30", "SEX 2   BIRTH 1/2", "950600013435200008"]));
     expect(identify(engine, templateById("newborn-wristband")!.identification, STEM).elementString).toBe("(8018)950600013435200008(7259)SILVA(7258)1/2(7251)202612210830(7252)2");

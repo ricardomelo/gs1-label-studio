@@ -8652,27 +8652,39 @@
      "status": "passed"
     },
     {
-     "name": "ZPL printed by Labelary and read back › the wristband patient-wristband at 203 dpi: both symbols read back",
+     "name": "ZPL printed by Labelary and read back › the wristband or template patient-wristband at 203 dpi: every symbol read back",
      "status": "passed"
     },
     {
-     "name": "ZPL printed by Labelary and read back › the wristband patient-wristband at 300 dpi: both symbols read back",
+     "name": "ZPL printed by Labelary and read back › the wristband or template patient-wristband at 300 dpi: every symbol read back",
      "status": "passed"
     },
     {
-     "name": "ZPL printed by Labelary and read back › the wristband patient-wristband-child at 203 dpi: both symbols read back",
+     "name": "ZPL printed by Labelary and read back › the wristband or template patient-wristband-child at 203 dpi: every symbol read back",
      "status": "passed"
     },
     {
-     "name": "ZPL printed by Labelary and read back › the wristband patient-wristband-child at 300 dpi: both symbols read back",
+     "name": "ZPL printed by Labelary and read back › the wristband or template patient-wristband-child at 300 dpi: every symbol read back",
      "status": "passed"
     },
     {
-     "name": "ZPL printed by Labelary and read back › the wristband newborn-wristband at 203 dpi: both symbols read back",
+     "name": "ZPL printed by Labelary and read back › the wristband or template newborn-wristband at 203 dpi: every symbol read back",
      "status": "passed"
     },
     {
-     "name": "ZPL printed by Labelary and read back › the wristband newborn-wristband at 300 dpi: both symbols read back",
+     "name": "ZPL printed by Labelary and read back › the wristband or template newborn-wristband at 300 dpi: every symbol read back",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL printed by Labelary and read back › the wristband or template healthcare-anvisa at 300 dpi: every symbol read back",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL printed by Labelary and read back › the wristband or template healthcare-udi-128 at 203 dpi: every symbol read back",
+     "status": "passed"
+    },
+    {
+     "name": "ZPL printed by Labelary and read back › the wristband or template food-carton at 203 dpi: every symbol read back",
      "status": "passed"
     },
     {
@@ -12084,11 +12096,23 @@
      "status": "passed"
     },
     {
+     "name": "labels by segment › food-carton: step 2's table offers its symbol for its data, and the page reads back whole",
+     "status": "passed"
+    },
+    {
      "name": "labels by segment › healthcare-pack: step 2's table offers its symbol for its data, and the page reads back whole",
      "status": "passed"
     },
     {
      "name": "labels by segment › healthcare-udi: step 2's table offers its symbol for its data, and the page reads back whole",
+     "status": "passed"
+    },
+    {
+     "name": "labels by segment › healthcare-anvisa: step 2's table offers its symbol for its data, and the page reads back whole",
+     "status": "passed"
+    },
+    {
+     "name": "labels by segment › healthcare-udi-128: step 2's table offers its symbol for its data, and the page reads back whole",
      "status": "passed"
     },
     {
@@ -14252,6 +14276,15 @@
     },
     {
      "name": "the newborn's wristband template: an infant band as it prints, the baby's data in both GS1 DataMatrix, its ZPL turned",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "more templates by segment: Brazil's medicine with ANVISA's registration and the food carton in two GS1-128, read back",
      "status": "listed",
      "projects": [
       "desktop",

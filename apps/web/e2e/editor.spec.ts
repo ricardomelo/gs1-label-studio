@@ -4412,8 +4412,8 @@ test("each studio starts where its people start: the Barcode Studio the barcode 
   // The Label Studio: a label of one's own at once, its card first; nine cards by segment, one's own on top
   await toStudio(page, "label");
   await expect(page.locator("#opt-label")).toHaveCount(0);
-  await expect(kinds.locator(".segment h4")).toHaveText(["Your own", "Logistics", "Retail", "Healthcare"]);
-  await expect(kinds.getByRole("radio")).toHaveCount(11);
+  await expect(kinds.locator(".segment h4")).toHaveText(["Your own", "Logistics", "Retail", "Food", "Healthcare"]);
+  await expect(kinds.getByRole("radio")).toHaveCount(14);
   await expect(kinds.getByRole("radio").first()).toContainText("A label of my own");
   await expect(card(/^A label of my own/)).toHaveAttribute("aria-checked", "true");
   await expect(page.locator(".designer")).toBeVisible();
@@ -4435,14 +4435,16 @@ test("each studio starts where its people start: the Barcode Studio the barcode 
     for (let i = 1; i < boxes.length; i++) under(i - 1, i);
     for (const box of boxes) expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   } else {
-    // Your own (0, 1); Logistics (2); Retail (3, 4, 5) and Healthcare (6, 7, 8), a third card wrapping where the row is too narrow
-    for (const [a, b] of [[0, 1], [3, 4], [6, 7]] as const) {
+    // Your own (0, 1); Logistics (2); Retail (3, 4, 5), Food (6) and Healthcare (7 to 13), a third card wrapping where
+    // the row is too narrow
+    for (const [a, b] of [[0, 1], [3, 4], [7, 8]] as const) {
       expect(Math.abs(boxes[b]!.y - boxes[a]!.y)).toBeLessThan(2);
       expect(boxes[b]!.x).toBeGreaterThan(boxes[a]!.x + boxes[a]!.width - 1);
     }
     under(1, 2);
     under(2, 3);
     under(5, 6);
+    under(6, 7);
   }
   // A work saved: the file chooser of Open…
   const [chooser] = await Promise.all([page.waitForEvent("filechooser"), card(/^A work saved/).click()]);
@@ -4478,7 +4480,7 @@ test("a template by segment opens its label of one's own, fills steps 1 and 2 wi
   await toStudio(page, "label");
   const kinds = page.getByRole("radiogroup", { name: "Kind of label" });
   const medicine = kinds.locator('[data-template="healthcare-pack"]');
-  await expect(kinds.locator('[data-segment="healthcare"] .kind')).toHaveCount(5);
+  await expect(kinds.locator('[data-segment="healthcare"] .kind')).toHaveCount(7);
   await expect(medicine).toContainText("Medicine or medical device");
   await expect(medicine).toContainText("60 × 18 mm");
   await medicine.click();
@@ -4733,6 +4735,31 @@ test("the newborn's wristband template: an infant band as it prints, the baby's 
   expect(file).toContain("^PW200");
   expect(file.match(/\^BXR/g)).toHaveLength(2);
   expect(file).toContain("^A0R");
+});
+
+test("more templates by segment: Brazil's medicine with ANVISA's registration and the food carton in two GS1-128, read back", async ({ page }) => {
+  // Backlog 8.28: a Food segment; ANVISA's (713) in the GS1 DataMatrix and beside it; a variable measure carton
+  await on(page, "label");
+  await toStudio(page, "label");
+  const kinds = page.getByRole("radiogroup", { name: "Kind of label" });
+  await expect(kinds.locator('[data-template="healthcare-udi-128"]')).toContainText("Medical device's box with its UDI in GS1-128");
+  const anvisa = kinds.locator('[data-template="healthcare-anvisa"]');
+  await expect(anvisa).toContainText("Medicine for Brazil (ANVISA)");
+  await anvisa.click();
+  await expect(page.locator(".caption")).toContainText("A label of my own 60 × 20 mm · GS1 DataMatrix");
+  await page.getByRole("button", { name: "Scan test" }).click();
+  // Step 1's GTIN, expiry, lot and serial kept, ANVISA's registration added from the example, before the lot
+  await expect(page.locator(".scan-result")).toContainText("✓ Read as intended: ]d2 (01)09506000134376(17)271231(713)1234567890123(10)B42(21)1001", { timeout: 30_000 });
+  const carton = kinds.locator('[data-segment="food"] [data-template="food-carton"]');
+  await expect(carton).toContainText("Food carton with weight and dates");
+  await carton.click();
+  // Step 1's GTIN without the indicator digit 9 gives way to the example's; the medicine's data it has no place for left out
+  await page.getByRole("region", { name: "Before the template" }).getByRole("button", { name: "Leave them out" }).click();
+  await expect(page.locator(".caption")).toContainText("A label of my own 148 × 105 mm · GS1-128, GS1-128");
+  await expect(page.locator(".design-problems")).toHaveCount(0);
+  await page.getByRole("button", { name: "Scan test" }).click();
+  await expect(page.locator(".scan-result")).toContainText("✓ Read as intended", { timeout: 30_000 });
+  await expect(page.locator(".scan-result")).toContainText("]C1 (01)99506000134355(3103)012345 and ]C1 (10)B42(11)261101(15)291231");
 });
 
 test("the consumer unit template: an EAN-13 and a QR code with GS1 Digital Link, named once the QR code is more than 50 mm away", async ({ page }) => {

@@ -462,7 +462,7 @@ The decision tree of figure 5-68, section 2's carriers and the recommendation.
 | `templateFit` | function | `function templateFit(template: LabelTemplate, current: Identification): TemplateFit` | Choosing a template with step 1's data (backlog 6.5): a key of the template's own keeps its value, and the data the template shows that step 1 lacks is added with the template's example values; data the template has no place for is named (`extra`), kept until the person leaves it out. Step 1 with another key gives way to the template's example. |
 | `LabelTemplate` | interface | `interface LabelTemplate` |  |
 | `TemplateFit` | interface | `interface TemplateFit` | What choosing a template does to step 1's data (`templateFit`). |
-| `TemplateSegment` | type | `type TemplateSegment = "retail" \| "healthcare";` |  |
+| `TemplateSegment` | type | `type TemplateSegment = "retail" \| "food" \| "healthcare";` |  |
 
 ## hri.ts
 

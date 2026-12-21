@@ -19,10 +19,10 @@ import type { SymbologyId } from "./symbologies.ts";
  * (17) 271120), never a date written otherwise beside its AI. The person rewrites them in the designer.
  */
 
-export type TemplateSegment = "retail" | "healthcare";
+export type TemplateSegment = "retail" | "food" | "healthcare";
 
 /** The segments in the order the cards show them, after Logistics (the GS1 Logistic Label). */
-export const TEMPLATE_SEGMENTS: readonly TemplateSegment[] = ["retail", "healthcare"];
+export const TEMPLATE_SEGMENTS: readonly TemplateSegment[] = ["retail", "food", "healthcare"];
 
 export interface LabelTemplate {
   id: string;
@@ -114,6 +114,31 @@ export const LABEL_TEMPLATES: readonly LabelTemplate[] = [
     section: "6.3.2, 6.3.3.1",
   },
   {
+    // A food carton (8.28): a trade item of variable measure in distribution, its GTIN starting with indicator digit 9,
+    // the net weight (3103), production date (11), best before date (15) and lot (10) in GS1-128, in two symbols as the
+    // General Specifications' GS1-128 is at most 48 characters (5.4.1), each with its text under it; the dates and
+    // weight written above, with their data titles; an A6 label across, 148 × 105 mm, the symbols at the table's
+    // least X-dimension (0.495 mm).
+    id: "food-carton",
+    segment: "food",
+    name: "Food carton with weight and dates",
+    line: "GS1-128 in two symbols with the GTIN, net weight, production and best before dates and lot",
+    identification: { key: "01", value: WEIGHED_GTIN, qualifiers: { "10": EXAMPLE_VALUES["10"]! }, attributes: [["310n", "12.345"], ["11", EXAMPLE_VALUES["11"]!], ["15", EXAMPLE_VALUES["15"]!]], order: ["310n", "11", "15", "10"] },
+    answers: { retail: false, "healthcare-retail": false, distribution: true, tobacco: false, "healthcare-non-retail": false },
+    picked: { symbol: "gs1-128" },
+    variableMeasure: true,
+    page: {
+      widthMm: 148,
+      heightMm: 105,
+      elements: [
+        { id: "e1", kind: "text", text: lines("NET WEIGHT (3103) {3103}", "PROD DATE (11) {11:DD/MM/YYYY}", "BEST BEFORE (15) {15:DD/MM/YYYY}", "LOT (10) {10}"), heightMm: 3, xMm: 6, yMm: 4 },
+        { id: "e2", kind: "symbol", symbology: "gs1-128", ais: ["01", "3103"], size: 100, hri: true, xMm: 3, yMm: 23 },
+        { id: "e3", kind: "symbol", symbology: "gs1-128", ais: ["11", "15", "10"], size: 100, hri: true, xMm: 3, yMm: 64 },
+      ],
+    },
+    section: "2.1.12, 5.4.1, 4.14.1",
+  },
+  {
     id: "healthcare-pack",
     segment: "healthcare",
     name: "Medicine or medical device",
@@ -160,6 +185,58 @@ export const LABEL_TEMPLATES: readonly LabelTemplate[] = [
       ],
     },
     section: "2.1.4, 4.15; ISO 15223-1",
+  },
+  {
+    // A medicine for Brazil's medicines traceability (backlog 8.28, mock-up A of two, 21 December 2026): ANVISA's unique
+    // medicine identifier carries the GTIN, the medicine's registration number in Brazil (713, NHRN DRN), its expiry,
+    // lot and serial number in a GS1 DataMatrix (ANVISA's RDC 157/2017; General Specifications 3.8.15's national
+    // healthcare reimbursement numbers), each written beside it with its data title.
+    id: "healthcare-anvisa",
+    segment: "healthcare",
+    name: "Medicine for Brazil (ANVISA)",
+    line: "GS1 DataMatrix with the GTIN, ANVISA's registration (713), expiry, lot and serial number, each beside it",
+    identification: {
+      key: "01", value: EXAMPLE_VALUES["01"]!, qualifiers: { "10": EXAMPLE_VALUES["10"]!, "21": EXAMPLE_VALUES["21"]! },
+      attributes: [["17", EXAMPLE_VALUES["17"]!], ["713", "1234567890123"]], order: ["17", "713", "10", "21"],
+    },
+    answers: { retail: false, "healthcare-retail": false, distribution: false, healthcare: true, dpm: false },
+    picked: { symbol: "gs1-datamatrix" },
+    page: {
+      widthMm: 60,
+      heightMm: 20,
+      elements: [
+        { id: "e1", kind: "symbol", symbology: "gs1-datamatrix", ais: null, size: 100, hri: false, xMm: 1, yMm: 2 },
+        { id: "e2", kind: "text", text: lines("GTIN (01) {01}", "NHRN DRN (713) {713}", "EXPIRY (17) {17}", "LOT (10) {10}", "SERIAL (21) {21}"), heightMm: 1.8, xMm: 18, yMm: 3 },
+      ],
+    },
+    section: "3.8.15, 4.14.1, 4.15",
+  },
+  {
+    // A medical device's box with its UDI in GS1-128 (8.28): for a box scanned by linear scanners in general
+    // distribution (table 8), the UDI's element strings in GS1-128 whose human readable text is them, under the UDI and
+    // MD pictograms (ISO 15223-1); in two symbols, the GTIN and expiry, then the lot and serial number, as one would be
+    // 165 mm wide at the table's least X-dimension.
+    id: "healthcare-udi-128",
+    segment: "healthcare",
+    name: "Medical device's box with its UDI in GS1-128",
+    line: "GS1-128 in two symbols with the GTIN, expiry, lot and serial number, their text under them, the UDI pictogram",
+    identification: {
+      key: "01", value: EXAMPLE_VALUES["case"]!, qualifiers: { "10": EXAMPLE_VALUES["10"]!, "21": EXAMPLE_VALUES["21"]! },
+      attributes: [["17", EXAMPLE_VALUES["17"]!]], order: ["17", "10", "21"],
+    },
+    answers: { retail: false, "healthcare-retail": false, distribution: true, tobacco: false, "healthcare-non-retail": true },
+    picked: { symbol: "gs1-128" },
+    page: {
+      widthMm: 120,
+      heightMm: 95,
+      elements: [
+        { id: "e1", kind: "pictogram", pictogram: "udi", heightMm: 5, xMm: 6, yMm: 3 },
+        { id: "e2", kind: "pictogram", pictogram: "md", heightMm: 5, xMm: 18, yMm: 3 },
+        { id: "e3", kind: "symbol", symbology: "gs1-128", ais: ["01", "17"], size: 100, hri: true, xMm: 3, yMm: 11 },
+        { id: "e4", kind: "symbol", symbology: "gs1-128", ais: ["10", "21"], size: 100, hri: true, xMm: 3, yMm: 53 },
+      ],
+    },
+    section: "2.1.4, 5.4; ISO 15223-1",
   },
   {
     // A patient's wristband (backlog 6.5, mock-up A of two, 15 November 2026): the GSRN of the service recipient (8018)

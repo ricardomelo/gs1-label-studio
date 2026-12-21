@@ -303,7 +303,7 @@ export function LabelCard({ studio = "rfid", byDefault, children, generate, prin
     chosen: s.designer && s.template === tpl.id,
     pick: () => onTemplate(tpl.id),
   }));
-  const SEGMENT_NAMES: Record<TemplateSegment, string> = { retail: t("Retail"), healthcare: t("Healthcare") };
+  const SEGMENT_NAMES: Record<TemplateSegment, string> = { retail: t("Retail"), food: t("Food"), healthcare: t("Healthcare") };
   const segments: { id: string; name: string; kinds: Kind[] }[] = [
     // One's own first and on top (backlog 8.2): where most people start
     { id: "own", name: t("Your own"), kinds: own },
