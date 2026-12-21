@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Tests: Labelize upgraded from 1.10.0 to 1.14.0; every TSPL, EPL2, DPL, PPLA and PPLB test run again, three
+  following Labelize's new ways (EPL2's `GW` now printed as Zebra says), no writer changed.
+
 ## 1.16.0 — 2026-12-21
 
 - Core, web: patients' wristbands as a wristband printer prints them: pages 25 mm across its head, everything turned a

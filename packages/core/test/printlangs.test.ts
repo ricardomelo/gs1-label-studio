@@ -42,7 +42,7 @@ import {
   type SymbologyId,
 } from "../src/index.ts";
 
-// TSPL, EPL2 and DPL with the printer's own commands (ADR 0002, backlog 3.3, 3.6 and 3.7), rendered by Labelize 1.10.0,
+// TSPL, EPL2 and DPL with the printer's own commands (ADR 0002, backlog 3.3, 3.6 and 3.7), rendered by Labelize 1.14.0,
 // an open-source emulator of these languages (MIT; not a printer, and not the printers' firmware), and read back by ZXing:
 // the symbology identifier and the data, as ZPL is through Labelary. What Labelize does not print as the manual says is
 // refused by the writers; the refusals are tested below.
@@ -63,26 +63,29 @@ const PAGES = { epl: eplPage, tspl: tsplPage, dpl: dplPage };
  */
 function render(language: Language, file: PrintFile, widthDots: number, heightDots: number, dpi: number): Uint8Array {
   const mm = (dots: number) => (language === "dpl" ? dots / Math.round(dpi / 25.4) : (dots / dpi) * 25.4);
-  return lz_render_lang(forLabelize(printFileBytes(file)), mm(widthDots), mm(heightDots), Math.round(dpi / 25.4), false, false, language);
+  const bytes = language === "dpl" ? dplForLabelize(printFileBytes(file), Math.round(dpi / 25.4)) : printFileBytes(file);
+  return lz_render_lang(bytes, mm(widthDots), mm(heightDots), Math.round(dpi / 25.4), false, false, language);
 }
 
 /**
- * The print file as Labelize takes it. EPL2's GW prints a dot black where its bit is 0 (Zebra's support note on GW);
- * Labelize 1.10.0 prints it black where the bit is 1, as ZPL's ^GF does, so each GW's data bytes are inverted here,
- * found from the command's own width and height, and nothing else in the file is touched.
+ * A DPL file as Labelize 1.14.0 takes it. The manual gives W1c's module multipliers in the printer's dots (as every
+ * DPL multiplier); Labelize 1.14.0 takes them in dots of 8 a millimetre and multiplies them by the dots a millimetre
+ * asked for (`module * dpmm / 8`: 1.5 times at 12), so at 12 each W1c's multipliers are given here as two thirds of the
+ * file's, which Labelize draws as the file's dots. Nothing else in the file is touched; a multiplier that is not a whole
+ * number of thirds fails the test.
  */
-function forLabelize(bytes: Uint8Array): Uint8Array {
-  const out = bytes.slice();
-  const text = new TextDecoder("latin1").decode(bytes);
-  const gw = /(?:^|\n)GW(\d+),(\d+),(\d+),(\d+),/g;
-  let match: RegExpExecArray | null;
-  while ((match = gw.exec(text))) {
-    const start = match.index + match[0].length;
-    const length = Number(match[3]) * Number(match[4]);
-    for (let i = start; i < start + length; i++) out[i] = ~out[i]! & 0xff;
-    gw.lastIndex = start + length;
-  }
-  return out;
+function dplForLabelize(bytes: Uint8Array, dpmm: number): Uint8Array {
+  if (dpmm === 8) return bytes;
+  const digits = "123456789ABCDEFGHIJKLMNO";
+  const text = new TextDecoder("latin1").decode(bytes).replace(/(\r[1-4]W1c)([1-9A-O])([1-9A-O])/g, (_, head: string, h: string, v: string) => {
+    const scaled = [h, v].map((m) => {
+      const n = ((digits.indexOf(m) + 1) * 8) / dpmm;
+      if (!Number.isInteger(n)) throw new Error(`W1c's multiplier ${m} has no whole equivalent for Labelize at ${dpmm} dots a millimetre`);
+      return digits[n - 1]!;
+    });
+    return head + scaled.join("");
+  });
+  return Uint8Array.from(text, (c) => c.charCodeAt(0));
 }
 
 /**
@@ -754,10 +757,12 @@ describe("TSPL, EPL2 and DPL rendered by Labelize and read back", () => {
       const [rx, ry] = turnedRect([own[0]!, own[1]!, own[2]! - own[0]!, own[3]! - own[1]!], s.layout.width, s.layout.height, rotation);
       const toDots = (mm: number) => Math.round((mm / 25.4) * dpi);
       const corner = [...after.dots].filter(inBox).reduce(([cx, cy], i) => [Math.min(cx!, i % W), Math.min(cy!, Math.floor(i / W))], [Infinity, Infinity]);
-      // DPL: Labelize draws EAN's and UPC's guard bars 12 dots below the others, the layout 5X, so their bars' top is
-      // 5X - 12 dots lower than the layout's (as for a symbol alone, above); turned 270° that side is the box's left
-      const guards = language === "dpl" && rotation === 270 && ["ean13", "ean8", "upca", "upce"].includes(symbology) ? 5 * turned.printed.symbols[0]!.options.dotsPerModule - 12 : 0;
-      expect(corner).toEqual([toDots(s.xMm + rx * s.layout.xMm) + guards, toDots(s.yMm + ry * s.layout.xMm)]);
+      // DPL: Labelize draws EAN's and UPC's guard bars 12 dots below the others (UPC-E's 13 since Labelize 1.14.0, its
+      // other bars a dot shorter), the layout 5X, so their bars' top is 5X - 12 dots lower than the layout's (as for a
+      // symbol alone, above); turned 270° that side is the box's left
+      const long = symbology === "upce" ? 13 : 12;
+      const guards = language === "dpl" && rotation === 270 && ["ean13", "ean8", "upca", "upce"].includes(symbology) ? 5 * turned.printed.symbols[0]!.options.dotsPerModule - long : 0;
+      expect([rotation, ...corner]).toEqual([rotation, toDots(s.xMm + rx * s.layout.xMm) + guards, toDots(s.yMm + ry * s.layout.xMm)]);
       expect(moved.filter(inBox).length).toBeGreaterThan(500);
     }
   });

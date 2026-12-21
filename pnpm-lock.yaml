@@ -101,8 +101,8 @@ importers:
         version: 1.5.4
     devDependencies:
       '@goodboy008/labelize-wasm':
-        specifier: 1.10.0
-        version: 1.10.0
+        specifier: 1.14.0
+        version: 1.14.0
       '@resvg/resvg-js':
         specifier: ^2.6.2
         version: 2.6.2
@@ -127,8 +127,8 @@ importers:
 
 packages:
 
-  '@goodboy008/labelize-wasm@1.10.0':
-    resolution: {integrity: sha512-xsu4FI1bRmbWAFrfRenC9xNuMuBSl9A7eOqSfkgY+uJrslBXltwfskwr1GPdqAHIzFnOwpyAWomB7ZvF9Sa56A==}
+  '@goodboy008/labelize-wasm@1.14.0':
+    resolution: {integrity: sha512-tNmcr1bhgp1NaOBrADdXDsrnOwA1c6vDSrgodnpkvXYfYY6ltEOG31AhjefboX/h4JHtiJP65+4G7aCdBZJKkQ==}
     engines: {node: '>=20'}
 
   '@jridgewell/resolve-uri@3.1.2':
@@ -982,7 +982,7 @@ packages:
 
 snapshots:
 
-  '@goodboy008/labelize-wasm@1.10.0': {}
+  '@goodboy008/labelize-wasm@1.14.0': {}
 
   '@jridgewell/resolve-uri@3.1.2': {}
 

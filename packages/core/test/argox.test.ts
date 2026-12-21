@@ -45,7 +45,7 @@ import {
 // Argox's PPLA and PPLB (backlog 3.4 and 3.5; ADR 0002). Argox's programmer's manual (49.20002.001, December 2000) gives
 // PPLA as compatible with Datamax's DPL and PPLB with Eltron's EPL2, and the same syntax for every command the studio
 // writes; so each file is the DPL or EPL2 writer's, refusing what the manual does not have. Each is printed here in
-// Labelize 1.10.0 as DPL or EPL2 (an emulator, not a printer, and not Argox's firmware) and read back by ZXing.
+// Labelize 1.14.0 as DPL or EPL2 (an emulator, not a printer, and not Argox's firmware) and read back by ZXing.
 
 beforeAll(async () => {
   const require = createRequire(import.meta.url);
@@ -225,7 +225,7 @@ describe("PPLA and PPLB among the printer languages", () => {
     expect(PRINTER_LANGUAGES.pplb).toMatchObject({ name: "PPLB", as: "epl2", extension: "pplb", checkedWith: "Labelize", templates: false });
     expect(GENERIC_PROFILES.filter((p) => p.language === "ppla" || p.language === "pplb").map((p) => p.id)).toEqual(["ppla-203", "ppla-300", "pplb-203", "pplb-300"]);
     expect(profileProblem({ name: "Argox OS-214", dpi: 203, widthMm: 104, language: "pplb" })).toBeNull();
-    expect(profileProblem({ name: "x", dpi: 203, widthMm: 104, language: "ppx" as never })).toBe("The printer's language is ZPL, TSPL, EPL2, DPL, PPLA or PPLB.");
+    expect(profileProblem({ name: "x", dpi: 203, widthMm: 104, language: "ppx" as never })).toBe("The printer's language is ZPL, TSPL, EPL2, DPL, PPLA, PPLB or CPCL.");
     const o = options(0.33, 203);
     expect(printLabel("ppla", "ean13", "9506000134352", o)).toBe(pplaLabel("ean13", "9506000134352", o));
     expect(printTestLabel("pplb", "ean13", "9506000134352", o, ["n"])).toBe(pplbTestLabel("ean13", "9506000134352", o, ["n"]));
