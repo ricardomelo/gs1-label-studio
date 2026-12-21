@@ -19,7 +19,7 @@ a printer or to prepress: the [printing guide](printing-guide.md). The words use
 7. [Seeing it at real size, and the scan test](#7-seeing-it-at-real-size-and-the-scan-test)
 8. [Exporting the label](#8-exporting-the-label)
 9. [The GS1 Logistic Label](#9-the-gs1-logistic-label)
-10. [Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB)](#10-printer-zpl-tspl-epl2-dpl-ppla-pplb)
+10. [Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB, CPCL)](#10-printer-zpl-tspl-epl2-dpl-ppla-pplb-cpcl)
 11. [RFID and NFC (EPC), and NFC tags](#11-rfid-and-nfc-epc-and-nfc-tags)
 12. [Digital signature (GS1, JWS)](#12-digital-signature-gs1-jws)
 13. [In bulk: rows from a spreadsheet](#13-in-bulk-rows-from-a-spreadsheet)
@@ -253,7 +253,7 @@ with that data, as a GS1 DataMatrix would carry it. Nothing you check leaves the
   parameters.
 - **2 — Where is it scanned?** Questions that choose the symbol specification table and the symbol.
 - **3 — Label.** The label, redrawn as you type, its tools over it, the **Export** bar below it, then its options, the
-  GS1 Digital Link URI and the element string, and the sections *Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB)*, *RFID and NFC (EPC)* and *Digital
+  GS1 Digital Link URI and the element string, and the sections *Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB, CPCL)*, *RFID and NFC (EPC)* and *Digital
   signature (GS1, JWS)*.
 
 On a computer the page takes the screen's whole width, as above: steps 1 and 2 and the label's options on the left, the
@@ -330,7 +330,7 @@ bar at the bottom, as phone apps do:
 | **Data** | step 1 (or the rows, in bulk), with a small live preview at the top: tap it to open the label |
 | **Use** (a shop front) | step 2, where and how the code is used and scanned |
 | **Label** | the label, its tools and its options |
-| **Export** | the downloads, *Generate in bulk* and *Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB)* |
+| **Export** | the downloads, *Generate in bulk* and *Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB, CPCL)* |
 | **More** | **Language**, **Install the app**, *RFID and NFC (EPC)*, *Digital signature* and About |
 
 Each tab keeps where it was scrolled to. A link to another part — *Change in step 2* under the label's options, or the
@@ -858,21 +858,26 @@ a GS1 DataMatrix and a QR code, saying why. In TSPL and DPL for an SSCC alone, t
 carries: the same text, rules and 2D symbol, with what each refuses for a symbol alone refused here too (other element
 strings, a GS1 QR Code; in DPL a GS1 DataMatrix). A ZPL template does not write it yet (its PDF prints it).
 
-## 10. Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB)
+## 10. Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB, CPCL)
 
 A thermal printer prints whole dots, so a module must be a whole number of dots or the symbol degrades. **Printer
-(ZPL, TSPL, EPL2, DPL, PPLA, PPLB)** sets the printer the print files are for, and its language:
+(ZPL, TSPL, EPL2, DPL, PPLA, PPLB, CPCL)** sets the printer the print files are for, and its language:
 
-![Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB): the profile, the module's dots and Send to printer](images/guide/printer.png)
+![Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB, CPCL): the profile, the module's dots and Send to printer](images/guide/printer.png)
 
 - **Printer profile**: *Any ZPL printer* at 152, 203, 300, 406 or 600 dpi, *Any TSPL printer*, *Any EPL2 printer*,
-  *Any DPL printer*, *Any PPLA printer* and *Any PPLB printer* at 203 and 300 dpi, all 104 mm wide, or your own — **New
-  profile…** takes a name, the language (ZPL, TSPL, EPL2, DPL, PPLA or PPLB), the
+  *Any DPL printer*, *Any PPLA printer* and *Any PPLB printer* at 203 and 300 dpi, all 104 mm wide, *Zebra portable
+  printer (CPCL)* at 203 dpi, 48, 72 or 104 mm wide, or your own — **New
+  profile…** takes a name, the language (ZPL, TSPL, EPL2, DPL, PPLA, PPLB or CPCL), the
   resolution (100 to 1200 dpi) and the print width (10 to 500 mm); **Edit profile** changes it. Your profiles are kept
   in this browser.
 - With a TSPL, EPL2 or DPL profile the studio says that its files are checked in an emulator (Labelize), not yet on such a
   printer: print the test label and scan it before a production run. What the language cannot print is refused with
-  the reason ([printing guide, section 8](printing-guide.md#8-tspl-epl2-dpl-ppla-and-pplb)).
+  the reason ([printing guide, section 8](printing-guide.md#8-tspl-epl2-dpl-ppla-pplb-and-cpcl)).
+- A Zebra portable printer (ZQ, QLn, RW, ZR) speaks CPCL, and ZPL too when it runs Link-OS. With a CPCL profile the studio
+  says what CPCL prints — EAN, UPC, ITF-14, GS1-128 for an SSCC, the QR code and the Data Matrix with a GS1 Digital
+  Link URI, upright — and that a GS1 DataMatrix, another GS1-128, GS1 DataBar or a turned element needs a ZPL
+  profile (backlog 8.31). Send the file by **Bluetooth** or **Serial port** in *Send to printer*.
 - An Argox printer speaks PPLA or PPLB (its display or self-test printout says which). With a PPLA or PPLB profile the
   studio says that its files are written with the DPL or EPL2 commands Argox's manual gives alike, and checked in
   Labelize as DPL or EPL2. PPLA has no QR code and PPLB no Data Matrix: choose a Data Matrix for PPLA, a GS1-128 or an

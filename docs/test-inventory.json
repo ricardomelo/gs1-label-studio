@@ -116,7 +116,7 @@
      "status": "passed"
     }
    ],
-   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
+   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA, PPLB and CPCL"
   },
   {
    "program": "assistant",
@@ -1751,6 +1751,126 @@
    "area": "The work saved on one's own computer and opened again"
   },
   {
+   "program": "cpcl",
+   "file": "packages/core/test/cpcl.test.ts",
+   "kind": "unit",
+   "tests": [
+    {
+     "name": "CPCL rendered by Labelize and read back › ean13 9506000134352 at 0.33 mm",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › ean8 95012346 at 0.33 mm",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › upca 614141000036 at 0.33 mm",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › upce 01234565 at 0.33 mm",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › itf14 19506000134359 at 0.5 mm",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › gs1-128 (00)106141411234567897 at 0.495 mm",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › dl-datamatrix https://id.gs1.org/01/09506000134352/10/ABC_123 at 0.495 mm",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › dl-qrcode https://id.gs1.org/01/09506000134352/10/A,B at 0.495 mm",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › writes each symbol with the guide's command",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › ean13 starts at the layout's corner",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › upce starts at the layout's corner",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › itf14 starts at the layout's corner",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › gs1-128 starts at the layout's corner",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › dl-datamatrix starts at the layout's corner",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › dl-qrcode starts at the layout's corner",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › ITF-14 with its bearer frame, read back",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › ITF-14 with its bearer bars, read back",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › prints the test label: the symbol, the ruler and the notes",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL rendered by Labelize and read back › refuses what no test has read back, with the reason",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL: a label of one's own, the GS1 Logistic Label and a finished label › draws the page's lines and boxes where the page puts them, its symbols read back",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL: a label of one's own, the GS1 Logistic Label and a finished label › prints an image dot for dot with EG, the symbol beside it read back",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL: a label of one's own, the GS1 Logistic Label and a finished label › writes a line of text 2.2 mm high: its capitals where the page puts them, as high as fits its width",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL: a label of one's own, the GS1 Logistic Label and a finished label › writes a line of text 4 mm high: its capitals where the page puts them, as high as fits its width",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL: a label of one's own, the GS1 Logistic Label and a finished label › writes a line of text 7 mm high: its capitals where the page puts them, as high as fits its width",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL: a label of one's own, the GS1 Logistic Label and a finished label › refuses a turned element on a page",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL: a label of one's own, the GS1 Logistic Label and a finished label › prints the GS1 Logistic Label of an SSCC, every symbol read back",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL: a label of one's own, the GS1 Logistic Label and a finished label › writes a finished label as one EG graphic",
+     "status": "passed"
+    },
+    {
+     "name": "CPCL: a label of one's own, the GS1 Logistic Label and a finished label › names the language and its profiles: Zebra's portable printers at 203 dpi, 48, 72 and 104 mm wide",
+     "status": "passed"
+    }
+   ],
+   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA, PPLB and CPCL"
+  },
+  {
    "program": "design",
    "file": "packages/core/test/design.test.ts",
    "kind": "unit",
@@ -1936,7 +2056,7 @@
      "status": "passed"
     }
    ],
-   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
+   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA, PPLB and CPCL"
   },
   {
    "program": "docs",
@@ -1992,7 +2112,7 @@
      "status": "passed"
     }
    ],
-   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
+   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA, PPLB and CPCL"
   },
   {
    "program": "engine-map",
@@ -7720,7 +7840,7 @@
      "status": "passed"
     }
    ],
-   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
+   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA, PPLB and CPCL"
   },
   {
    "program": "frames",
@@ -8121,6 +8241,10 @@
     },
     {
      "name": "the format on the label and in the print files › pplb writes the text in the format",
+     "status": "passed"
+    },
+    {
+     "name": "the format on the label and in the print files › cpcl writes the text in the format",
      "status": "passed"
     },
     {
@@ -8832,7 +8956,7 @@
      "status": "passed"
     }
    ],
-   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
+   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA, PPLB and CPCL"
   },
   {
    "program": "labelDesign",
@@ -9540,7 +9664,7 @@
      "status": "passed"
     }
    ],
-   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
+   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA, PPLB and CPCL"
   },
   {
    "program": "printlangs",
@@ -10116,7 +10240,7 @@
      "status": "passed"
     }
    ],
-   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
+   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA, PPLB and CPCL"
   },
   {
    "program": "printLog",
@@ -10132,7 +10256,7 @@
      "status": "passed"
     }
    ],
-   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
+   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA, PPLB and CPCL"
   },
   {
    "program": "printSeries",
@@ -10160,7 +10284,7 @@
      "status": "passed"
     }
    ],
-   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
+   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA, PPLB and CPCL"
   },
   {
    "program": "pyformat",
@@ -12500,7 +12624,7 @@
      "status": "passed"
     }
    ],
-   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
+   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA, PPLB and CPCL"
   },
   {
    "program": "zplRead",
@@ -12584,7 +12708,7 @@
      "status": "passed"
     }
    ],
-   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB"
+   "area": "Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA, PPLB and CPCL"
   },
   {
    "program": "channels",
@@ -13859,6 +13983,15 @@
     },
     {
      "name": "printer languages: a DPL profile writes a label format in tenths of a millimetre, and refuses a GS1 DataMatrix",
+     "status": "listed",
+     "projects": [
+      "desktop",
+      "phone",
+      "tablet"
+     ]
+    },
+    {
+     "name": "printer languages: a CPCL profile writes a label session for Zebra's portable printers, and refuses a GS1 DataMatrix",
      "status": "listed",
      "projects": [
       "desktop",

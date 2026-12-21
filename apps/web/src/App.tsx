@@ -600,7 +600,7 @@ export function App({ onStartOver, onLocale }: { locale?: Locale; onStartOver?: 
     }
   })();
 
-  // The print file in the profile's language (ADR 0002): ZPL, TSPL, EPL2, DPL, PPLA or PPLB; templates in ZPL only
+  // The print file in the profile's language (ADR 0002): ZPL, TSPL, EPL2, DPL, PPLA, PPLB or CPCL; templates in ZPL only
   const language = PRINTER_LANGUAGES[languageOf(profile)];
   /** The label's print file as Download gives it (throws what the language or the printer refuses); null without a label. */
   function labelPrintFile(template: boolean): { name: string; file: string | Uint8Array<ArrayBuffer> } | null {

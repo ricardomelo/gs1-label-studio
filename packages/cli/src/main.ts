@@ -46,7 +46,7 @@ Usage:
       That CSV with its measured columns filled in, compared with the expected values: each symbol's
       grade, X-dimension, identifier and data. Exit status 1 when one is not as expected.
   gs1ls print <file|-> --printer <host[:port]> [--timeout 10]
-      Sends a print file (ZPL, TSPL, EPL2, DPL, PPLA, PPLB) as it is to a network printer, port 9100
+      Sends a print file (ZPL, TSPL, EPL2, DPL, PPLA, PPLB, CPCL) as it is to a network printer, port 9100
       unless named (raw printing). The file is not changed: print what gs1ls label or the studio made.
   gs1ls serve [--port 8080] [--host 127.0.0.1] [--origin <url>]...
       The same as a local HTTP API: POST /v1/check, /v1/label, /v1/epc, /v1/bulk and /v1/print; the

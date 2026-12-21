@@ -22,7 +22,7 @@ Class Series 2 Programmer's Manual 88-2341-01 (DPL); Argox's Programmer's Manual
 4. [EPC Tag Data Standard and NFC](#4-epc-tag-data-standard-and-nfc)
 5. [GS1 Digital Signatures and Verifiable Credentials](#5-gs1-digital-signatures-and-verifiable-credentials)
 6. [ZPL II](#6-zpl-ii)
-    1. [TSPL/TSPL2, EPL2, DPL, PPLA and PPLB](#6a-tspltspl2-epl2-dpl-ppla-and-pplb)
+    1. [TSPL/TSPL2, EPL2, DPL, PPLA, PPLB and CPCL](#6a-tspltspl2-epl2-dpl-ppla-pplb-and-cpcl)
 7. [Deliberate differences and open points](#7-deliberate-differences-and-open-points)
 
 ## 1. GS1 General Specifications
@@ -235,7 +235,7 @@ Findings no manual showed, from Labelary: mode D joins element strings without F
 Code); the Data Matrix escape character changed between firmware versions; `^BQ`'s manual mode was not honoured; `^BQ` prints the QR code as far below `^FO` as the bar height `^BY` last set (10 dots by default), so it is given a
 one-dot `^BY` and `^FO` a dot higher.
 
-## 6a. TSPL/TSPL2, EPL2, DPL, PPLA and PPLB
+## 6a. TSPL/TSPL2, EPL2, DPL, PPLA, PPLB and CPCL
 
 The printer's own commands from TSC's *TSPL/TSPL2 Programming Manual* 3.0, Zebra's *EPL Programming Guide*
 14245L-003 and Datamax's *Class Series 2 Programmer's Manual* 88-2341-01 (DPL), each rendered by Labelize (an open-source emulator, not the printers' firmware) and read back by ZXing in
@@ -253,7 +253,8 @@ every test run (ADR 0002).
 | DPL `q` | UCC/EAN Code 128 for an SSCC alone: `00` and 17 digits, the printer adding FNC1 and the check digit | `printlangs`: dpl gs1-128 |
 | DPL `W1D` | QR code with the label's error correction level, its module in tenths of a millimetre | `printlangs`: dpl dl-qrcode |
 | PPLA and PPLB | Argox's *Programmer's Manual* 49.20002.001 gives PPLA as Datamax-compatible and PPLB as Eltron-compatible, with DPL's and EPL2's syntax for every command written: each file the DPL or EPL2 writer's, byte for byte, printed in Labelize as that language | `argox`: ppla ean13 · `argox`: pplb gs1-128 |
-| Not offered | TSPL: GS1-128 beyond an SSCC, EAN-8, UPC, DataBar; EPL2: GS1 DataMatrix, QR, DataBar; DPL: GS1-128 beyond an SSCC, GS1 DataMatrix, DataBar; PPLA: as DPL, and the QR code; PPLB: as EPL2, and Data Matrix | `printlangs`: what TSPL, EPL2 and DPL refuse, with the reason · `argox`: PPLA has no QR code; PPLB has no Data Matrix |
+| CPCL | Zebra's *CPCL Programming Guide for Link-OS-Enabled Printers* P1073699-001: a label session at 203 dpi; `BARCODE` EAN13, EAN8, UPCA, UPCE (the printer adding the check digit), I2OF5 (ITF-14's 14 digits, ratio 3), UCCEAN128 for an SSCC alone; `BARCODE DATAMATRIX` (ECC 200, square, `_` doubled) and `BARCODE QR` (model 2, automatic input) with a GS1 Digital Link URI; `TEXT` in font 7 with `SETMAG`, `BOX`, `EG` | `cpcl`: CPCL rendered by Labelize and read back · `cpcl`: writes each symbol with the guide's command |
+| Not offered | TSPL: GS1-128 beyond an SSCC, EAN-8, UPC, DataBar; EPL2: GS1 DataMatrix, QR, DataBar; DPL: GS1-128 beyond an SSCC, GS1 DataMatrix, DataBar; PPLA: as DPL, and the QR code; PPLB: as EPL2, and Data Matrix; CPCL: GS1 DataMatrix (Labelize refuses the guide's `_1`), GS1-128 beyond an SSCC, DataBar, a turned element | `printlangs`: what TSPL, EPL2 and DPL refuse, with the reason · `argox`: PPLA has no QR code; PPLB has no Data Matrix · `cpcl`: refuses what no test has read back |
 
 Where Labelize and the manual differ, the symbol is refused (TSPL's `!102`; its `EAN128` offered only for an SSCC, which
 both readings of it print alike) or the manual followed and the difference

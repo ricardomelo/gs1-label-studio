@@ -13,7 +13,7 @@ printer (PDF and label sheets), or on a thermal label printer (ZPL). How to make
 5. [ZPL templates for systems](#5-zpl-templates-for-systems)
 6. [Checking a printed symbol](#6-checking-a-printed-symbol)
 7. [What ZPL refuses, and why](#7-what-zpl-refuses-and-why)
-8. [TSPL, EPL2, DPL, PPLA and PPLB](#8-tspl-epl2-dpl-ppla-and-pplb)
+8. [TSPL, EPL2, DPL, PPLA, PPLB and CPCL](#8-tspl-epl2-dpl-ppla-pplb-and-cpcl)
 
 ## 1. Which file for which printing
 
@@ -70,7 +70,7 @@ A thermal printer prints whole dots (152, 203, 300, 406 or 600 dpi). A module th
 rounded differently bar by bar and the symbol degrades: an EAN-13 at 100 % (0.330 mm) prints as 3 dots (0.375 mm) at
 203 dpi or 4 dots (0.339 mm) at 300 dpi.
 
-1. **Choose the printer** in *Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB)*: a generic profile at its resolution, or a profile of your own with its
+1. **Choose the printer** in *Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB, CPCL)*: a generic profile at its resolution, or a profile of your own with its
    print width (the printer's specification sheet gives both).
 2. **Choose the module**: the studio offers the whole numbers of dots within the table's range and says the
    X-dimension that prints. If none fits, the nearest is printed and said.
@@ -121,7 +121,7 @@ address is wrong or the printer is on another network.
 
 From the studio, the printer section's **Send to printer** does the same without a file in between: **USB** (Chrome
 or Edge; the browser asks which printer the first time) or **Network (gs1ls)** with `gs1ls serve` running on the same
-computer and the printer's address ([user guide, section 10](user-guide.md#10-printer-zpl-tspl-epl2-dpl-ppla-pplb)),
+computer and the printer's address ([user guide, section 10](user-guide.md#10-printer-zpl-tspl-epl2-dpl-ppla-pplb-cpcl)),
 or, for a portable printer (backlog 8.29), **Bluetooth**, to a Zebra's Bluetooth Low Energy parser service in writes of
 182 bytes (Zebra's Link-OS documentation), or **Serial port**, at the speed chosen, which also reaches a Bluetooth
 printer paired with the computer through its Serial Port Profile. Both are Chromium's (Web Bluetooth, Web Serial); the
@@ -284,10 +284,10 @@ PDF offered instead.
 | A QR code in one encoding mode | Nothing showed a printer honours the mode (Labelary chose its own) |
 | Text left or right of the symbol | The printer's font sets the text's width, which the studio does not know |
 | A label wider than the printer prints | It would be cut |
-| The GS1 Logistic Label | In ZPL and EPL2; in TSPL and DPL for an SSCC alone (their GS1-128 carries nothing else yet); not as a template: print its PDF meanwhile. In EPL2, an element string of no predefined length must end its symbol, and the 2D symbol can only be a Data Matrix with a URI. A6 and A5 are wider than a 4-inch printer prints: a 4 × 6 in label, or a wider printer's profile |
-| A label of one's own | In ZPL, EPL2, TSPL and DPL (not as a template). EPL2, TSPL and DPL refuse what they refuse for a symbol alone (in TSPL: GS1-128, EAN-8, UPC, GS1 DataBar; in DPL: GS1 DataMatrix, GS1-128 but for an SSCC alone, GS1 DataBar). DPL places each record in tenths of a millimetre from the label's bottom left corner, so the printer must know the label's length (it senses the gap) and an edge can land a dot off at 300 dpi; DPL refuses an image, and a pictogram's drawing, which it would print as one (it prints one stored in the printer first, which Labelize does not draw); a pictogram of letters prints in DPL: print its PDF, or another language, meanwhile. A turned barcode or text goes in DPL with its record's rotation (2, 3, 4: 90°, 180°, 270° clockwise), turned about its bottom left corner as the manual's figure 8-1 shows, which Labelize places otherwise (the tests move it for Labelize), not yet seen on a Datamax or Honeywell printer: print a test label turned before a production run; Labelize does not turn DPL's Data Matrix or QR code, so a turned one is refused. In TSPL an image goes as `BITMAP`, whose dots are raw bytes as `GW`'s (a dot whose bit is 0 prints black, as Labelize draws it): send that file unchanged too. A turned barcode or text goes in TSPL with `BARCODE`'s, `TEXT`'s and `DMATRIX`'s rotation, turned about its point of origin as the manual's own example prints it (four symbols from one point, each in its own quarter), which Labelize places otherwise (the tests move it for Labelize), not yet seen on a TSC printer: print a test label turned before a production run; Labelize does not turn `QRCODE`, so a turned QR code is refused in TSPL. A barcode whose bars, or a line, box, image or pictogram's drawing, would run past the label's edge at the printer's dots is refused. An image goes in EPL2 as `GW`, whose dots are raw bytes: send that file to the printer unchanged, as a binary file (not opened and saved in a text editor, nor sent line by line); a dot whose bit is 0 prints black, as Zebra says (Labelize, the emulator of the tests, prints them the other way round, so its tests invert them), not yet seen on an EPL2 printer; if an image prints wrapped or not at all, the printer's Windows mode should be off (`WN`, the guide's default). A turned barcode or text goes in EPL2 with `A`'s and `B`'s rotation, its point of origin turned with it (the guide's figure 2: at 90° the origin is the field's top right corner), which Labelize places otherwise (the tests move it for Labelize), not yet seen on an EPL2 printer: print a test label turned before a production run; a Data Matrix has no rotation in EPL2 (`b`), so one turned is refused there; a QR code is printed upright (ZPL's `^BQ` has no orientation) |
+| The GS1 Logistic Label | In ZPL and EPL2; in TSPL, DPL and CPCL for an SSCC alone (their GS1-128 carries nothing else yet); not as a template: print its PDF meanwhile. In EPL2, an element string of no predefined length must end its symbol, and the 2D symbol can only be a Data Matrix with a URI. A6 and A5 are wider than a 4-inch printer prints: a 4 × 6 in label, or a wider printer's profile |
+| A label of one's own | In ZPL, EPL2, TSPL, DPL and CPCL (not as a template; CPCL upright only). EPL2, TSPL and DPL refuse what they refuse for a symbol alone (in TSPL: GS1-128, EAN-8, UPC, GS1 DataBar; in DPL: GS1 DataMatrix, GS1-128 but for an SSCC alone, GS1 DataBar). DPL places each record in tenths of a millimetre from the label's bottom left corner, so the printer must know the label's length (it senses the gap) and an edge can land a dot off at 300 dpi; DPL refuses an image, and a pictogram's drawing, which it would print as one (it prints one stored in the printer first, which Labelize does not draw); a pictogram of letters prints in DPL: print its PDF, or another language, meanwhile. A turned barcode or text goes in DPL with its record's rotation (2, 3, 4: 90°, 180°, 270° clockwise), turned about its bottom left corner as the manual's figure 8-1 shows, which Labelize places otherwise (the tests move it for Labelize), not yet seen on a Datamax or Honeywell printer: print a test label turned before a production run; Labelize does not turn DPL's Data Matrix or QR code, so a turned one is refused. In TSPL an image goes as `BITMAP`, whose dots are raw bytes as `GW`'s (a dot whose bit is 0 prints black, as Labelize draws it): send that file unchanged too. A turned barcode or text goes in TSPL with `BARCODE`'s, `TEXT`'s and `DMATRIX`'s rotation, turned about its point of origin as the manual's own example prints it (four symbols from one point, each in its own quarter), which Labelize places otherwise (the tests move it for Labelize), not yet seen on a TSC printer: print a test label turned before a production run; Labelize does not turn `QRCODE`, so a turned QR code is refused in TSPL. A barcode whose bars, or a line, box, image or pictogram's drawing, would run past the label's edge at the printer's dots is refused. An image goes in EPL2 as `GW`, whose dots are raw bytes: send that file to the printer unchanged, as a binary file (not opened and saved in a text editor, nor sent line by line); a dot whose bit is 0 prints black, as Zebra says (Labelize, the emulator of the tests, printed them the other way round until its version 1.14.0, which prints them as Zebra says), not yet seen on an EPL2 printer; if an image prints wrapped or not at all, the printer's Windows mode should be off (`WN`, the guide's default). A turned barcode or text goes in EPL2 with `A`'s and `B`'s rotation, its point of origin turned with it (the guide's figure 2: at 90° the origin is the field's top right corner), which Labelize places otherwise (the tests move it for Labelize), not yet seen on an EPL2 printer: print a test label turned before a production run; a Data Matrix has no rotation in EPL2 (`b`), so one turned is refused there; a QR code is printed upright (ZPL's `^BQ` has no orientation) |
 
-## 8. TSPL, EPL2, DPL, PPLA and PPLB
+## 8. TSPL, EPL2, DPL, PPLA, PPLB and CPCL
 
 **Citizen, Honeywell, SATO and Godex printers** (backlog 8.30) take ZPL by their emulation: Citizen's Cross-Emulation,
 Honeywell's ZSim, SATO's SZPL and Godex's GZPL. Their profiles (for example *SATO printer, ZPL by its emulation
@@ -296,11 +296,21 @@ the language by itself, and print the test label and scan it first, as the tests
 the emulation. Their own languages (Fingerprint, SBPL, EZPL) are not written: nothing yet can prove them ([ADR
 0002](adr/0002-printer-output.md)).
 
+**Zebra's portable printers** (ZQ, QLn, RW, ZR; backlog 8.31) speak **CPCL** (`.cpcl`), and ZPL as well when they
+run Link-OS. Their profiles, *Zebra portable printer (CPCL), 203 dpi*, 48, 72 or 104 mm wide (two, three and four
+inches), give a CPCL label session with the printer's own commands, from Zebra's *CPCL Programming Guide for
+Link-OS-Enabled Printers* (P1073699-001): EAN-13, EAN-8, UPC-A, UPC-E, ITF-14 with its bearer bars, GS1-128 for an
+SSCC alone, and the QR code and the Data Matrix with a GS1 Digital Link URI; the studio's text in font 7, lines and
+boxes, and images (`EG`). Labelize 1.14.0 prints them and ZXing reads them back. A GS1 DataMatrix (Labelize refuses
+the guide's FNC1, `_1`), another GS1-128 (the guide's FNC1 in a `128` bar code, the byte 134, Labelize prints as a
+character), GS1 DataBar (`RSS`, not drawn by Labelize) and a turned element are refused: choose a ZPL profile for
+them. Send the file by Bluetooth or a serial port (section 4), and print the test label on the printer first.
+
 Besides ZPL, the studio writes **TSPL/TSPL2** (TSC and most generic thermal printers; `.prn`), **EPL2** (older
 Zebras and printers that emulate it; `.epl`) and **DPL** (Datamax-O'Neil and Honeywell printers; `.dpl`) with the
 printer's own commands (backlog 3.3 and 3.6, 31 October 2026; 3.7, 2 November 2026), and **PPLA** and **PPLB**
 (Argox printers; `.ppla`, `.pplb`; backlog 3.4 and 3.5, 13 November 2026, below). Choose a profile in that language
-under *Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB)* (the Export bar's **Label printer…** opens it): the section's
+under *Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB, CPCL)* (the Export bar's **Label printer…** opens it): the section's
 download button, the test print and the bulk print file then use it.
 
 **How they are checked.** No simulator renders TSPL, EPL2 or DPL the way Labelary renders ZPL from Zebra's firmware.
@@ -310,23 +320,23 @@ Programming Manual* 3.0, Zebra's *EPL Programming Guide* 14245L-003, Datamax's *
 88-2341-01). An emulator is not the printer's firmware: **print the test label on your printer and scan it before a
 production run**. The studio says so beside a TSPL, EPL2 or DPL profile.
 
-| Symbol | ZPL | TSPL | EPL2 | DPL |
-|---|---|---|---|---|
-| EAN-13 | ✓ | ✓ | ✓ | ✓ |
-| EAN-8, UPC-A, UPC-E | ✓ | not yet: Labelize does not draw them | ✓ | ✓ |
-| ITF-14, with bearer bars | ✓ | ✓ | ✓ | ✓ |
-| GS1-128 | ✓, over several symbols too | an SSCC (00) alone (`EAN128`); the rest not yet: Labelize encodes TSPL's `!102` (FNC1) as text | ✓, an element string of no predefined length last only; several symbols too | an SSCC (00) alone; the rest not yet: Labelize does not draw DPL's ways to write FNC1 |
-| GS1 DataBar | ✓ (see section 7) | not yet: Labelize does not draw `RSS` | not yet: Labelize does not draw `R14` | not yet: Labelize does not draw `W1k` |
-| GS1 DataMatrix | ✓ | ✓ | ✗ EPL2's Data Matrix has no FNC1 | ✗ the manual gives DPL's Data Matrix no FNC1 |
-| Data Matrix with a GS1 Digital Link URI | ✓ | ✓ | ✓, without a double quote or a backslash | ✓, square |
-| QR code with a GS1 Digital Link URI | ✓ | ✓ | ✗ Japanese models only (the guide) | ✓, its module in tenths of a millimetre |
-| Text below or above the symbol | `^A0`, its capitals at the label's height | dot fonts 1 to 5, their capitals at the nearest height | fonts 1 to 5, their capitals at the nearest height | fonts 0 to 2, their capitals at the nearest height |
-| Templates with `{{AI}}` | ✓ | — | — | — |
-| Checked with | Labelary | Labelize | Labelize | Labelize |
+| Symbol | ZPL | TSPL | EPL2 | DPL | CPCL |
+|---|---|---|---|---|---|
+| EAN-13 | ✓ | ✓ | ✓ | ✓ | ✓ |
+| EAN-8, UPC-A, UPC-E | ✓ | not yet: Labelize does not draw them | ✓ | ✓ | ✓ |
+| ITF-14, with bearer bars | ✓ | ✓ | ✓ | ✓ | ✓ |
+| GS1-128 | ✓, over several symbols too | an SSCC (00) alone (`EAN128`); the rest not yet: Labelize encodes TSPL's `!102` (FNC1) as text | ✓, an element string of no predefined length last only; several symbols too | an SSCC (00) alone; the rest not yet: Labelize does not draw DPL's ways to write FNC1 | an SSCC (00) alone (`UCCEAN128`); the rest not yet: Labelize prints the guide's FNC1 (the byte 134) as a character |
+| GS1 DataBar | ✓ (see section 7) | not yet: Labelize does not draw `RSS` | not yet: Labelize does not draw `R14` | not yet: Labelize does not draw `W1k` | not yet: Labelize does not draw `RSS` |
+| GS1 DataMatrix | ✓ | ✓ | ✗ EPL2's Data Matrix has no FNC1 | ✗ the manual gives DPL's Data Matrix no FNC1 | not yet: Labelize refuses the guide's FNC1 (`_1`) |
+| Data Matrix with a GS1 Digital Link URI | ✓ | ✓ | ✓, without a double quote or a backslash | ✓, square | ✓, square |
+| QR code with a GS1 Digital Link URI | ✓ | ✓ | ✗ Japanese models only (the guide) | ✓, its module in tenths of a millimetre | ✓ |
+| Text below or above the symbol | `^A0`, its capitals at the label's height | dot fonts 1 to 5, their capitals at the nearest height | fonts 1 to 5, their capitals at the nearest height | fonts 0 to 2, their capitals at the nearest height | font 7 with `SETMAG`, its capitals at the nearest height |
+| Templates with `{{AI}}` | ✓ | — | — | — | — |
+| Checked with | Labelary | Labelize | Labelize | Labelize | Labelize |
 
 What a language cannot print, or what no test has read back, is refused with the reason, never printed wrong; the PDF
-or ZPL print it meanwhile. TSPL, EPL2, DPL, PPLA and PPLB at 203 and 300 dpi are offered as generic profiles; a profile
-of your own takes any language.
+or ZPL print it meanwhile. TSPL, EPL2, DPL, PPLA and PPLB at 203 and 300 dpi, and CPCL at 203 dpi, are offered as generic
+profiles; a profile of your own takes any language.
 
 **DPL counts from the label's bottom.** A DPL record places a field by its bottom left corner, measured from the
 label's bottom left corner in tenths of a millimetre. The studio turns its positions into those, so the printer must

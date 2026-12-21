@@ -22,7 +22,7 @@ export const AREAS = [
   ["Symbols and the label's layout", ["layout", "labelsvg", "bars", "hriplace", "hriFormat", "uritext", "gs1128", "qrmode", "logistic", "design", "designSymbol", "templates", "place", "picture", "imagefile", "resize", "said", "guides", "pyformat"]],
   ["Exports and prepress: SVG, PNG, PDF, EPS, zip", ["render", "prepress", "roundtrip", "testSheet"]],
   ["In bulk: rows, the report, sequences, generation", ["table", "bulk", "report", "sequence", "batch", "sheetAddress"]],
-  ["Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA and PPLB", ["dots", "printer", "zpl", "labelary", "printlangs", "argox", "directPrint", "zplRead", "printSeries", "printLog", "finishedLabel"]],
+  ["Printers: the dot grid, profiles, ZPL, TSPL, EPL2, DPL, PPLA, PPLB and CPCL", ["dots", "printer", "zpl", "labelary", "printlangs", "argox", "cpcl", "directPrint", "zplRead", "printSeries", "printLog", "finishedLabel"]],
   ["RFID, NFC and digital signatures", ["epc", "epcPlus", "epcChoices", "tagMemory", "tagChips", "rfid", "ndef", "sign"]],
   ["The Check Studio: a code read to be checked", ["reading", "faults", "check", "engine-map", "check-group", "check-studio", "camera", "frames", "camera-bench", "wedge", "group", "history", "pictures", "verified", "readings", "checkReport", "reports", "share", "sharing", "estimate", "estimates", "sheetCompare"]],
   ["The work saved on one's own computer and opened again", ["work", "opened", "lastwork", "workCompare", "compareFields", "compare"]],

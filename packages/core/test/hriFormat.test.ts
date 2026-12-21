@@ -141,9 +141,9 @@ describe("the format on the label and in the print files", () => {
 
   const LANGUAGES = Object.keys(PRINTER_LANGUAGES) as PrinterLanguage[];
   it.each(LANGUAGES)("%s writes the text in the format", (language) => {
-    // GS1 DataMatrix in ZPL and TSPL; GS1-128 in EPL2 and PPLB; in DPL and PPLA, whose GS1-128 carries an SSCC alone
+    // GS1 DataMatrix in ZPL and TSPL; GS1-128 in EPL2 and PPLB; in DPL, PPLA and CPCL, whose GS1-128 carries an SSCC alone
     const gs1128: LabelDesign = { ...DESIGN, symbology: "gs1-128", environment: "distribution", spec: specificationFor(5, "gs1-128")!, table: 5 };
-    const sscc = language === "dpl" || language === "ppla";
+    const sscc = language === "dpl" || language === "ppla" || language === "cpcl";
     const design: LabelDesign = { ...(language === "zpl" || language === "tspl" ? DESIGN : gs1128), hriFormat: TITLE };
     const data = engine.parse(sscc ? "(00)106141411234567897" : DATA) as Identified;
     const file = textFile(printFileFor(language, labelFor(data, design, font), design, 203));

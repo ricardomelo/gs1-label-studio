@@ -153,6 +153,35 @@ printer must know the label's length (it senses the gap), as rows depend on it. 
 The file: `<STX>L`, `m` (metric), `D11` (each dot once), `z`, the records, `Q0001`, `E`, each ending CR. System-level
 commands (label length, sensor, speed, heat) are not sent: the printer keeps its configuration.
 
+## CPCL: commands chosen and what Labelize showed (backlog 8.31, 21 December 2026)
+
+Reference: Zebra's *CPCL Programming Guide for Link-OS-Enabled Printers*, P1073699-001 Rev. A (2014), public on
+zebra.com (the older *CPCL Programming Manual*, PROMAN-CPCL Rev. Y, 2011, has no Data Matrix). `packages/core/src/cpcl.ts`;
+`packages/core/test/cpcl.test.ts`. CPCL is the language of Zebra's portable printers (ZQ, QLn, RW, ZR), which print at
+**203 dpi**: the file is made for 203 dpi only, and the profiles are Zebra's portable printers 48, 72 and 104 mm wide
+(two, three and four inches). Rendered by Labelize 1.14.0 at 8 dots a millimetre and read back by ZXing; mock-up A of
+two in the printer's section (a note under the profile; B left the refusals alone to say it). Link-OS portable printers
+take ZPL as well, so every refusal names ZPL.
+
+| Symbol | Command | Notes |
+|---|---|---|
+| EAN-13, EAN-8, UPC-A, UPC-E | `BARCODE EAN13`, `EAN8`, `UPCA`, `UPCE` | 12, 7, 12 and 7 digits (UPC-E: the number system and six); the printer adds the check digit (UPC-A: replaces the twelfth with it, the same). `BARCODE-TEXT` is off, so the printer prints no digits: the studio's are a line centred below the guard bars, which the printer draws longer (Labelize: 12 dots; the line is 5X + X below the others). Each from its x, y, its first bar to the dot. |
+| ITF-14 | `BARCODE I2OF5` | Its 14 digits (`I2OF5` adds no check digit), ratio 3 (3.0:1, the guide's table), the narrow bar in dots; its bearer frame or bars with `BOX`, the studio's digits below. Read back with either bearer, the bearer's edge and thickness to the dot. |
+| GS1-128 of an SSCC alone | `BARCODE UCCEAN128` | The SSCC's 20 digits, as TSPL's `EAN128`: Labelize draws `UCCEAN128` as ZPL's UCC case mode (FNC1, the first 19 digits and their check digit). The guide encodes FNC1 in a `128` bar code as the byte 134, which Labelize prints as a character, so any other GS1-128 (and one over several symbols) is refused. |
+| Data Matrix with a URI | `BARCODE DATAMATRIX` … `ENDDATAMATRIX` | `H` the module in dots, `S 200`, `C` and `R` the symbol's columns and rows (square only: Labelize draws no rectangular one); the data on its own line, the escape character `_` doubled. Labelize sizes `H` by the dots a millimetre over the header's resolution, the same at 203 dpi. |
+| QR code with a URI | `BARCODE QR` … `ENDQR` | Model 2, `U` the module in dots; the data line the error correction level, `A` (automatic input), a comma and the data. Labelize draws it from x, y without a quiet zone. One encoding mode for the whole data is refused. |
+| **GS1 DataMatrix** | — | The guide's FNC1 is the escape `_1`; Labelize 1.14.0 refuses it ("unsupported CPCL DATAMATRIX escape"), so it is refused until a printer or an emulator proves it. |
+| **GS1 QR Code** | — | The guide gives no FNC1 for `QR`. |
+| **GS1 DataBar** | — | `BARCODE RSS` is not drawn by Labelize ("unsupported CPCL barcode type RSS"): not offered yet. |
+| Text | `SETMAG {m} {m}`, `TEXT 7 0` | Font 7 (Warwick) size 0, a cell 24 dots high, its multiplier with `SETMAG` (the guide's table: font 7 size 0 is `1 1`), reset with `SETMAG 0 0` before `PRINT` as the printer keeps it between labels. Labelize draws its capitals 13 dots high at multiplier 1 (26 and 39 at 2 and 3), their top 3, 7 and 10 dots below `TEXT`'s y, and 10 dots a character; a line is taken as 12 dots a character, so that it keeps within its width on either. Each line's capitals at its corner within a dot, as high as the nearest multiplier makes them, or the largest that keeps the line within the width the page gives it. |
+| A label of one's own (backlog 4.2) | the symbol alone's, `TEXT`, `BOX`, `EG` | As in TSPL: each barcode with the commands of the symbol alone, where the page's layout puts it; each line and box with `BOX` (its far corner exclusive and its outline inside, as Labelize draws it; a line or filled box with an outline half its narrower side or more, so filled), each to the dot; each image with `EG` (expanded graphics: its width in bytes, its height, its corner, its dots in hexadecimal, a 1 a black dot as the guide and Labelize have it), every dot as the page puts it. A turned barcode or text is refused: CPCL's `VBARCODE` and `TEXT90` to `TEXT270` are not yet tested. |
+| The GS1 Logistic Label (backlog 4.1) | as a label of one's own | For an SSCC alone, as TSPL and DPL (`logisticPage`); read back with a Data Matrix beside it. |
+
+The file: `! 0 200 200 {height} {copies}` (no offset; the guide's resolution, any value but 100 meaning the printer's
+full one; the label's height in dots), `PAGE-WIDTH`, the commands, `SETMAG 0 0`, `PRINT`, each line ending CR LF.
+The printer keeps its media settings (gap or bar, `FORM` is not sent). Not yet seen on a Zebra portable printer: the
+owner's first print, by Bluetooth or a serial port (backlog 8.29), is the test.
+
 ## References and verification
 
 - ZPL: Zebra's *ZPL II, ZBI 2, Set-Get-Do, Mirror, WML Programming Guide*, P1134473-11EN Rev A
@@ -166,7 +195,7 @@ commands (label length, sensor, speed, heat) are not sent: the printer keeps its
   the guide's rule.
 - No physical printer is available for now. ZPL is checked with **Labelary** (labelary.com), which renders what
   Zebra firmware prints; emulations by other brands are proven only on their own hardware.
-- TSPL, EPL2 and DPL are checked with **Labelize** (github.com/GOODBOY008/labelize), an open-source emulator. It is young (version 1.10.0, October 2026; 1.14.0, 13 December 2026, since 21 December 2026, when every TSPL, EPL2, DPL, PPLA and PPLB test ran again: three tests needed Labelize's new ways — `GW` now as Zebra prints it, `W1c`'s module at 12 dots a millimetre, UPC-E's guard bars a dot longer — and none a change to a writer) and an approximation of the firmware, which it says itself;
+- TSPL, EPL2, DPL and CPCL are checked with **Labelize** (github.com/GOODBOY008/labelize), an open-source emulator. It is young (version 1.10.0, October 2026; 1.14.0, 13 December 2026, since 21 December 2026, when every TSPL, EPL2, DPL, PPLA and PPLB test ran again: three tests needed Labelize's new ways — `GW` now as Zebra prints it, `W1c`'s module at 12 dots a millimetre, UPC-E's guard bars a dot longer — and none a change to a writer) and an approximation of the firmware, which it says itself;
   where it and the manual disagree the symbol is refused, and a print from a physical printer always outranks it.
 - PPLA and PPLB have no simulator known. Argox's programmer's manual (49.20002.001, December 2000) gives PPLA as
   compatible with DPL and PPLB with EPL2, with the same syntax for every command the studio writes: their files are
@@ -195,7 +224,8 @@ writers untested, which this ADR forbids):
    what the tests print, so the test label is printed and scanned first. A symbol an emulation prints wrongly is the
    open point below.
 3. **CPCL next** (backlog 8.31): Labelize 1.14.0 renders it, Data Matrix included, so a writer can be proved as TSPL's
-   was, from Zebra's CPCL programming guide; Labelize is upgraded from 1.10.0 for it, every test run again.
+   was, from Zebra's CPCL programming guide; Labelize is upgraded from 1.10.0 for it, every test run again. Done the
+   same day: the CPCL section above.
 
 ## Order of work
 

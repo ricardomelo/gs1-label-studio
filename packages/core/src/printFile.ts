@@ -1,3 +1,4 @@
+import { cpclLabel, cpclTestLabel } from "./cpcl.ts";
 import { pplaLabel, pplaTestLabel, pplbLabel, pplbTestLabel } from "./argox.ts";
 import { dplLabel, dplTestLabel } from "./dpl.ts";
 import { eplLabel, eplTestLabel } from "./epl.ts";
@@ -10,9 +11,10 @@ import { zplLabel, zplTestLabel } from "./zpl.ts";
  * The printer languages the studio writes (ADR 0002), each with the printer's own commands, and how each is checked:
  * ZPL through Labelary, which renders what Zebra firmware prints; TSPL, EPL2 and DPL through Labelize, an open-source
  * emulator; Argox's PPLA and PPLB with the DPL and EPL2 commands Argox's manual gives alike, through Labelize as DPL and
- * EPL2 (argox.ts) — none yet on a physical printer (backlog 3.9).
+ * EPL2 (argox.ts); CPCL, Zebra's portable printers' language, through Labelize (backlog 8.31) — none yet on a physical
+ * printer (backlog 3.9).
  */
-export type PrinterLanguage = "zpl" | "tspl" | "epl2" | "dpl" | "ppla" | "pplb";
+export type PrinterLanguage = "zpl" | "tspl" | "epl2" | "dpl" | "ppla" | "pplb" | "cpcl";
 
 export interface PrinterLanguageInfo {
   id: PrinterLanguage;
@@ -36,6 +38,7 @@ export const PRINTER_LANGUAGES: Record<PrinterLanguage, PrinterLanguageInfo> = {
   dpl: { id: "dpl", name: "DPL", extension: "dpl", printers: "Datamax-O'Neil and Honeywell printers that speak DPL", checkedWith: "Labelize", templates: false },
   ppla: { id: "ppla", name: "PPLA", extension: "ppla", printers: "Argox printers set to PPLA (Datamax-compatible)", checkedWith: "Labelize", templates: false, as: "dpl" },
   pplb: { id: "pplb", name: "PPLB", extension: "pplb", printers: "Argox printers set to PPLB (Eltron-compatible)", checkedWith: "Labelize", templates: false, as: "epl2" },
+  cpcl: { id: "cpcl", name: "CPCL", extension: "cpcl", printers: "Zebra's portable printers (ZQ, QLn, RW, ZR)", checkedWith: "Labelize", templates: false },
 };
 
 /** One label with one symbol in the printer's language, ready to print. */
@@ -53,6 +56,8 @@ export function printLabel(language: PrinterLanguage, symbology: SymbologyId, da
       return pplaLabel(symbology, data, options);
     case "pplb":
       return pplbLabel(symbology, data, options);
+    case "cpcl":
+      return cpclLabel(symbology, data, options);
   }
 }
 
@@ -71,5 +76,7 @@ export function printTestLabel(language: PrinterLanguage, symbology: SymbologyId
       return pplaTestLabel(symbology, data, options, notes);
     case "pplb":
       return pplbTestLabel(symbology, data, options, notes);
+    case "cpcl":
+      return cpclTestLabel(symbology, data, options, notes);
   }
 }

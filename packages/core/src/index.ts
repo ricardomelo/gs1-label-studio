@@ -30,6 +30,7 @@ export {
   type ZplTemplate,
 } from "./zpl.ts";
 export { HRI_TEXT_MM, hriTextDots, joinPrintFiles, printFileBytes, PrinterUnsupportedError, type PrintFile, type PrintLabelOptions, type PrintPage, type PrintSymbolOptions } from "./printers.ts";
+export { CPCL_DPI, cpclLabel, cpclPage, cpclTestLabel, CpclUnsupportedError } from "./cpcl.ts";
 export { tsplLabel, tsplPage, tsplTestLabel, TsplUnsupportedError } from "./tspl.ts";
 export { dplLabel, dplPage, dplTestLabel, DplUnsupportedError } from "./dpl.ts";
 export { pplaLabel, pplaPage, pplaTestLabel, PplaUnsupportedError, pplbLabel, pplbLogisticLabel, pplbPage, pplbTestLabel, PplbUnsupportedError } from "./argox.ts";

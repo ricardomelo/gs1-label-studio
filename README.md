@@ -148,7 +148,7 @@ its data titles also in a second language. **Save** keeps the work as a file to 
 ### 6. Files for artwork, print files for label printers
 
 <p align="center">
-  <img src="docs/images/guide/printer.png" alt="Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB): a printer profile, the module in whole dots within the table's range, a test print" width="560">
+  <img src="docs/images/guide/printer.png" alt="Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB, CPCL): a printer profile, the module in whole dots within the table's range, a test print" width="560">
 </p>
 
 **SVG, PNG, PDF and EPS** at real size for artwork, in process black, with a bar width reduction for the press and crop marks if asked;
@@ -1224,7 +1224,12 @@ before its screen:
   test label on the emulation first; CPCL, which Labelize 1.14.0 now renders, is 8.31.*
 - 8.31 CPCL for Zebra's portable printers (M; from 8.30's assessment): a writer from Zebra's CPCL programming guide,
   proved by Labelize 1.14.0 (upgraded from 1.10.0, every test run again) and read back by ZXing; with 8.29's Bluetooth
-  and serial ways, the portable printers' own language.
+  and serial ways, the portable printers' own language. — *done 21 December 2026 (ADR 0002, "CPCL"; mock-up A of two): profiles
+  *Zebra portable printer (CPCL)* at 203 dpi, 48, 72 and 104 mm wide; EAN, UPC, ITF-14, GS1-128 for an SSCC, the
+  Digital Link QR code and Data Matrix, text, lines, boxes and images, read back from Labelize 1.14.0; a GS1 DataMatrix
+  (Labelize refuses the guide's `_1`), another GS1-128, GS1 DataBar and turned elements refused, ZPL named. Labelize
+  1.14.0: every test run again, three following its new ways, no writer changed. A first print on a ZQ printer is
+  the owner's test.*
 
 Left for later by the owner: 17 (non-Latin scripts) and 5's verifier export once a sample comes. Not to do: 2
 (operator mode), 3 (conditional printing), 4 (calculated fields), 11 (restricted circulation numbers), 18 (composite

@@ -5,6 +5,7 @@ import type { PrintFile, PrintPage } from "./printers.ts";
 import { dplPage } from "./dpl.ts";
 import { eplPage } from "./epl.ts";
 import { tsplPage } from "./tspl.ts";
+import { cpclPage } from "./cpcl.ts";
 import { pplaPage, pplbPage } from "./argox.ts";
 import { zplPage } from "./zpl.ts";
 import type { PrinterLanguage } from "./printFile.ts";
@@ -73,6 +74,7 @@ export function finishedPrintFile(bitmap: Bitmap, dpi: number, language: Printer
   if (language === "dpl") return dplPage(page);
   if (language === "ppla") return pplaPage(page);
   if (language === "pplb") return pplbPage(page);
+  if (language === "cpcl") return cpclPage(page);
   return zplPage(page);
 }
 

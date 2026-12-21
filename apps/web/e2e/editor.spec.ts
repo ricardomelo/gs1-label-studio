@@ -2023,11 +2023,35 @@ test("printer languages: a DPL profile writes a label format in tenths of a mill
   await expect(page.locator(".error.small")).toContainText("DPL's Data Matrix (W1c) has no FNC1 in the manual");
 });
 
+// Backlog 8.31 (ADR 0002): CPCL for Zebra's portable printers, a profile 48, 72 or 104 mm wide at 203 dpi
+test("printer languages: a CPCL profile writes a label session for Zebra's portable printers, and refuses a GS1 DataMatrix", async ({ page }) => {
+  await on(page, "export");
+  await openPrinter(page);
+  await page.selectOption("#prn-profile", "cpcl-203-4in");
+  await expect(page.locator("details.printer .hint.error")).toContainText("CPCL files are checked in Labelize, an emulator, not yet on a CPCL printer");
+  await expect(page.locator("details.printer")).toContainText("Zebra's Link-OS portable printers take ZPL as well");
+  const [cpcl] = await Promise.all([page.waitForEvent("download"), (await printFile(page, "CPCL (203 dpi)")).click()]);
+  expect(cpcl.suggestedFilename()).toBe("dl-qrcode_01_09506000134376_10_B42.cpcl");
+  const text = readFileSync((await cpcl.path())!, "latin1");
+  expect(text).toMatch(/^! 0 200 200 \d+ 1\r\nPAGE-WIDTH \d+\r\n/);
+  expect(text).toMatch(/\r\nB QR \d+ \d+ M 2 U \d+\r\nMA,https:\/\/id\.gs1\.org\/01\/09506000134376\/10\/B42\?17=271231\r\nENDQR\r\n/);
+  expect(text.endsWith("\r\nSETMAG 0 0\r\nPRINT\r\n")).toBe(true);
+  // A GS1 DataMatrix: the guide's FNC1 (_1) is refused by Labelize, so no test has read it back: refused, ZPL named
+  await on(page, "scan");
+  await page.getByRole("button", { name: "Choose a symbol yourself" }).click();
+  await on(page, "label");
+  await (await option(page, "#opt-symbol")).selectOption("gs1-datamatrix");
+  await on(page, "export");
+  await (await printFile(page, "CPCL (203 dpi)")).click();
+  await expect(page.locator(".error.small")).toContainText("CPCL's GS1 DataMatrix is not offered yet");
+  await expect(page.locator(".error.small")).toContainText("choose a ZPL printer profile");
+});
+
 // Backlog 3.4 and 3.5 (ADR 0002): Argox's PPLA and PPLB, written with the DPL and EPL2 commands Argox's manual gives alike
 test("printer languages: PPLA and PPLB profiles write DPL's and EPL2's commands, say so, and refuse what Argox's manual lacks", async ({ page }) => {
   await on(page, "export");
   await openPrinter(page);
-  await expect(page.locator("details.printer summary")).toHaveText("Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB)");
+  await expect(page.locator("details.printer summary")).toHaveText("Printer (ZPL, TSPL, EPL2, DPL, PPLA, PPLB, CPCL)");
   // The example's QR code: PPLA has none
   await page.selectOption("#prn-profile", "ppla-203");
   await expect(page.locator("details.printer .hint.error")).toContainText("PPLA files are written with the DPL commands Argox's manual gives alike, and checked in Labelize as DPL");

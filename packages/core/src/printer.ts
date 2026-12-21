@@ -28,7 +28,8 @@ export function languageOf(profile: Pick<PrinterProfile, "language">): PrinterLa
 
 /**
  * A profile for any printer of each language at its common resolutions, four inches wide (104 mm), as most label
- * printers are: ZPL at 152 to 600 dpi, TSPL, EPL2, DPL, PPLA and PPLB at 203 and 300 dpi (EPL2's fonts are defined for
+ * printers are: ZPL at 152 to 600 dpi, TSPL, EPL2, DPL, PPLA and PPLB at 203 and 300 dpi, CPCL at 203 dpi two, three and
+ * four inches wide (EPL2's fonts are defined for
  * those two, and Argox's printers have those two: OS-214 and X-1000+ at 203 dpi, OS-314 and X-3000+ at 300 dpi).
  */
 export const GENERIC_PROFILES: readonly PrinterProfile[] = [
@@ -36,6 +37,11 @@ export const GENERIC_PROFILES: readonly PrinterProfile[] = [
   ...(["tspl", "epl2", "dpl", "ppla", "pplb"] as const).flatMap((language) => [203, 300].map((dpi) => ({
     id: `${language}-${dpi}`, name: `Any ${PRINTER_LANGUAGES[language].name} printer, ${dpi} dpi, 104 mm`, dpi, widthMm: 104, language,
   }))),
+  // Zebra's portable printers (backlog 8.31): 203 dpi, printing 48, 72 or 104 mm wide (two, three and four inches:
+  // ZQ310 and ZQ320, ZQ510 and ZQ610, ZQ520, ZQ620 and ZQ630)
+  ...([[2, 48], [3, 72], [4, 104]] as const).map(([inches, widthMm]) => ({
+    id: `cpcl-203-${inches}in`, name: `Zebra portable printer (CPCL), 203 dpi, ${widthMm} mm`, dpi: 203, widthMm, language: "cpcl" as const,
+  })),
 ];
 
 /**
@@ -54,7 +60,7 @@ export const EMULATION_PROFILES: readonly PrinterProfile[] = ([
 /** What is wrong with a profile the person described, or null. */
 export function profileProblem(profile: Pick<PrinterProfile, "name" | "dpi" | "widthMm" | "language">): string | null {
   if (!profile.name.trim()) return "A profile needs a name.";
-  if (profile.language !== undefined && !(profile.language in PRINTER_LANGUAGES)) return "The printer's language is ZPL, TSPL, EPL2, DPL, PPLA or PPLB.";
+  if (profile.language !== undefined && !(profile.language in PRINTER_LANGUAGES)) return "The printer's language is ZPL, TSPL, EPL2, DPL, PPLA, PPLB or CPCL.";
   if (!Number.isFinite(profile.dpi) || profile.dpi < 100 || profile.dpi > 1200) return "The resolution is from 100 to 1200 dpi.";
   if (!Number.isFinite(profile.widthMm) || profile.widthMm < 10 || profile.widthMm > 500) return "The print width is from 10 to 500 mm.";
   return null;
