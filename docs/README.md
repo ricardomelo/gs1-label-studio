@@ -38,6 +38,7 @@ being tested: <https://ricardomelo.github.io/gs1-label-studio/develop/>.
 | [Conformance](conformance.md) | each standard section by section — GS1 General Specifications, the Syntax Engine and GS1 Digital Link, the ISO/IEC symbologies, EPC and NFC, digital signatures, ZPL, TSPL, EPL2 and DPL — with what is done, what is not, and the evidence |
 | [Third-party software, data and licences](third-party.md) | what the studio is made of besides its own code, each licence, and why nothing restricts commercial use |
 | [Audit of the editor's options](options-audit.md) | every option of the editor on 13 November 2026 (before the screens were reworked) beside today's, found, moved or gone, and a barcode of a label of one's own against the symbol alone (backlog 8.4) |
+| [Backlog](backlog.md) | every item of the work by phase: what was asked, how it was done, where it stands (moved from the README on 26 December 2026) |
 | [History](history.md) | how the project grew, session by session, with the decisions on the way |
 | [Changelog](../CHANGELOG.md) | every change, release by release |
 | [Release process](release-process.md) | the two branches and the two sites (main at the root, develop under `/develop/`), making a release step by step, a fix that cannot wait, `gs1ls`'s archive |

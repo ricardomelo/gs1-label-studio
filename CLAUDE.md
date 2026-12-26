@@ -1,8 +1,8 @@
 # Working on this repository with Claude Code
 
 GS1 Label Studio: GS1 barcodes and labels generated in the browser, exported for artwork and for label printers.
-Read the maintainer's handover first, then `README.md` (backlog) and `docs/adr/`. The handover, the maintainer's
-time sheet and reference manuals live in the maintainer's Google Drive, folder `ClaudeAI/gs1-label-studio` (find it
+Read the maintainer's handover first, then `docs/backlog.md` (the backlog; in the README until 26 December 2026) and
+`docs/adr/`. The handover, the maintainer's time sheet and reference manuals live in the maintainer's Google Drive, folder `ClaudeAI/gs1-label-studio` (find it
 with the Drive search tool); update the handover at the end of each session, newest first. Nothing private goes into
 this public repository.
 
