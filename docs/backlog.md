@@ -7,6 +7,8 @@ owner). Each item done names its decision records ([ADR](adr/)), and its feature
 
 ## Contents
 
+- [Status at a glance](#status-at-a-glance)
+- [Where it stands](#where-it-stands)
 - [Phase 0 — setting up](#phase-0--setting-up)
 - [Phase 1 — one code, right by construction](#phase-1--one-code-right-by-construction)
 - [Phase 2 — in bulk](#phase-2--in-bulk)
@@ -16,6 +18,117 @@ owner). Each item done names its decision records ([ADR](adr/)), and its feature
 - [Phase 6 — the owner's review of 11 November 2026](#phase-6--the-owners-review-of-11-november-2026)
 - [Phase 7 — a family of studios](#phase-7--a-family-of-studios)
 - [Phase 8 — the owner's review of 23 November 2026](#phase-8--the-owners-review-of-23-november-2026)
+
+## Status at a glance
+
+As of 26 December 2026, of the 89 items (90 numbers: 3.4 and 3.5 are one item): 86 done; 1 waits on the owner; 1 left
+as it is; 1 assessed, nothing to change. What each done item delivered is in the item's own note below, and its
+features and their tests in [features.md](features.md).
+
+| Item | What | Status | Note |
+|---|---|---|---|
+| 0.1 | Repository, CI, publication on GitHub Pages | Done |  |
+| 0.2 | Development indicators from the first day | Done |  |
+| 0.3 | Walking skeleton | Done |  |
+| 0.4 | Release process, as in the resolver's project | Done |  |
+| 0.5 | Documentation by reader, as in the resolver's project | Done |  |
+| 0.6 | Following the GS1 Barcode Syntax Engine's releases | Done |  |
+| 1.1 | Input: paste anything, checked by the Syntax Engine | Done |  |
+| 1.2 | Guided choice of the symbol | Done |  |
+| 1.3 | Every GS1 symbology | Done | composite components not to do (review item 18); DotCode in 6.8 |
+| 1.4 | Layout and human readable text as the General Specifications place them | Done |  |
+| 1.5 | Exports for artwork | Done |  |
+| 1.6 | Preview at real size with a ruler and a scan test | Done |  |
+| 1.7 | Offline | Done |  |
+| 1.8 | EPC for RFID and NFC | Done |  |
+| 1.9 | Data attributes in the GS1 Digital Link URI, with the resolver's decimal families | Done |  |
+| 1.10 | The editor, corrected | Done |  |
+| 1.11 | Every identifier and qualifier | Done |  |
+| 1.12 | Several keys in one symbol | Done |  |
+| 1.13 | GS1-128 over several symbols | Done |  |
+| 1.14 | QR Code's encoding modes | Done |  |
+| 1.15 | Qualifiers and data attributes in one block | Done |  |
+| 1.16 | The human readable text placed and sized as the General Specifications allow | Done |  |
+| 1.17 | A GS1 Digital Link URI with parameters of its own | Done |  |
+| 1.18 | Verifiable credentials and digital signatures as GS1 defines them | Done |  |
+| 1.19 | Writing NFC tags | Done |  |
+| 1.20 | Brazilian Portuguese and Spanish | Done |  |
+| 1.21 | Phones and tablets | Done |  |
+| 2.1 | CSV, Excel and pasted rows | Done |  |
+| 2.2 | Validation report | Done |  |
+| 2.3 | Generated sequences | Done |  |
+| 2.4 | Bulk outputs | Done |  |
+| 2.5 | Web Workers with progress and cancel | Done |  |
+| 3.1 | Printer profiles | Done |  |
+| 3.2 | ZPL II with the printer's commands and templates with placeholders | Done |  |
+| 3.3 | TSPL/TSPL2 | Done |  |
+| 3.4, 3.5 | PPLB and PPLA (Argox) | Done |  |
+| 3.6 | EPL2 | Done |  |
+| 3.7 | DPL | Done |  |
+| 3.8 | Direct printing | Done | a first print on a physical printer is the owner's (3.9) |
+| 3.9 | Compatibility matrix from tests on physical printers | Waits on the owner | needs physical printers |
+| 4.1 | Templates: the GS1 Logistic Label | Done | product and healthcare templates came with 6.5 and 8.28 |
+| 4.2 | Designer: a label of one's own | Done |  |
+| 4.3 | The work saved and opened again | Done |  |
+| 5.1 | CLI and HTTP API from the same core | Done |  |
+| 6.1 | The version in the header, and new versions found by themselves | Done |  |
+| 6.2 | The name on the installed app's opening screen | Done |  |
+| 6.3 | A usability study by device, as mock-ups first | Done |  |
+| 6.4 | A tour of the studio | Done |  |
+| 6.5 | Labels by segment | Done |  |
+| 6.6 | A barcode on a label of one's own with the options of the symbol alone | Done |  |
+| 6.7 | EPC+ and EPC++ | Done |  |
+| 6.8 | GS1 DotCode | Left as it is | the owner, 11 November: no independent decoder reads DotCode back |
+| 6.9 | The Delete key removes the chosen element of a label of one's own | Done |  |
+| 6.10 | An assistant for first-time users | Done |  |
+| 6.11 | The human readable text's format, chosen | Done |  |
+| 6.12 | A destination of its own for RFID | Done |  |
+| 6.13 | More pictograms | Done |  |
+| 7.1 | A family of studios | Done |  |
+| 8.1 | Getting back in the installed app | Done |  |
+| 8.2 | Each studio starts where its people start | Done |  |
+| 8.3 | The symbols recommended in the Label Studio | Done |  |
+| 8.4 | Every symbol option on a label of one's own, and an audit of options | Done |  |
+| 8.5 | Checking printed symbols with the owner's printers and verifier | Done | the printer and verifier tests are the owner's |
+| 8.6 | The Check Studio's Share as a PDF report | Done |  |
+| 8.7 | Several codes of one item, easier to find | Done |  |
+| 8.8 | The reading's source | Assessed, nothing to change | not reproduced |
+| 8.9 | A faster and more tolerant camera reader | Done |  |
+| 8.10 | *RFID* instead of *Tag* | Done |  |
+| 8.11 | Verified by GS1 | Done |  |
+| 8.12 | Pictures in the history and the report | Done |  |
+| 8.13 | The RFID Studio by kind of tag | Done |  |
+| 8.14 | The EPC's scheme chosen | Done |  |
+| 8.15 | The EPC shown in blocks | Done |  |
+| 8.16 | A GS1 Digital Link URI as non-HRI text | Done |  |
+| 8.17 | The workflows' actions on Node 24 | Done |  |
+| 8.18 | Example and Clear | Done |  |
+| 8.19 | The verifier's results compared with the test sheet | Done |  |
+| 8.20 | Checking the barcodes of a ZPL file already in use | Done |  |
+| 8.21 | Copies and SSCCs in series on direct printing | Done |  |
+| 8.22 | Alphanumeric and hexadecimal serials, with prefix, suffix and step | Done |  |
+| 8.23 | A local print log | Done |  |
+| 8.24 | Two labels or two versions of a work compared | Done |  |
+| 8.25 | A finished label's PDF or image turned into the printer's file and sent | Done |  |
+| 8.26 | An online spreadsheet as the bulk source | Done |  |
+| 8.27 | Patient wristbands | Done |  |
+| 8.28 | More templates by segment | Done |  |
+| 8.29 | Portable printers by Bluetooth or Web Serial | Done | a first print on a portable printer is the owner's |
+| 8.30 | More printer languages | Done |  |
+| 8.31 | CPCL for Zebra's portable printers | Done | a first print on a portable printer is the owner's |
+
+The market review of 20 December 2026 (items 1 to 20) became 8.19 to 8.31, but for these, which have no item of
+their own:
+
+| Review item | What | Status |
+|---|---|---|
+| 5 | A verifier's own export compared | Waits on the owner: a sample export (the sheet's CSV is done as 8.19) |
+| 17 | Non-Latin scripts | Left for later by the owner |
+| 2, 3, 4 | Operator mode, conditional printing, calculated fields | Not to do (the owner) |
+| 11 | Restricted circulation numbers | Not to do (the owner) |
+| 18 | Composite components | Not to do (the owner) |
+| 19 | HIBC and IFA | Not to do (the owner) |
+| 20 | The Verified by GS1 API | Not to do (the owner; 8.11 links to Verified by GS1) |
 
 ## Where it stands
 
