@@ -36,31 +36,273 @@ source.
   wrong.
 - **Proved, not assumed.** Every symbol an export makes is read back by an independent decoder (ZXing) in the tests —
   its symbology identifier and its data —; PDFs are drawn by poppler, EPS by Ghostscript, ZPL printed by Labelary.
-  More than 1,100 automated tests, each feature naming the tests that prove it ([features](docs/features.md)).
+  About 3,200 automated tests, each feature naming the tests that prove it ([features](docs/features.md)).
 - **For artwork and for printers.** SVG, PNG, PDF and EPS at real size, process black, bar width reduction; ZPL II,
-  TSPL, EPL2 and DPL with the printer's own barcode commands (not pictures), templates with placeholders for systems,
-  printer profiles in whole dots.
+  TSPL, EPL2, DPL, PPLA, PPLB and CPCL with the printer's own barcode commands (not pictures), templates with
+  placeholders for systems, printer profiles in whole dots, and the label sent straight to the printer by USB,
+  Bluetooth, a serial port or the network.
 - **A label of your own.** Barcodes, text with fields from the data, lines, boxes and images placed freely, turned and
   resized, with a grid and rulers; or the GS1 Logistic Label laid out as section 6.6 asks. The work is saved as a file
   and opened again, and the last one is kept in the browser.
 - **Thousands at once.** Rows from Excel, CSV or a paste, each checked, fixed in place or skipped; serial numbers and
   SSCCs made for you; a file a row, one PDF, laser label sheets, one ZPL file and a CSV of what was made.
-- **Beyond the barcode.** The GS1 Logistic Label, the EPC for RFID and NFC tags, NFC tags written from a phone, GS1
-  digital signatures and verifiable credentials.
+- **Beyond the barcode.** The Check Studio, which says whether a code scanned, photographed or pasted is right; the
+  GS1 Logistic Label and templates by segment; the RFID Studio and NFC tags written from a phone; GS1 digital
+  signatures and verifiable credentials; `gs1ls`, the same studio from the command line.
 - **Private, offline, anywhere.** Everything runs in the page: no server, no account, no upload. After the first visit
   it works without a connection, and installs as an application.
 
-> **Status (21 November 2026):** release 1.0.0, published at <https://ricardomelo.github.io/gs1-label-studio/>; the
+> **Status (December 2026):** release 1.17.0, published at <https://ricardomelo.github.io/gs1-label-studio/>; the
 > next version, still being tested, at <https://ricardomelo.github.io/gs1-label-studio/develop/>
-> ([releases](https://github.com/ricardomelo/gs1-label-studio/releases), [release process](docs/release-process.md)).
-> One code (phase 1), in bulk (phase 2), the labels (phase 4: the GS1 Logistic Label, the designer, the saved work),
-> the Check Studio, the RFID Studio and `gs1ls` are done; of the printers (phase 3), ZPL, TSPL, EPL2, DPL, PPLA and
-> PPLB are done, and direct printing and tests on physical printers are still to come. The [backlog](#backlog) says
-> what is done and what comes next.
+> ([releases](https://github.com/ricardomelo/gs1-label-studio/releases), [changelog](CHANGELOG.md),
+> [release process](docs/release-process.md)). Every phase of the [backlog](#backlog) is done but for what waits on
+> printers and samples: tests on physical printers (3.9), composite components and non-Latin scripts.
 
 > **Community software.** GS1 Label Studio is maintained by its community, not by GS1 or any GS1 Member Organisation;
 > GS1 is a registered trademark of GS1 AISBL. It is provided "as is", without warranties or conditions of any kind
 > (Apache License 2.0, sections 7 and 8): check a printed symbol before a production run.
+
+## Everything it does
+
+Every feature, as a tree: from the data you start with to the label in your hand. Open a branch to see its features;
+each branch links to the manual's steps and to [features.md](docs/features.md), which names the tests that prove each
+feature.
+
+```mermaid
+flowchart TB
+  subgraph make["Make a code and its label"]
+    direction LR
+    A["1 The data"] --> B["2 The symbol"] --> C["3 Symbols and layout"] --> D["4 Seeing it"] --> E["5 Labels"]
+  end
+  subgraph out["Take it out"]
+    direction LR
+    F["6 Files for artwork"] ~~~ G["7 Label printers"] ~~~ H["8 In bulk"]
+  end
+  subgraph around["Around it"]
+    direction LR
+    I["9 Check Studio"] ~~~ J["10 RFID and NFC"] ~~~ K["11 Signatures"] ~~~ L["12 gs1ls"] ~~~ M["13 The application"] ~~~ N["14 Proof"]
+  end
+  make --> out
+  out ~~~ around
+```
+
+<details>
+<summary><b>1. The data</b> — say what the code identifies, or paste what you have; GS1's own engine checks it</summary>
+
+- **Paste anything**: a GTIN, an element string with or without brackets, a GS1 Digital Link URI, a scanner's output
+  with its group separators, or an EPC; **Fill in** splits it into rows. **Example** and **Clear** in one click.
+- **Checked by GS1's Barcode Syntax Engine**
+  - every Application Identifier named; each error said in plain words, where it is and what to do
+  - the engine's release named in the check and in About, and followed every week
+- **The key**
+  - every GS1 identification key (GTIN, SSCC, GLN, GRAI, GIAI, GSRN, GDTI, GINC, GSIN, CPID, GMN and the rest)
+  - its check digit computed, or checked and corrected
+  - several keys in one symbol, as the General Specifications allow (an SSCC with the GTIN it contains)
+- **Qualifiers and data attributes**
+  - every qualifier and attribute the key takes, in one list, each checked as you type
+  - written in the element string's order; qualifiers that exclude each other said
+  - decimals typed as decimals (weights, prices), dates, names and addresses as written, a person's sex as a word
+- **The GS1 Digital Link URI**
+  - its domain, its own parameters after the data, each part coloured
+
+→ [User guide, step 1](docs/user-guide.md#3-step-1--what-the-code-identifies) ·
+[features](docs/features.md#input-and-identification)
+</details>
+
+<details>
+<summary><b>2. The symbol</b> — where it is scanned decides which symbol, and the standard recommends one</summary>
+
+- **The assistant**, for people new to GS1: what you want to identify and what for, in plain words or as you write it;
+  it fills the three steps and gives the artwork's rules, each with its section
+- **The guided choice**
+  - the GS1 decision tree (figure 5-68) as yes-or-no questions: a retail till, general distribution, healthcare…
+  - the symbol specification table (tables 1 to 13), the symbols it allows for this data, one recommended
+  - a picture of each choice on a phone; retail rules for GS1 DataBar; logistic units and healthcare
+- **Within the rules**: only the sizes the table allows; GS1-128's 48 data characters; **Choose a symbol yourself**
+  still within the tables' ranges
+
+→ [User guide, step 2](docs/user-guide.md#4-step-2--where-it-is-scanned) ·
+[features](docs/features.md#where-it-is-scanned-the-guided-choice)
+</details>
+
+<details>
+<summary><b>3. Symbols and their layout</b> — every GS1 symbol, sized and laid out as the standard places it</summary>
+
+- **Linear**: EAN-13, EAN-8, UPC-A, UPC-E; ITF-14 with its bearer bars; GS1-128, over several symbols when the data is
+  longer than one may carry; the GS1 DataBar family (Omnidirectional, Truncated, Stacked, Limited, Expanded)
+- **Two-dimensional**: GS1 DataMatrix; the QR code and the Data Matrix with a GS1 Digital Link URI (one encoding mode
+  for the QR code if asked); GS1 QR Code encoded but not offered, GS1 DotCode named
+- **The layout**
+  - each symbol at its table's X-dimension and bar height, with its quiet zones
+  - the human readable text placed and sized as section 4.14 allows: below, above, split; its height; the AI and
+    data, the data title, both, or a format of your own
+  - the GS1 Digital Link URI as text, if asked; a 2D symbol within 50 mm of the linear one
+  - what the symbol is — version, modules, X-dimension, size — written under it
+
+→ [User guide, the label's options](docs/user-guide.md#6-the-labels-options) · [features](docs/features.md#symbols) ·
+[layout](docs/features.md#the-labels-layout-and-its-human-readable-text)
+</details>
+
+<details>
+<summary><b>4. Seeing it</b> — redrawn as you type, at its real size, read back in the browser</summary>
+
+- live preview with zoom; short choices as buttons
+- **Real size** between rulers in millimetres, calibrated against a bank card on your screen
+- **Scan test**: ZXing reads the drawing back, here in the browser, and says whether it reads as intended
+
+→ [User guide, real size and the scan test](docs/user-guide.md#7-seeing-it-at-real-size-and-the-scan-test) ·
+[features](docs/features.md#seeing-and-checking-the-label)
+</details>
+
+<details>
+<summary><b>5. Labels</b> — templates by segment, the GS1 Logistic Label, or a label of your own</summary>
+
+- **Templates by segment**: retail, healthcare (medicine for Brazil with ANVISA's registration, a medical device's box
+  with its UDI, patients' wristbands for adults, children and newborns, as a wristband printer prints them), food,
+  logistics; each studio starts where its people start
+- **The GS1 Logistic Label** (section 6.6): A6, A5, 4 × 6 or 6 × 8 inches; From and To, the data titles also in a
+  second language, a 2D symbol beside the data; refused when it cannot be right
+- **A label of your own**
+  - barcodes with every option of the symbol alone; text with fields from the data — `{10}`, a date as
+    `{17:DD/MM/YYYY}`, a time, a spreadsheet's column such as `{Produto}`; lines, boxes, images (greys as dots),
+    pictograms by segment
+  - dragged or moved from the keyboard, resized from a corner, turned by quarter turns, held within the label; a grid
+    and rulers
+- **The work** saved as a file and opened again, the last one kept in the browser; two labels or two versions compared,
+  the differing pixels in red
+
+→ [User guide, the label](docs/user-guide.md#5-step-3--the-label) ·
+[the GS1 Logistic Label](docs/user-guide.md#9-the-gs1-logistic-label) · [features](docs/features.md#the-gs1-logistic-label)
+</details>
+
+<details>
+<summary><b>6. Files for artwork</b> — at real size, ready for the press</summary>
+
+- **SVG, PNG** (at a chosen resolution), **PDF** (of several pages) and **EPS**, or all in a zip
+- process black (100 % K), bar width reduction, crop marks; file names from the data or a pattern
+- each file's options beside its button, a **?** beside each option
+
+→ [User guide, exporting](docs/user-guide.md#8-exporting-the-label) ·
+[Printing guide, artwork](docs/printing-guide.md#2-artwork-and-prepress-svg-pdf-eps) ·
+[features](docs/features.md#exports-and-prepress)
+</details>
+
+<details>
+<summary><b>7. Label printers</b> — the printer's own barcode commands, not pictures, and straight to the printer</summary>
+
+- **Seven languages**, each with its own commands: **ZPL II** (Zebra, with templates of `{{AI}}` placeholders for an
+  ERP or a WMS), **TSPL** (TSC and most generic printers), **EPL2**, **DPL** (Datamax, Honeywell), **PPLA** and
+  **PPLB** (Argox), **CPCL** (Zebra's portable printers); Citizen, Honeywell, SATO and Godex through the ZPL they
+  emulate
+- **The dot grid**: printer profiles (language, resolution, width), each module on whole dots within the table's
+  range, a test print with a 50 mm ruler
+- **Send to printer**
+  - by USB, Bluetooth, a serial port, or to a network printer through `gs1ls`
+  - copies, or a series with the next serial number or SSCC (in digits, hexadecimal or letters and digits)
+  - a finished label (a PDF or an image from another program) laid on the printer's dots, sent only if its barcodes
+    still read the same
+  - a print log on this device, as CSV
+- **Proved**: ZPL printed through Labelary, the other languages through the Labelize emulator, every symbol read back;
+  what a language cannot print is refused with the reason, never printed wrong
+
+→ [Printing guide](docs/printing-guide.md) ·
+[User guide, the printer](docs/user-guide.md#10-printer-zpl-tspl-epl2-dpl-ppla-pplb-cpcl) ·
+[features](docs/features.md#printers-and-zpl-tspl-epl2-dpl-ppla-pplb)
+</details>
+
+<details>
+<summary><b>8. In bulk</b> — thousands of labels from a spreadsheet</summary>
+
+- **Sources**: an Excel workbook, a CSV, rows pasted, or a Google Sheets spreadsheet on the web, read again before each
+  run; a patient list
+- **Checked**: each column's AI guessed from its header and remembered; cells normalised; every row checked by the
+  engine; the validation report with the cell at fault outlined and fixed in place, or the row skipped, as CSV
+- **Made for you**: serial numbers and SSCCs in sequence
+- **Generated** in the background, with its progress: a file a row named by a pattern, one PDF, laser label sheets
+  (Avery or your own), one printer file, and a CSV of what was made
+
+→ [User guide, in bulk](docs/user-guide.md#13-in-bulk-rows-from-a-spreadsheet) · [features](docs/features.md#in-bulk)
+</details>
+
+<details>
+<summary><b>9. The Check Studio</b> — is a code right? Scan it, photograph it or paste it</summary>
+
+- **Ways in**: type or paste; the camera or a picture; a barcode scanner; an NFC tag; an EPC; a label printer's ZPL
+  file, its barcodes read from its commands
+- **What it checks**
+  - the reading against a catalogue of faults: syntax, check digits, the key, values, associations between AIs, the
+    GS1 Digital Link URI
+  - the code in its context (retail, healthcare, logistics); a tag's EPC; several codes of one item compared; a
+    logistic label's GS1-128 symbols taken together
+  - a GTIN or a GLN looked up in **Verified by GS1** (a link out)
+- **The result**: each fault with what to do; size estimates from a picture (margins, bar height, X-dimension); a
+  history with pictures; PDF reports of a reading, an item or a session, and their files; **Share**
+- **For verifiers**: a test sheet of 16 symbols at known X-dimensions, and the verifier's results compared with what
+  was expected
+
+→ [User guide, the Check Studio](docs/user-guide.md#the-check-studio-is-a-code-right) ·
+[features](docs/features.md#seeing-and-checking-the-label)
+</details>
+
+<details>
+<summary><b>10. RFID and NFC</b> — the EPC, the tag's memory, NFC tags written from a phone</summary>
+
+- **The EPC** of every key with a scheme (EPC Tag Data Standard 2.3): its hexadecimal, tag URI and pure identity;
+  EPC+ and EPC++ with +AIDC data; GS1's GCP length table loaded in your browser
+- **The RFID Studio**: the tag's chip and kind, the reserved bank, the EPC memory block by block; ZPL for an RFID
+  printer; many tags at once; a tag read back
+- **NFC**: NDEF URI records; an NFC tag written and read back from a phone
+
+→ [User guide, RFID and NFC](docs/user-guide.md#11-rfid-and-nfc-epc-and-nfc-tags) ·
+[features](docs/features.md#rfid-and-nfc)
+</details>
+
+<details>
+<summary><b>11. Digital signatures</b> — GS1's signed data and verifiable credentials</summary>
+
+- the code's data signed as the GS1 Digital Signatures guideline asks: JWS with ES256, the key kept in your hands
+  (saved keys in the browser)
+- security marking workflows; GS1 verifiable credentials
+
+→ [User guide, digital signature](docs/user-guide.md#12-digital-signature-gs1-jws) ·
+[features](docs/features.md#digital-signatures-and-verifiable-credentials)
+</details>
+
+<details>
+<summary><b>12. gs1ls</b> — the studio from the command line and as a local API</summary>
+
+- `gs1ls label`, `check`, `epc` and `bulk`: the same core as the page, in six languages
+- `gs1ls print` to a network printer (port 9100); `gs1ls serve`, a local HTTP API described in OpenAPI, which the page
+  uses to reach network printers
+
+→ [User guide, from the command line](docs/user-guide.md#19-from-the-command-line-gs1ls) ·
+[features](docs/features.md#beyond-the-browser-gs1ls)
+</details>
+
+<details>
+<summary><b>13. The application</b> — private, offline, on any screen, in six languages</summary>
+
+- everything runs in the page: no server, no account, no upload
+- works offline after the first visit and installs as an application; a new version found by itself
+- on a computer, a tablet held horizontally or a phone (a tab bar, one part at a time); a tour of the studio
+- English, Português (Brasil), Español, Français, Deutsch and Italiano; the files made stay in English
+- the release at the site's root, the next version under `/develop/`
+
+→ [User guide, the screen at a glance](docs/user-guide.md#2-the-screen-at-a-glance) ·
+[features](docs/features.md#the-application)
+</details>
+
+<details>
+<summary><b>14. Proof</b> — every claim tested</summary>
+
+- every symbol each export makes read back by an independent decoder (ZXing): its symbology identifier and its data;
+  PDFs drawn by poppler, EPS by Ghostscript, ZPL printed by Labelary
+- about 3,200 automated tests — the core's, the page's, `gs1ls`'s and the browser tests on a computer, a tablet and a
+  phone — each feature naming the tests that prove it
+- conformance to each standard, section by section, with its evidence
+
+→ [Features](docs/features.md) · [Conformance](docs/conformance.md) · [Inventory of tests](docs/test-inventory.md)
+</details>
 
 ---
 
@@ -153,8 +395,9 @@ its data titles also in a second language. **Save** keeps the work as a file to 
 
 **SVG, PNG, PDF and EPS** at real size for artwork, in process black, with a bar width reduction for the press and crop marks if asked;
 **ZPL II** for thermal printers with the printer's own barcode commands, every one checked by printing it through
-Labelary and reading it back; **TSPL**, **EPL2** and **DPL** the same way through the Labelize emulator; ZPL templates
-with placeholders for an ERP or a WMS; printer profiles that put each module on whole dots.
+Labelary and reading it back; **TSPL**, **EPL2**, **DPL**, **PPLA**, **PPLB** and **CPCL** the same way through the
+Labelize emulator; ZPL templates with placeholders for an ERP or a WMS; printer profiles that put each module on whole
+dots; **Send to printer** by USB, Bluetooth, a serial port or the network, copies and series, and a print log.
 → [Printing guide](docs/printing-guide.md)
 
 ### 7. Thousands of labels from a spreadsheet
@@ -209,14 +452,14 @@ who print them, and people who build on the studio. The index by reader: [docs/R
 
 | Manual | For | What it holds |
 |---|---|---|
-| **[User guide](docs/user-guide.md)** | anyone making barcodes and labels | every task, step by step: [the screen](docs/user-guide.md#2-the-screen-at-a-glance) · [what the code identifies](docs/user-guide.md#3-step-1--what-the-code-identifies) · [where it is scanned](docs/user-guide.md#4-step-2--where-it-is-scanned) · [the label](docs/user-guide.md#5-step-3--the-label) and [its options](docs/user-guide.md#6-the-labels-options) · [real size and the scan test](docs/user-guide.md#7-seeing-it-at-real-size-and-the-scan-test) · [exporting](docs/user-guide.md#8-exporting-the-label) · [the GS1 Logistic Label](docs/user-guide.md#9-the-gs1-logistic-label) · [printer profiles and languages](docs/user-guide.md#10-printer-zpl-tspl-epl2) · [RFID and NFC](docs/user-guide.md#11-rfid-and-nfc-epc-and-nfc-tags) · [digital signatures](docs/user-guide.md#12-digital-signature-gs1-jws) · [in bulk](docs/user-guide.md#13-in-bulk-rows-from-a-spreadsheet), [the validation report](docs/user-guide.md#14-in-bulk-the-validation-report), [sequences and generating](docs/user-guide.md#15-in-bulk-sequences-and-generating-every-label) · [shortcuts worth knowing](docs/user-guide.md#16-shortcuts-worth-knowing) · [messages and what to do](docs/user-guide.md#17-messages-and-what-to-do) · [glossary](docs/user-guide.md#18-glossary) |
-| **[Printing guide](docs/printing-guide.md)** | people who print | [which file for which printing](docs/printing-guide.md#1-which-file-for-which-printing) · [artwork and prepress](docs/printing-guide.md#2-artwork-and-prepress-svg-pdf-eps) · [laser printers and label sheets](docs/printing-guide.md#3-office-and-laser-printers-pdf-and-label-sheets) · [thermal printers and ZPL](docs/printing-guide.md#4-thermal-label-printers-zpl) · [ZPL templates for systems](docs/printing-guide.md#5-zpl-templates-for-systems) · [checking a printed symbol](docs/printing-guide.md#6-checking-a-printed-symbol) · [what ZPL refuses, and why](docs/printing-guide.md#7-what-zpl-refuses-and-why) · [TSPL, EPL2 and DPL](docs/printing-guide.md#8-tspl-epl2-and-dpl-and-the-other-printer-languages) |
+| **[User guide](docs/user-guide.md)** | anyone making barcodes and labels | every task, step by step: [the screen](docs/user-guide.md#2-the-screen-at-a-glance) · [what the code identifies](docs/user-guide.md#3-step-1--what-the-code-identifies) · [where it is scanned](docs/user-guide.md#4-step-2--where-it-is-scanned) · [the label](docs/user-guide.md#5-step-3--the-label) and [its options](docs/user-guide.md#6-the-labels-options) · [real size and the scan test](docs/user-guide.md#7-seeing-it-at-real-size-and-the-scan-test) · [exporting](docs/user-guide.md#8-exporting-the-label) · [the GS1 Logistic Label](docs/user-guide.md#9-the-gs1-logistic-label) · [printer profiles and languages](docs/user-guide.md#10-printer-zpl-tspl-epl2-dpl-ppla-pplb-cpcl) · [RFID and NFC](docs/user-guide.md#11-rfid-and-nfc-epc-and-nfc-tags) · [digital signatures](docs/user-guide.md#12-digital-signature-gs1-jws) · [in bulk](docs/user-guide.md#13-in-bulk-rows-from-a-spreadsheet), [the validation report](docs/user-guide.md#14-in-bulk-the-validation-report), [sequences and generating](docs/user-guide.md#15-in-bulk-sequences-and-generating-every-label) · [shortcuts worth knowing](docs/user-guide.md#16-shortcuts-worth-knowing) · [messages and what to do](docs/user-guide.md#17-messages-and-what-to-do) · [glossary](docs/user-guide.md#18-glossary) |
+| **[Printing guide](docs/printing-guide.md)** | people who print | [which file for which printing](docs/printing-guide.md#1-which-file-for-which-printing) · [artwork and prepress](docs/printing-guide.md#2-artwork-and-prepress-svg-pdf-eps) · [laser printers and label sheets](docs/printing-guide.md#3-office-and-laser-printers-pdf-and-label-sheets) · [thermal printers and ZPL](docs/printing-guide.md#4-thermal-label-printers-zpl) · [ZPL templates for systems](docs/printing-guide.md#5-zpl-templates-for-systems) · [checking a printed symbol](docs/printing-guide.md#6-checking-a-printed-symbol) · [what ZPL refuses, and why](docs/printing-guide.md#7-what-zpl-refuses-and-why) · [TSPL, EPL2, DPL, PPLA, PPLB and CPCL](docs/printing-guide.md#8-tspl-epl2-dpl-ppla-pplb-and-cpcl) |
 | [Features](docs/features.md) | anyone checking what it does | every feature, the commit that brought it and the tests that prove it |
 | [Conformance](docs/conformance.md) | quality and standards people | each standard, section by section: what is done, what is not, and the evidence |
 | [Developer guide](docs/developer-guide.md) | developers | architecture, every module, the tests, how to extend |
 | [The core's API reference](docs/core-api.md) | integrators | every name `@gs1-label-studio/core` exports |
 | [Third-party licences](docs/third-party.md) | anyone reusing it | what the studio is made of, and why nothing restricts commercial use |
-| [Inventory of features](docs/test-inventory.md) · [History](docs/history.md) · [Changelog](CHANGELOG.md) · [Release process](docs/release-process.md) | maintainers | every test by area; how the project grew; every change; how a release is made |
+| [Inventory of tests](docs/test-inventory.md) · [History](docs/history.md) · [Changelog](CHANGELOG.md) · [Release process](docs/release-process.md) | maintainers | every test by area; how the project grew; every change; how a release is made |
 
 ## Development
 
