@@ -86,6 +86,62 @@ flowchart TB
   out ~~~ around
 ```
 
+The same branches as mind maps, one for each part, with their main features:
+
+```mermaid
+mindmap
+  root((Make a code and its label))
+    1 The data
+      Paste anything
+      Every GS1 key
+    2 The symbol
+      Assistant
+      Decision tree
+    3 Symbols and layout
+      Linear and 2D
+      Human readable text
+    4 Seeing it
+      Real size
+      Scan test
+    5 Labels
+      Templates
+      Logistic label
+      Your own design
+```
+
+```mermaid
+mindmap
+  root((Take it out))
+    6 Artwork files
+      SVG PNG PDF EPS
+    7 Label printers
+      Seven languages
+      Send to printer
+    8 In bulk
+      Spreadsheets
+      Serials and SSCCs
+```
+
+```mermaid
+mindmap
+  root((Around it))
+    9 Check Studio
+      Camera and scanner
+      Reports
+    10 RFID and NFC
+      EPC
+      RFID Studio
+    11 Signatures
+      JWS and credentials
+    12 gs1ls
+      Command line and API
+    13 The application
+      Offline and private
+      Six languages
+    14 Proof
+      Read back by ZXing
+```
+
 <details>
 <summary><b>1. The data</b> — say what the code identifies, or paste what you have; GS1's own engine checks it</summary>
 
