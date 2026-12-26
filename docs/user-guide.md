@@ -66,6 +66,84 @@ installed app are named *GS1 Label Studio (develop)*, and what it keeps on the d
 Studio's history) is kept apart from the release's; to take a label across, save it as a file and open it there
 (section 8).
 
+Everything the studio does, at a glance: fourteen branches in the order the work follows, then each part as a mind map
+with its main features. Every feature, and the tests that prove it, is in [features.md](features.md), under the same
+branches.
+
+```mermaid
+flowchart TB
+  subgraph make["Make a code and its label"]
+    direction LR
+    A["1 The data"] --> B["2 The symbol"] --> C["3 Symbols and layout"] --> D["4 Seeing it"] --> E["5 Labels"]
+  end
+  subgraph out["Take it out"]
+    direction LR
+    F["6 Files for artwork"] ~~~ G["7 Label printers"] ~~~ H["8 In bulk"]
+  end
+  subgraph around["Around it"]
+    direction LR
+    I["9 Check Studio"] ~~~ J["10 RFID and NFC"] ~~~ K["11 Signatures"] ~~~ L["12 gs1ls"] ~~~ M["13 The application"] ~~~ N["14 Proof"]
+  end
+  make --> out
+  out ~~~ around
+```
+
+The same branches as mind maps, one for each part, with their main features:
+
+```mermaid
+mindmap
+  root((Make a code and its label))
+    1 The data
+      Paste anything
+      Every GS1 key
+    2 The symbol
+      Assistant
+      Decision tree
+    3 Symbols and layout
+      Linear and 2D
+      Human readable text
+    4 Seeing it
+      Real size
+      Scan test
+    5 Labels
+      Templates
+      Logistic label
+      Your own design
+```
+
+```mermaid
+mindmap
+  root((Take it out))
+    6 Artwork files
+      SVG PNG PDF EPS
+    7 Label printers
+      Seven languages
+      Send to printer
+    8 In bulk
+      Spreadsheets
+      Serials and SSCCs
+```
+
+```mermaid
+mindmap
+  root((Around it))
+    9 Check Studio
+      Camera and scanner
+      Reports
+    10 RFID and NFC
+      EPC
+      RFID Studio
+    11 Signatures
+      JWS and credentials
+    12 gs1ls
+      Command line and API
+    13 The application
+      Offline and private
+      Six languages
+    14 Proof
+      Read back by ZXing
+```
+
 ## 2. The screen at a glance
 
 ### The start page: the studios
