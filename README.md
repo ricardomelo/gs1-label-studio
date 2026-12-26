@@ -106,7 +106,7 @@ flowchart TB
   - its domain, its own parameters after the data, each part coloured
 
 → [User guide, step 1](docs/user-guide.md#3-step-1--what-the-code-identifies) ·
-[features](docs/features.md#input-and-identification)
+[features](docs/features.md#1-the-data)
 </details>
 
 <details>
@@ -122,7 +122,7 @@ flowchart TB
   still within the tables' ranges
 
 → [User guide, step 2](docs/user-guide.md#4-step-2--where-it-is-scanned) ·
-[features](docs/features.md#where-it-is-scanned-the-guided-choice)
+[features](docs/features.md#2-the-symbol)
 </details>
 
 <details>
@@ -139,8 +139,8 @@ flowchart TB
   - the GS1 Digital Link URI as text, if asked; a 2D symbol within 50 mm of the linear one
   - what the symbol is — version, modules, X-dimension, size — written under it
 
-→ [User guide, the label's options](docs/user-guide.md#6-the-labels-options) · [features](docs/features.md#symbols) ·
-[layout](docs/features.md#the-labels-layout-and-its-human-readable-text)
+→ [User guide, the label's options](docs/user-guide.md#6-the-labels-options) · [features](docs/features.md#3-symbols-and-their-layout) ·
+[layout](docs/features.md#the-layout-and-the-human-readable-text)
 </details>
 
 <details>
@@ -151,7 +151,7 @@ flowchart TB
 - **Scan test**: ZXing reads the drawing back, here in the browser, and says whether it reads as intended
 
 → [User guide, real size and the scan test](docs/user-guide.md#7-seeing-it-at-real-size-and-the-scan-test) ·
-[features](docs/features.md#seeing-and-checking-the-label)
+[features](docs/features.md#4-seeing-it)
 </details>
 
 <details>
@@ -172,7 +172,7 @@ flowchart TB
   the differing pixels in red
 
 → [User guide, the label](docs/user-guide.md#5-step-3--the-label) ·
-[the GS1 Logistic Label](docs/user-guide.md#9-the-gs1-logistic-label) · [features](docs/features.md#the-gs1-logistic-label)
+[the GS1 Logistic Label](docs/user-guide.md#9-the-gs1-logistic-label) · [features](docs/features.md#5-labels)
 </details>
 
 <details>
@@ -184,7 +184,7 @@ flowchart TB
 
 → [User guide, exporting](docs/user-guide.md#8-exporting-the-label) ·
 [Printing guide, artwork](docs/printing-guide.md#2-artwork-and-prepress-svg-pdf-eps) ·
-[features](docs/features.md#exports-and-prepress)
+[features](docs/features.md#6-files-for-artwork)
 </details>
 
 <details>
@@ -207,7 +207,7 @@ flowchart TB
 
 → [Printing guide](docs/printing-guide.md) ·
 [User guide, the printer](docs/user-guide.md#10-printer-zpl-tspl-epl2-dpl-ppla-pplb-cpcl) ·
-[features](docs/features.md#printers-and-zpl-tspl-epl2-dpl-ppla-pplb)
+[features](docs/features.md#7-label-printers)
 </details>
 
 <details>
@@ -221,7 +221,7 @@ flowchart TB
 - **Generated** in the background, with its progress: a file a row named by a pattern, one PDF, laser label sheets
   (Avery or your own), one printer file, and a CSV of what was made
 
-→ [User guide, in bulk](docs/user-guide.md#13-in-bulk-rows-from-a-spreadsheet) · [features](docs/features.md#in-bulk)
+→ [User guide, in bulk](docs/user-guide.md#13-in-bulk-rows-from-a-spreadsheet) · [features](docs/features.md#8-in-bulk)
 </details>
 
 <details>
@@ -241,7 +241,7 @@ flowchart TB
   was expected
 
 → [User guide, the Check Studio](docs/user-guide.md#the-check-studio-is-a-code-right) ·
-[features](docs/features.md#seeing-and-checking-the-label)
+[features](docs/features.md#9-the-check-studio)
 </details>
 
 <details>
@@ -254,7 +254,7 @@ flowchart TB
 - **NFC**: NDEF URI records; an NFC tag written and read back from a phone
 
 → [User guide, RFID and NFC](docs/user-guide.md#11-rfid-and-nfc-epc-and-nfc-tags) ·
-[features](docs/features.md#rfid-and-nfc)
+[features](docs/features.md#10-rfid-and-nfc)
 </details>
 
 <details>
@@ -265,7 +265,7 @@ flowchart TB
 - security marking workflows; GS1 verifiable credentials
 
 → [User guide, digital signature](docs/user-guide.md#12-digital-signature-gs1-jws) ·
-[features](docs/features.md#digital-signatures-and-verifiable-credentials)
+[features](docs/features.md#11-digital-signatures)
 </details>
 
 <details>
@@ -276,7 +276,7 @@ flowchart TB
   uses to reach network printers
 
 → [User guide, from the command line](docs/user-guide.md#19-from-the-command-line-gs1ls) ·
-[features](docs/features.md#beyond-the-browser-gs1ls)
+[features](docs/features.md#12-gs1ls)
 </details>
 
 <details>
@@ -289,7 +289,7 @@ flowchart TB
 - the release at the site's root, the next version under `/develop/`
 
 → [User guide, the screen at a glance](docs/user-guide.md#2-the-screen-at-a-glance) ·
-[features](docs/features.md#the-application)
+[features](docs/features.md#13-the-application)
 </details>
 
 <details>
