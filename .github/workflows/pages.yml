@@ -14,9 +14,11 @@ permissions:
   pages: write
   id-token: write
 
+# A run waits for the one in progress instead of cancelling it: a push to develop then to main a minute later had
+# its main run cancelled, and the README's badge (main's last run) showed a cancelled run as failing (26 December 2026).
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
