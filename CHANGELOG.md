@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Web: the guided tour and the RFID tag's downloads name the Label Studio and the Barcode Studio in Portuguese,
+  Spanish, French, German and Italian as the page's own headings do.
+
 ## 1.17.0 — 2026-12-21
 
 - Core, web: **CPCL** for Zebra's portable printers (ZQ, QLn, RW, ZR): profiles at 203 dpi, 48, 72 and 104 mm wide,
